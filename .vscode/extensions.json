@@ -7,6 +7,8 @@
     "GitHub.copilot-chat",
     "GitHub.vscode-pull-request-github",
     "hashicorp.terraform",
+    "ms-python.python",
+    "ms-python.vscode-python-envs",
     "ms-vscode-remote.remote-containers",
     "redhat.ansible",
     "redhat.vscode-yaml",
