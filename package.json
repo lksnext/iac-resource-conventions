@@ -12,13 +12,16 @@
   ],
   "overrides": {
     "brace-expansion": "5.0.12",
-    "fast-uri": "3.1.8",
-    "ip-address": "10.7.3",
+    "fast-uri": "3.1.9",
+    "glob": "14.0.7",
+    "ip-address": "10.7.7",
     "js-yaml": "5.4.2",
+    "katex": "0.19.1",
+    "minimatch": "11.0.10",
     "tar": "7.5.22",
-    "undici": "6.29.0",
-    "markdown-it": "14.3.1",
-    "smol-toml": "1.7.1"
+    "undici": "6.29.1",
+    "markdown-it": "14.3.3",
+    "smol-toml": "1.9.1"
   },
   "scripts": {
     "prepare": "husky",
@@ -68,7 +71,7 @@
     "husky": "9.1.7",
     "license-checker-rseidelsohn": "5.0.1",
     "lint-staged": "17.1.0",
-    "markdownlint-cli2": "0.23.2",
+    "markdownlint-cli2": "0.23.3",
     "typescript": "^7.0.2"
   }
 }
