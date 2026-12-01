@@ -37,6 +37,7 @@ nexe
 lycheeverse
 pipx
 smol
+katex
 
 # Author of the license-checker-rseidelsohn devDependency (see
 # CONTRIBUTING.md#dependency-license-compliance), referenced in its own package name
