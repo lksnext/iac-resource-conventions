@@ -4,12 +4,12 @@ This directory contains the Specification for `iac-resource-conventions`.
 
 ## Specification Status
 
-**Current version:** Specification v1.5
+**Current version:** Specification v1.6
 **Status:** Additive extension of the frozen v1.0 baseline (v1.2 changes one field's
 shape from v1.1, `placement_constraints`, and renames `allowed_characters`; see
 [Specification v1.2: Executable Resource Constraints](#specification-v12-executable-resource-constraints)
 below for why this is treated as a deliberate, low-risk pre-release migration rather
-than a purely additive change; v1.3, v1.4, and v1.5 are purely additive)
+than a purely additive change; v1.3, v1.4, v1.5, and v1.6 are purely additive)
 
 The conceptual Specification described in this directory — Resource Identity,
 Governance Context, Naming Request, Context Resolution, Resource Definition, Convention
@@ -33,6 +33,9 @@ adds a literal naming prefix for hierarchical names — see [Specification v1.4:
 Prefix](#specification-v14-naming-prefix) below. Specification v1.5 validates tags and
 hierarchy depth — see [Specification v1.5: Executable Tag and Hierarchy
 Constraints](#specification-v15-executable-tag-and-hierarchy-constraints) below.
+Specification v1.6 adds declarative character replacement in naming components — see
+[Specification v1.6: Character Replacements](#specification-v16-character-replacements)
+below.
 
 The Reference Evaluator, Resource Definitions, Convention Packs, and adapters are
 expected to validate this Specification rather than redefine it. (The Reference
@@ -376,6 +379,59 @@ Specification v1.5 intentionally does **not** define:
 These remain deferred until implementation evidence demonstrates a genuine need to
 address them.
 
+## Specification v1.6: Character Replacements
+
+`aws-workload-default` rendered `functional.resource_type` verbatim, mixing its `-`
+separator with `_` (for example, `telemetry-platform-ingestion-prod-aws_iam_role`), and
+passed caller-supplied underscores through unchanged. The organizational naming policy
+for AWS infrastructure names uses `-` only. No Convention Pack field could express that
+policy: `abbreviations` matches exact values only, so it cannot cover caller-supplied
+values, and Specification v1.1 had deferred character substitution as a Non-Goal.
+
+Specification v1.6 adds one optional, additive Convention Pack field,
+**`character_replacements`**: a single-pass mapping from one Unicode code point to
+literal replacement text, applied to each naming component after abbreviation and
+before casing (see
+[`convention-pack.md#character-replacements-specification-v16`](./convention-pack.md#character-replacements-specification-v16)).
+It also configures the concrete
+[`aws-workload-default`](./convention-packs/aws-workload-default.md) and
+[`aws-workload-compact`](./convention-packs/aws-workload-compact.md) Convention Packs to
+replace `_` with `-`.
+
+### Delta from Specification v1.5
+
+| Field | v1.5 | v1.6 |
+| --- | --- | --- |
+| `character_replacements` | Did not exist; component values were never sanitized. | New, optional; defaults to no replacement. A pack that declares none generates the same name as before. Additive. |
+| Naming rule execution order | Abbreviation, then casing. | Abbreviation, then character replacement, then casing. Unchanged for a pack without `character_replacements`. |
+
+The Specification change alters no existing output. Adopting it in
+`aws-workload-default` and `aws-workload-compact` changes the names those packs
+generate whenever a naming component contains `_`, which is potentially breaking for
+those packs (see [`convention-pack.md#versioning`](./convention-pack.md#versioning)).
+For example, under `aws-workload-default`,
+`telemetry-platform-ingestion-prod-aws_iam_role` becomes
+`telemetry-platform-ingestion-prod-aws-iam-role`, and an `aws_s3_bucket` name, which S3
+previously rejected for its underscores, becomes valid. Tags are unchanged, except a
+`Name` tag projected from `outputs.name`.
+
+### Specification v1.6 Non-Goals
+
+Specification v1.6 intentionally does **not** define:
+
+- multi-character keys, regular expressions, or any pattern-based replacement;
+- other normalization (whitespace collapsing, diacritic stripping, Unicode
+  normalization);
+- collapsing, trimming, or deduplicating separators, or truncation;
+- per-attribute replacement tables, or replacement in `separator`, `prefix`, or tag
+  values;
+- provider-specific replacement, or any change to Resource Definition constraints.
+
+These remain deferred until implementation evidence demonstrates a genuine need to
+address them. Specification v1.6 supersedes only the character substitution item of the
+[Specification v1.1 Non-Goals](#specification-v11-non-goals), and only for
+single-code-point substitution.
+
 ## Purpose
 
 The Specification defines the conventions for Infrastructure as Code (IaC) resources —
@@ -610,8 +666,10 @@ above) is the third, driven by a Terraform consumer's adoption, and Specificatio
 (see [Specification v1.4: Naming Prefix](#specification-v14-naming-prefix) above) the
 fourth, driven by the same consumer, as is Specification v1.5 (see
 [Specification v1.5: Executable Tag and Hierarchy
-Constraints](#specification-v15-executable-tag-and-hierarchy-constraints) above). Future
-changes should
+Constraints](#specification-v15-executable-tag-and-hierarchy-constraints) above).
+Specification v1.6 (see [Specification v1.6: Character
+Replacements](#specification-v16-character-replacements) above) is the sixth, driven by
+the AWS Convention Packs' naming policy. Future changes should
 follow these principles:
 
 - **Implementation first** — build the Reference Evaluator, a Resource Definition

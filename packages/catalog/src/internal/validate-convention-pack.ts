@@ -155,6 +155,20 @@ export function validateConventionPack(
     }
   }
 
+  for (const [key, replacement] of Object.entries(pack.character_replacements ?? {})) {
+    const path = `character_replacements.${key}`;
+    if ([...key].length !== 1) {
+      issues.push({
+        convention_pack_id: String(packId),
+        path,
+        message: "key must be exactly one Unicode code point",
+      });
+    }
+    if (typeof replacement !== "string") {
+      issues.push({ convention_pack_id: String(packId), path, message: "must be a string" });
+    }
+  }
+
   for (const [attribute, source] of Object.entries(pack.context_authority_rules ?? {})) {
     if (!EVALUATION_CONTEXT_SOURCES.has(source)) {
       issues.push({

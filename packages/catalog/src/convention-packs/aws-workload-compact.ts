@@ -3,8 +3,7 @@ import { deepFreeze } from "../internal/deep-freeze.js";
 
 /**
  * `aws-workload-compact` — `aws-workload-default` (see `./aws-workload-default.ts`) with
- * `functional.resource_type` abbreviated, so names are shorter and `aws_s3_bucket`
- * names are valid (S3 forbids the underscore in the unabbreviated resource type).
+ * `functional.resource_type` abbreviated, so names are shorter.
  *
  * This value implements, and must remain faithful to, the normative Specification
  * Artifact at `specification/convention-packs/aws-workload-compact.md`.
@@ -49,6 +48,7 @@ export const AWS_WORKLOAD_COMPACT: ConventionPack = deepFreeze({
       aws_ssm_parameter: "param",
     },
   },
+  character_replacements: { _: "-" },
   override_policy: {
     protected_attributes: ["organizational.organization", "deployment.deployment_scope"],
     overridable_attributes: ["deployment.location"],

@@ -111,8 +111,9 @@ implementation file and whether runtime tests exist. "—" means no code exists.
 | Optional component omission | [convention-pack.md#naming-projections](../../specification/convention-pack.md#naming-projections) ("which components may be omitted") | `ProjectedNamingComponent.required` | `projectResource`; tested | Executable | None | — |
 | Literal (fixed-text) components | *(not named anywhere in the Specification)* | — | — | Conceptual only | The Specification's naming-projection prose never mentions a fixed-text component distinct from an attribute-derived one; there is nothing to make executable yet | Specification |
 | Separator | [convention-pack.md#separator](../../specification/convention-pack.md#separator) | `ConventionPack.separator` | `evaluateName` ([evaluate-name.ts](../../packages/core/src/evaluator/convention-evaluation/naming/evaluate-name.ts)) | Executable | Defaults to the empty string; inserted verbatim only between present components | — |
-| Casing | [convention-pack.md#casing](../../specification/convention-pack.md#casing) | `ConventionPack.casing` / `NamingCasing` | `applyCasing` ([apply-casing.ts](../../packages/core/src/evaluator/convention-evaluation/naming/apply-casing.ts)) | Executable | Closed `preserve` / `lower` / `upper` vocabulary; applied after abbreviation | — |
-| Normalization (Convention Pack rule) | [convention-pack.md#responsibilities](../../specification/convention-pack.md#responsibilities) ("Normalization rules") | Not modelled (see `ConventionPack`'s own doc comment) | — | Conceptual only | No operations, order, Unicode handling, or interaction with casing/abbreviation/truncation is defined | Specification |
+| Casing | [convention-pack.md#casing](../../specification/convention-pack.md#casing) | `ConventionPack.casing` / `NamingCasing` | `applyCasing` ([apply-casing.ts](../../packages/core/src/evaluator/convention-evaluation/naming/apply-casing.ts)) | Executable | Closed `preserve` / `lower` / `upper` vocabulary; applied after abbreviation and character replacement | — |
+| Character replacement (Convention Pack rule, Specification v1.6) | [convention-pack.md#character-replacements-specification-v16](../../specification/convention-pack.md#character-replacements-specification-v16) | `ConventionPack.character_replacements` | `applyCharacterReplacements` ([apply-character-replacements.ts](../../packages/core/src/evaluator/convention-evaluation/naming/apply-character-replacements.ts)) | Executable | Single-pass, single-code-point keys; after abbreviation, before casing; never applied to separator, prefix, or tags | Reference Evaluator |
+| Normalization (Convention Pack rule) | [convention-pack.md#responsibilities](../../specification/convention-pack.md#responsibilities) ("Normalization rules") | Not modelled beyond `character_replacements` (see `ConventionPack`'s own doc comment) | — | Conceptual only | Beyond character replacement, no operations, order, Unicode handling, or interaction with casing/abbreviation/truncation is defined | Specification |
 | Normalization (Resource Definition rule) | [resource-definition.md#rendering-constraints](../../specification/resource-definition.md#responsibilities) | `ResourceRenderingConstraints.normalization: string` | — | Modelled but not executable | Free text ("for example, lower-casing, character substitution, or truncation rules"), not a machine-executable instruction set | Specification |
 | Allowed characters (descriptive) | [resource-definition.md#character-constraints](../../specification/resource-definition.md#character-constraints) | `ResourceRenderingConstraints.allowed_characters_description: string` | — | Modelled but not executable | Free text, retained only as human-readable documentation | Specification |
 | Allowed characters (structured, `character_constraints`) | [resource-definition.md#character-constraints](../../specification/resource-definition.md#character-constraints) | `ResourceNameCharacterSet` | `validateRenderingConstraints` | Executable | Closed ASCII character classes plus single-code-point literals; deliberately not a regex | Reference Evaluator |
@@ -342,12 +343,13 @@ already-completed 2.6.3 wording correction.
 
 ## Normalization
 
-Normalization appears in two distinct places, both non-executable today:
+Normalization appears in two distinct places, both non-executable today, except for
+Specification v1.6 character replacement (see the Naming table above):
 
 1. **Convention Pack "Normalization rules"** (see
    [convention-pack.md#responsibilities](../../specification/convention-pack.md#responsibilities))
-   — not represented by any field on `ConventionPack` at all; the contract's own doc
-   comment states this was deliberately deferred.
+   — not represented by any field on `ConventionPack` beyond `character_replacements`;
+   the contract's own doc comment states this was deliberately deferred.
 2. **Resource Definition rendering constraint** (`ResourceRenderingConstraints.normalization: string`,
    [resource-definition.ts](../../packages/core/src/model/definitions/resource-definition.ts)) —
    modelled as a free-text string ("for example, lower-casing, character substitution,

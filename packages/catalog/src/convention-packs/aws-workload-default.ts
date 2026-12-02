@@ -18,8 +18,9 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  *   defaults to `aws`.
  * - `required_attributes` — "Required attributes": `organizational.system`,
  *   `deployment.environment`, `functional.resource_type`.
- * - `naming_component_order`, `separator`, `casing`, `abbreviations` — "Naming
- *   projection", reproduced verbatim from the artifact's own YAML example.
+ * - `naming_component_order`, `separator`, `casing`, `abbreviations`,
+ *   `character_replacements` — "Naming projection", reproduced verbatim from the
+ *   artifact's own YAML example (`character_replacements`: Specification v1.6).
  * - `override_policy.protected_attributes` — "Override policy": `organization` and
  *   `deployment_scope` must not normally be overridden.
  * - `override_policy.overridable_attributes` — "Override policy": `location` may be
@@ -59,6 +60,7 @@ export const AWS_WORKLOAD_DEFAULT: ConventionPack = deepFreeze({
       development: "dev",
     },
   },
+  character_replacements: { _: "-" },
   override_policy: {
     protected_attributes: ["organizational.organization", "deployment.deployment_scope"],
     overridable_attributes: ["deployment.location"],

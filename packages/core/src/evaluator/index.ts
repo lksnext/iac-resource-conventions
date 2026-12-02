@@ -7,10 +7,12 @@
 // Convention Evaluation Rules are implemented to the extent the frozen Specification
 // and current Executable Domain Model make executable: required-attribute
 // completeness validation, and Specification v1.1 executable naming — component
-// ordering, abbreviation, casing, separator joining, optional-component omission, and
+// ordering, abbreviation, character replacement (Specification v1.6), casing, separator
+// joining, optional-component omission, and
 // rejection of a Convention Pack whose `naming_component_order` lists the same
 // canonical attribute reference more than once (see
-// specification/convention-pack.md#naming-projections). Normalization beyond casing,
+// specification/convention-pack.md#naming-projections). Normalization beyond casing
+// and character replacement,
 // truncation, hashing, metadata projection, Resource Definition technical-constraint
 // validation, and Placement Constraint validation remain unimplemented, each blocked
 // on a documented Specification or domain-model gap — see

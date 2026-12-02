@@ -104,10 +104,11 @@ recognizable. Formalized normatively in Specification v1.1 (see
 **Normalization rules** — how resolved values should be conformed to the pack's naming
 style before being combined into a generated name, independently of any technical
 constraint imposed by a platform. Casing and separator handling are formalized
-separately above; general normalization beyond casing (for example, whitespace
-collapsing, diacritic stripping, or character substitution) remains conceptual and
-undefined in Specification v1.1 (see [Specification v1.1
-Non-Goals](./README.md#specification-v11-non-goals)).
+separately above, and Specification v1.6 adds single-character substitution (see
+[Character replacements](#character-replacements-specification-v16) below); general
+normalization beyond that (for example, whitespace collapsing or diacritic stripping)
+remains conceptual and undefined (see [Specification v1.6
+Non-Goals](./README.md#specification-v16-non-goals)).
 
 **Metadata projection rules** — how resolved Resource Identity and Governance Context
 attributes map onto platform-specific tags, labels, and annotations. Formalized
@@ -311,8 +312,8 @@ optional components have already been removed. The Specification does not saniti
 naming component's own resolved or abbreviated value: if that value happens to already
 contain the separator's exact characters, the rendered name will contain them too —
 this is a concern for a resolved attribute value, a Resource Definition constraint, or a
-future normalization rule (see [Specification v1.1
-Non-Goals](./README.md#specification-v11-non-goals)), not for separator semantics
+Convention Pack's explicit [character
+replacements](#character-replacements-specification-v16), not for separator semantics
 themselves.
 
 ### Casing
@@ -354,9 +355,9 @@ Stability Policies, and the current Reference Evaluator's conformance) that moti
 this choice.
 
 Casing applies to each naming component's final per-component value — after
-abbreviation substitution, if any (see [Naming rule execution
-order](#naming-rule-execution-order)) — never to `separator` itself, which is always
-inserted verbatim.
+abbreviation substitution and character replacement, if any (see [Naming rule
+execution order](#naming-rule-execution-order)) — never to `separator` itself, which is
+always inserted verbatim.
 
 ### Abbreviations
 
@@ -387,6 +388,10 @@ abbreviations:
   subject to the Convention Pack's `casing` rule, exactly like an unabbreviated resolved
   value, so a Convention Pack only declares one casing rule for the whole name, not one
   per abbreviation entry.
+- Abbreviation is also applied before [character
+  replacement](#character-replacements-specification-v16), so an inner key always
+  matches the original resolved value, and an abbreviated value is itself subject to
+  character replacement.
 
 This is a shape change from how Specification v1.0 sketched `abbreviations`, called out
 explicitly in [Delta from Specification
@@ -414,6 +419,58 @@ forward slash character (/)" (see `packages/catalog/src/aws/ssm-parameter.ts`). 
 `separator: "/"` alone, a pack can render `lamassu/dev/dns-validation`, which AWS
 treats as not fully qualified; `prefix: "/"` renders `/lamassu/dev/dns-validation`.
 
+### Character replacements (Specification v1.6)
+
+`character_replacements` is a new, optional mapping a Convention Pack declares to
+substitute individual characters in each naming component's value:
+
+```yaml
+character_replacements:
+  "_": "-"
+```
+
+- Each key is exactly one Unicode code point. An empty key, or a key of more than one
+  code point, is invalid.
+- Each value is the literal replacement text, inserted verbatim. It may be any string,
+  including the empty string.
+- Replacement is a single pass over a component's value: every code point is examined
+  exactly once, in order, and is replaced by its mapped value when one is declared, or
+  kept unchanged otherwise. Replacement output is never examined again, so replacements
+  never cascade or recurse, and declaration order never affects the result (for
+  example, `{"_": "-", "-": "_"}` swaps the two characters).
+- Matching is exact code-point equality: it is case-sensitive, and no Unicode
+  normalization is applied before matching.
+- Replacement applies to every present naming component's value, wherever that value
+  came from: the Naming Request, Evaluation Context, a Convention Pack default, or an
+  abbreviation. It runs after abbreviation, so abbreviation entries keep matching the
+  original resolved value, and before casing, so casing also applies to replacement
+  output (see [Naming rule execution order](#naming-rule-execution-order)).
+- Replacement never applies to `separator` or `prefix`, which stay verbatim. It never
+  changes the resolved Resource Identity, Governance Context, Evaluation Context, or tag
+  values (see [Tag projections](#tag-projections)): only the generated name is affected.
+- A component whose value becomes empty is still present: it is not omitted, and its
+  surrounding separators remain. No separator collapsing, trimming, or truncation is
+  applied.
+- When `character_replacements` is absent or empty, no replacement applies, and the
+  generated name is exactly what Specification v1.5 generates.
+- When any key is invalid, no name is generated, and each invalid key is reported as a
+  validation failure, the same way a duplicate `naming_component_order` reference is
+  (see [Component ordering](#component-ordering)).
+
+Character replacement is organizational naming policy, not a platform constraint. It
+does not relax or replace any Resource Definition constraint, which still validates the
+generated name afterwards. For example, AWS allows `_` in an IAM role name, and the
+`aws_iam_role` Resource Definition still declares it; a pack that replaces `_` only
+chooses not to use it.
+
+Evidence: `aws-workload-default` rendered `functional.resource_type` verbatim, mixing
+its `-` separator with `_` (for example,
+`telemetry-platform-ingestion-prod-aws_iam_role`), and passed caller-supplied
+underscores through unchanged. The organizational naming policy for AWS infrastructure
+names uses `-` only. `abbreviations` cannot express that policy: it matches exact
+values only, so it cannot cover caller-supplied values such as
+`functional.service: data_ingestion`.
+
 ### Naming rule execution order
 
 A conforming implementation of Specification v1.1 naming rules produces the following
@@ -423,20 +480,23 @@ sequence, in this exact order, for every reference declared by
 1. **Resolve** each canonical attribute reference against the resolved Resource
    Identity.
 2. **Classify** each resolved reference: present; absent and optional (omit it and its
-   surrounding separator in step 5); or absent and required (see [Required
+   surrounding separator in step 6); or absent and required (see [Required
    attributes](#required-attributes)) — in which case name generation fails for this
    resource: no `name` is produced, reported the same way Convention Evaluation already
    reports any other unresolved required attribute (see
    [`convention-result.md`](./convention-result.md#convention-evaluation-pipeline)).
 3. **Apply abbreviation** to every present component's resolved value (see
    [Abbreviations](#abbreviations)).
-4. **Apply casing** to every present component's, possibly abbreviated, value (see
-   [Casing](#casing)).
-5. **Omit** every absent-and-optional component from the sequence.
-6. **Join** the remaining, ordered per-component values using `separator` (see
+4. **Apply character replacement** to every present component's, possibly
+   abbreviated, value (see [Character
+   replacements](#character-replacements-specification-v16)).
+5. **Apply casing** to every present component's, possibly abbreviated and replaced,
+   value (see [Casing](#casing)).
+6. **Omit** every absent-and-optional component from the sequence.
+7. **Join** the remaining, ordered per-component values using `separator` (see
    [Separator](#separator)), then prepend `prefix`, if declared (see
    [Prefix](#prefix-specification-v14)).
-7. The joined string is the resource's generated name, validated against the resource's
+8. The joined string is the resource's generated name, validated against the resource's
    Resource Definition constraints exactly as already described in
    [`convention-result.md`](./convention-result.md#convention-evaluation-pipeline).
 
@@ -444,9 +504,10 @@ No other order is conforming: two implementations that, for example, applied cas
 before abbreviation could disagree on the generated name for identical input, which
 would violate the deterministic-output principle this version exists to satisfy (see
 [`README.md#architectural-principles`](../README.md#architectural-principles)).
-Specification v1.1 does not change the validation step in point 7, and does not make
+Specification v1.1 does not change the validation step in point 8, and does not make
 every Resource Definition constraint in it executable — see [Specification v1.1
-Non-Goals](./README.md#specification-v11-non-goals).
+Non-Goals](./README.md#specification-v11-non-goals). Specification v1.6 adds step 4
+without reordering any other step.
 
 ### Naming fields
 
@@ -457,6 +518,7 @@ Non-Goals](./README.md#specification-v11-non-goals).
 | `casing` | No | `preserve` | Any value other than `preserve`, `lower`, or `upper` |
 | `abbreviations` | No | No abbreviation applies to any component | An outer key outside the canonical attribute vocabulary |
 | `prefix` | No | `""` (nothing is prepended) | None beyond being a string |
+| `character_replacements` | No | No replacement applies | A key that is not exactly one Unicode code point; a value that is not a string |
 
 ### Naming rule examples
 
@@ -604,6 +666,35 @@ functional:
 name: /lamassu/dev/dns-validation/example-com
 ```
 
+**Character replacement** — `_` is replaced in every component, including a
+caller-supplied value and an abbreviation's output, after abbreviation and before
+casing:
+
+```yaml
+naming_component_order:
+  - organizational.system
+  - functional.service
+  - deployment.environment
+  - functional.resource_type
+separator: "-"
+casing: lower
+abbreviations:
+  deployment.environment:
+    production: PRD_EU
+character_replacements:
+  "_": "-"
+
+organizational:
+  system: telemetry-platform
+deployment:
+  environment: production
+functional:
+  service: Data_Ingestion
+  resource_type: aws_iam_role
+
+name: telemetry-platform-data-ingestion-prd-eu-aws-iam-role
+```
+
 ## Metadata projections
 
 A Convention Pack defines how resolved Resource Identity and Governance Context become
@@ -658,8 +749,8 @@ tag_projections:
 
 - The tag key is emitted exactly as declared. An empty tag key is invalid.
 - The tag value is the source's resolved value, exactly as resolved (for
-  `outputs.name`, the name exactly as generated). Abbreviations,
-  casing, and separator are naming rules only (see [Naming
+  `outputs.name`, the name exactly as generated). Abbreviations, character
+  replacements, casing, and separator are naming rules only (see [Naming
   projections](#naming-projections)); none of them is applied to a tag value, and no
   other normalization or truncation is applied.
 - When the source has no resolved value, the tag is omitted. This is neither a
@@ -875,8 +966,8 @@ responsibilities are divided as follows:
 ## Versioning
 
 Convention Packs are versioned independently of the Specification itself. Changing a
-Convention Pack's required attributes, abbreviations, component ordering, separator,
-casing, or metadata projections may change the generated name, tags, labels, or
+Convention Pack's required attributes, abbreviations, character replacements, component
+ordering, separator, casing, or metadata projections may change the generated name, tags, labels, or
 annotations for resources that already exist, which is a potentially breaking change. Convention Packs therefore
 follow [Semantic Versioning](https://semver.org/), consistent with how the rest of the
 Specification treats naming algorithms, abbreviations, and generated outputs (see

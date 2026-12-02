@@ -118,7 +118,7 @@ test("evaluate: a valid input produces a valid ConventionResult on stdout, exit 
 
   const result = JSON.parse(stdout);
   assert.equal(result.validation.valid, true);
-  assert.equal(result.outputs.name, "telemetry-platform-ingestion-prod-aws_iam_role");
+  assert.equal(result.outputs.name, "telemetry-platform-ingestion-prod-aws-iam-role");
   assert.deepEqual(result.outputs.metadata, {
     tags: {
       Project: "telemetry-platform",
@@ -509,7 +509,7 @@ test("evaluate: omitting an optional attribute still evaluates normally", async 
 
   assert.equal(exitCode, 0);
   assert.equal(stderr, "");
-  assert.equal(JSON.parse(stdout).outputs.name, "lamassu-dev-aws_acm_certificate");
+  assert.equal(JSON.parse(stdout).outputs.name, "lamassu-dev-aws-acm-certificate");
 });
 
 // --- evaluate: deterministic output ----------------------------------------------------

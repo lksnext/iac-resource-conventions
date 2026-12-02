@@ -840,6 +840,7 @@ named concept:
 | Required-attribute completeness | [`specification/convention-pack.md#required-attributes`](../../specification/convention-pack.md#required-attributes) | **Yes** — implemented |
 | Naming rendering (joining projected components into a name) | [`specification/convention-result.md#convention-evaluation-pipeline`](../../specification/convention-result.md#convention-evaluation-pipeline) | **Yes** — implemented by `evaluateName` |
 | Abbreviation application | [`specification/convention-pack.md#abbreviations`](../../specification/convention-pack.md#abbreviations) | **Yes** — implemented by `applyAbbreviation` |
+| Character replacement | [`specification/convention-pack.md#character-replacements-specification-v16`](../../specification/convention-pack.md#character-replacements-specification-v16) | **Yes** — implemented by `applyCharacterReplacements` (Specification v1.6) |
 | Normalization | [`ResourceDefinition.rendering_constraints.normalization`](../../packages/core/src/model/definitions/resource-definition.ts) | No — documented as free text, not a machine-executable rule |
 | Separators and casing | [`specification/convention-pack.md#separator`](../../specification/convention-pack.md#separator), [`specification/convention-pack.md#casing`](../../specification/convention-pack.md#casing) | **Yes** — implemented by `evaluateName` via `separator` and `applyCasing` |
 | Truncation and hashing | *(none — not named as structured data anywhere)* | No — no field or normative rule defines any of these |

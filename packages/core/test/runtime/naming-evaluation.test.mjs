@@ -487,3 +487,204 @@ test("prefix: no name is generated when a required naming component is absent", 
 
   assert.equal(evaluateConvention(input).outputs.name, undefined);
 });
+
+// --- character_replacements (specification/convention-pack.md#character-replacements-specification-v16)
+
+function replacementInput(packOverrides, identity) {
+  return baseInput({
+    resolved_context: {
+      resource_identity: identity ?? {
+        organizational: { system: "telemetry-platform" },
+        deployment: { environment: "production" },
+        functional: { service: "Data_Ingestion", resource_type: "aws_iam_role" },
+      },
+      governance_context: {},
+    },
+    convention_pack: {
+      id: "test-pack",
+      naming_component_order: [
+        "organizational.system",
+        "functional.service",
+        "deployment.environment",
+        "functional.resource_type",
+      ],
+      separator: "-",
+      casing: "lower",
+      ...packOverrides,
+    },
+  });
+}
+
+test("character_replacements: the normative example replaces caller values and abbreviation output", () => {
+  const input = replacementInput({
+    abbreviations: { "deployment.environment": { production: "PRD_EU" } },
+    character_replacements: { _: "-" },
+  });
+
+  assert.equal(
+    evaluateConvention(input).outputs.name,
+    "telemetry-platform-data-ingestion-prd-eu-aws-iam-role",
+  );
+});
+
+test("character_replacements: an absent or empty mapping keeps the v1.5 name", () => {
+  const expected = "telemetry-platform-data_ingestion-production-aws_iam_role";
+
+  assert.equal(evaluateConvention(replacementInput({})).outputs.name, expected);
+  assert.equal(
+    evaluateConvention(replacementInput({ character_replacements: {} })).outputs.name,
+    expected,
+  );
+});
+
+test("character_replacements: abbreviation keys match the original value, before replacement", () => {
+  const input = replacementInput({
+    abbreviations: { "functional.resource_type": { aws_iam_role: "role" } },
+    character_replacements: { _: "-" },
+  });
+
+  assert.equal(
+    evaluateConvention(input).outputs.name,
+    "telemetry-platform-data-ingestion-production-role",
+  );
+});
+
+test("character_replacements: casing applies to replacement output", () => {
+  const input = replacementInput({
+    naming_component_order: ["functional.service"],
+    character_replacements: { _: "-X-" },
+  });
+
+  assert.equal(evaluateConvention(input).outputs.name, "data-x-ingestion");
+});
+
+test("character_replacements: matching is exact and case-sensitive, before casing", () => {
+  const input = replacementInput({
+    naming_component_order: ["functional.service"],
+    character_replacements: { d: "_" },
+  });
+
+  assert.equal(evaluateConvention(input).outputs.name, "data_ingestion");
+});
+
+test("character_replacements: a single pass never cascades and declaration order is irrelevant", () => {
+  const identity = {
+    functional: { service: "a_b-c" },
+  };
+  const swap = (character_replacements) =>
+    evaluateConvention(
+      replacementInput(
+        { naming_component_order: ["functional.service"], character_replacements },
+        identity,
+      ),
+    ).outputs.name;
+
+  assert.equal(swap({ _: "-", "-": "_" }), "a-b_c");
+  assert.equal(swap({ "-": "_", _: "-" }), "a-b_c");
+  assert.equal(swap({ _: "__" }), "a__b-c");
+});
+
+test("character_replacements: a key is one code point, including astral code points", () => {
+  const input = replacementInput(
+    {
+      naming_component_order: ["functional.service"],
+      character_replacements: { "\u{1F600}": "x" },
+    },
+    { functional: { service: "a\u{1F600}b" } },
+  );
+
+  assert.equal(evaluateConvention(input).outputs.name, "axb");
+});
+
+test("character_replacements: separator and prefix are never replaced", () => {
+  const input = replacementInput({
+    naming_component_order: ["organizational.system", "functional.service"],
+    separator: "_",
+    prefix: "_",
+    character_replacements: { _: "-" },
+  });
+
+  assert.equal(evaluateConvention(input).outputs.name, "_telemetry-platform_data-ingestion");
+});
+
+test("character_replacements: an emptied component stays present, with no separator collapsing", () => {
+  const input = replacementInput(
+    {
+      naming_component_order: [
+        "organizational.system",
+        "functional.service",
+        "deployment.environment",
+      ],
+      character_replacements: { _: "" },
+    },
+    {
+      organizational: { system: "a" },
+      deployment: { environment: "b" },
+      functional: { service: "__" },
+    },
+  );
+
+  assert.equal(evaluateConvention(input).outputs.name, "a--b");
+});
+
+test("character_replacements: Resource Identity, tags, and the input are not changed", () => {
+  const input = replacementInput({
+    character_replacements: { _: "-" },
+    tag_projections: { Name: "outputs.name", Service: "functional.service" },
+  });
+
+  const result = evaluateConvention(input);
+
+  assert.equal(result.resource_identity.functional.service, "Data_Ingestion");
+  assert.equal(result.resource_identity.functional.resource_type, "aws_iam_role");
+  assert.deepEqual(result.outputs.metadata.tags, {
+    Name: "telemetry-platform-data-ingestion-production-aws-iam-role",
+    Service: "Data_Ingestion",
+  });
+  assert.equal(input.resolved_context.resource_identity.functional.service, "Data_Ingestion");
+});
+
+test("character_replacements: the name is still validated against Resource Definition constraints", () => {
+  const input = replacementInput({
+    naming_component_order: ["functional.service"],
+    character_replacements: { _: "." },
+  });
+  const definition = {
+    resource_type: "aws_iam_role",
+    platform: "aws",
+    rendering_constraints: {
+      character_constraints: { classes: ["ascii_lowercase"], literals: ["_"] },
+    },
+  };
+
+  const result = evaluateConvention({ ...input, resource_definition: definition });
+
+  assert.equal(result.outputs.name, "data.ingestion");
+  assert.ok(result.validation.failures.some((failure) => failure.code === "character-constraint"));
+});
+
+test("character_replacements: a key that is not exactly one code point blocks the name and is reported", () => {
+  const input = replacementInput({ character_replacements: { "": "-", ab: "-", _: "-" } });
+
+  const result = evaluateConvention(input);
+
+  assert.equal(result.outputs.name, undefined);
+  assert.equal(result.validation.valid, false);
+  assert.deepEqual(
+    result.validation.failures.map((failure) => failure.message),
+    [
+      'character_replacements declared by convention pack "test-pack" has key "", which is not exactly one Unicode code point.',
+      'character_replacements declared by convention pack "test-pack" has key "ab", which is not exactly one Unicode code point.',
+    ],
+  );
+  assert.match(
+    result.explanation,
+    /not exactly one Unicode code point, so no name was generated: "", "ab"\./,
+  );
+});
+
+test("character_replacements: evaluation is deterministic", () => {
+  const input = replacementInput({ character_replacements: { _: "-" } });
+
+  assert.deepEqual(evaluateConvention(input), evaluateConvention(input));
+});

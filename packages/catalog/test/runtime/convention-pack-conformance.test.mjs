@@ -191,6 +191,38 @@ test("an abbreviations mapped value that is empty is reported", () => {
   ]);
 });
 
+test("character_replacements keys that are not exactly one code point, and non-string values, are reported", () => {
+  const issues = validateConventionPack(
+    fixture({ character_replacements: { "": "-", ab: "-", _: 1 } }),
+  );
+  assert.deepEqual(issues, [
+    {
+      convention_pack_id: "test-pack",
+      path: "character_replacements.",
+      message: "key must be exactly one Unicode code point",
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "character_replacements.ab",
+      message: "key must be exactly one Unicode code point",
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "character_replacements._",
+      message: "must be a string",
+    },
+  ]);
+});
+
+test("character_replacements with single code point keys, including astral and empty values, pass", () => {
+  assert.deepEqual(
+    validateConventionPack(
+      fixture({ character_replacements: { _: "-", "\u{1F600}": "", ".": "--" } }),
+    ),
+    [],
+  );
+});
+
 test("an unrecognized context_authority_rules source is reported", () => {
   const issues = validateConventionPack(
     fixture({ context_authority_rules: { "organizational.system": "not-a-real-source" } }),

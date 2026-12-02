@@ -96,6 +96,9 @@ This is the **implementation foundation** only. As of this writing:
   and Specification v1.5's tag and hierarchy constraints (`tag_constraints`,
   `max_segments`, Unicode character classes) are validated in
   [`packages/core/src/evaluator/convention-evaluation/resource-constraints/`](packages/core/src/evaluator/convention-evaluation/resource-constraints/).
+  Specification v1.6's `character_replacements` is applied to naming components in
+  [`packages/core/src/evaluator/convention-evaluation/naming/`](packages/core/src/evaluator/convention-evaluation/naming/),
+  and `aws-workload-default` and `aws-workload-compact` declare `{ "_": "-" }`.
   Label and annotation projection, general normalization, truncation-by-the-evaluator,
   hashing, and global
   uniqueness remain unimplemented. Adapter integration is no longer purely future: `packages/cli`

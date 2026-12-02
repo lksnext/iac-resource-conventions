@@ -16,15 +16,13 @@ define YAML, JSON, or any machine-readable representation (see
 ## Purpose
 
 [`aws-workload-default`](./aws-workload-default.md) includes `functional.resource_type`
-in every name verbatim, for example
-`lamassu-dev-us-east-1-cloudfront-aws_acm_certificate`. That keeps names long, and it
-makes every `aws_s3_bucket` name invalid, because S3 bucket names forbid the
-underscore in `aws_s3_bucket` itself. Abbreviating the resource type in
-`aws-workload-default` would change every name it already generates, which is a
-breaking change. `aws-workload-compact` is a separate pack instead: it is identical to
-`aws-workload-default` except that it abbreviates `functional.resource_type`, so
-existing consumers of `aws-workload-default` are unaffected and new consumers can opt
-in.
+in every name, for example
+`lamassu-dev-us-east-1-cloudfront-aws-acm-certificate`, which keeps names long.
+Abbreviating the resource type in `aws-workload-default` would change every name it
+already generates, which is a breaking change. `aws-workload-compact` is a separate
+pack instead: it is identical to `aws-workload-default` except that it abbreviates
+`functional.resource_type`, so existing consumers of `aws-workload-default` are
+unaffected and new consumers can opt in.
 
 ## Identity defaults, required attributes, override policy, and metadata projection
 
@@ -35,8 +33,9 @@ Identical to [`aws-workload-default`](./aws-workload-default.md#identity-default
 
 ## Naming projection
 
-The same `naming_component_order`, `separator`, and `casing` as `aws-workload-default`,
-with one added abbreviation table for `functional.resource_type`:
+The same `naming_component_order`, `separator`, `casing`, and `character_replacements`
+as `aws-workload-default`, with one added abbreviation table for
+`functional.resource_type`:
 
 ```yaml
 naming_component_order:
@@ -60,11 +59,15 @@ abbreviations:
     aws_lambda_function: lambda
     aws_s3_bucket: s3
     aws_ssm_parameter: param
+character_replacements:
+  "_": "-"
 ```
 
-A resource type without an entry keeps its full resolved value, exactly as under
-`aws-workload-default` (see
+A resource type without an entry keeps its full resolved value, with `_` replaced by
+`-`, exactly as under `aws-workload-default` (see
 [`convention-pack.md#abbreviations`](../convention-pack.md#abbreviations)).
+Abbreviation runs before character replacement, so the entries above match the
+underscored resource types.
 
 For example, a `production` `aws_s3_bucket` resource for the `ingestion` service of the
 `telemetry-platform` system, with no `location`, `component`, or `instance` resolved,
@@ -72,10 +75,12 @@ generates the valid name `telemetry-platform-ingestion-prod-s3`.
 
 ## Compatibility
 
-Changes to `aws-workload-compact`'s naming component ordering, separator, or
-abbreviations are potentially breaking. Adding an abbreviation for a resource type
-that had none changes that resource type's names, so it is potentially breaking too.
-`aws-workload-compact` follows [Semantic Versioning](https://semver.org/).
+Changes to `aws-workload-compact`'s naming component ordering, separator, character
+replacements, or abbreviations are potentially breaking. Adding an abbreviation for a
+resource type that had none changes that resource type's names, so it is potentially
+breaking too. Adding `character_replacements` (Specification v1.6) changed every
+generated name with `_` in a caller-supplied value. `aws-workload-compact` follows
+[Semantic Versioning](https://semver.org/).
 
 ## Relationship with the Specification
 
@@ -84,9 +89,8 @@ Identical to
 
 ## Validation scenarios
 
-- **Valid S3 bucket** — a Naming Request selects `aws-workload-compact` for an
-  `aws_s3_bucket`; the name ends in `-s3` and satisfies S3's character constraints,
-  unlike the same request under `aws-workload-default`.
+- **Shorter S3 bucket name** — a Naming Request selects `aws-workload-compact` for an
+  `aws_s3_bucket`; the name ends in `-s3` instead of `-aws-s3-bucket`.
 - **Unabbreviated resource type** — a Naming Request selects `aws-workload-compact` for
   a resource type with no abbreviation entry; the name contains the full resource type,
   exactly as under `aws-workload-default`.

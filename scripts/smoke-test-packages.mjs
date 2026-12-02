@@ -38,7 +38,7 @@ const VALID_NAMING_REQUEST = {
     shared_deployment_context: { environment: "production" },
   },
 };
-const EXPECTED_NAME = "telemetry-platform-ingestion-prod-aws_iam_role";
+const EXPECTED_NAME = "telemetry-platform-ingestion-prod-aws-iam-role";
 
 function run(command, args, cwd) {
   console.log(`+ ${command} ${args.join(" ")}`);
@@ -112,7 +112,7 @@ const result = evaluate({
   resource_definition: resourceDefinition,
 });
 
-const expected = "telemetry-platform-ingestion-prod-aws_iam_role";
+const expected = "telemetry-platform-ingestion-prod-aws-iam-role";
 if (result.outputs?.name !== expected) {
   throw new Error(\`expected "\${expected}", got \${JSON.stringify(result.outputs?.name)}\`);
 }
