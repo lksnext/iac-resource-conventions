@@ -68,12 +68,12 @@ test("terraform-external: a valid query produces a string-only result object, ex
     assert.equal(typeof value, "string");
   }
 
-  assert.equal(output.name, "telemetry-platform-ingestion-prod-aws_iam_role");
+  assert.equal(output.name, "telemetry-platform-ingestion-prod-aws-iam-role");
   assert.equal(output.valid, "true");
 
   const result = JSON.parse(output.result_json);
   assert.equal(result.validation.valid, true);
-  assert.equal(result.outputs.name, "telemetry-platform-ingestion-prod-aws_iam_role");
+  assert.equal(result.outputs.name, "telemetry-platform-ingestion-prod-aws-iam-role");
 });
 
 // --- projected tags ----------------------------------------------------------------------
@@ -102,7 +102,7 @@ test("terraform-external: projected tags are exposed as tags_json and in result_
 
   const output = JSON.parse(stdout);
   const expectedTags = {
-    Name: "lamassu-dev-us-east-1-cloudfront-aws_acm_certificate",
+    Name: "lamassu-dev-us-east-1-cloudfront-aws-acm-certificate",
     Project: "lamassu",
     Environment: "dev",
     Component: "cloudfront",
@@ -181,7 +181,7 @@ test("terraform-external: aws_ssm_parameter is a known resource_type with a vali
   assert.equal(stderr, "");
 
   const output = JSON.parse(stdout);
-  assert.equal(output.name, "lamassu-dev-dns-validation-aws_ssm_parameter");
+  assert.equal(output.name, "lamassu-dev-dns-validation-aws-ssm-parameter");
   assert.equal(output.valid, "true");
 });
 
