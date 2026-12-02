@@ -26,6 +26,7 @@ export const conventionPackWithNaming: ConventionPack = {
       production: "prod",
     },
   },
+  character_replacements: { _: "-" },
 };
 
 // @ts-expect-error -- governance attributes are not valid naming references.

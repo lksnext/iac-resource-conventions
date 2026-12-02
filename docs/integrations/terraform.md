@@ -127,8 +127,10 @@ above, `aws-workload-default` produces:
 }
 ```
 
-Tag values are the resolved values, not the abbreviated, lowercased forms used in the
-name (`Environment = "production"`, while the name contains `prod`). A `Name` tag
+Tag values are the resolved values, not the abbreviated, lowercased, or
+character-replaced forms used in the name (`Environment = "production"`, while the
+name contains `prod`; a `Service` of `data_ingestion` keeps its underscore, while the
+name contains `data-ingestion`). A `Name` tag
 carrying the generated name is added only for resource types that accept no name,
 such as `aws_acm_certificate`; an `aws_iam_role` already carries the name as its
 `name` argument, so the remaining tags can also go into the AWS provider's

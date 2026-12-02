@@ -8,7 +8,7 @@ import type {
 import type { ConventionEvaluationInput } from "../contracts/convention-evaluation-input.js";
 import { projectResource } from "../resource-projection/index.js";
 import { projectTags } from "./metadata/index.js";
-import { evaluateName } from "./naming/index.js";
+import { evaluateName, findInvalidCharacterReplacementKeys } from "./naming/index.js";
 import { resolveAttributeReference } from "./resolve-attribute-reference.js";
 import {
   validatePlacementConstraints,
@@ -48,6 +48,7 @@ function explain(
   requiredAttributes: ReadonlyArray<string>,
   missing: ReadonlyArray<string>,
   duplicateNamingReferences: ReadonlyArray<string>,
+  invalidReplacementKeys: ReadonlyArray<string>,
   renderingConstraintFailures: ReadonlyArray<ConventionValidationFailure>,
   placementConstraintFailures: ReadonlyArray<ConventionValidationFailure>,
   tagProjectionFailures: ReadonlyArray<ConventionValidationFailure>,
@@ -67,6 +68,13 @@ function explain(
         `the following canonical attribute reference(s) more than once, so no name was ` +
         `generated: ${duplicateNamingReferences.join(", ")}.`;
 
+  const invalidReplacementKeysSummary =
+    invalidReplacementKeys.length === 0
+      ? ""
+      : ` The character_replacements declared by convention pack "${conventionPack.id}" ` +
+        `has key(s) that are not exactly one Unicode code point, so no name was ` +
+        `generated: ${invalidReplacementKeys.map((key) => JSON.stringify(key)).join(", ")}.`;
+
   const renderingConstraintSummary =
     renderingConstraintFailures.length === 0
       ? ""
@@ -84,7 +92,7 @@ function explain(
           .map(({ message }) => (message.endsWith(".") ? message : `${message}.`))
           .join(" ")}`;
 
-  return `${requiredAttributesSummary}${duplicateNamingReferencesSummary}${renderingConstraintSummary}${placementConstraintSummary}${tagProjectionSummary}`;
+  return `${requiredAttributesSummary}${duplicateNamingReferencesSummary}${invalidReplacementKeysSummary}${renderingConstraintSummary}${placementConstraintSummary}${tagProjectionSummary}`;
 }
 
 /**
@@ -116,8 +124,8 @@ function explain(
  *
  * **Implemented rule: executable naming (Specification v1.1).** `projectResource` (see
  * `../resource-projection/index.js`) orders and resolves naming components, then
- * `evaluateName` (see `./naming/index.js`) applies abbreviation, casing, and separator
- * joining to produce `outputs.name`, per
+ * `evaluateName` (see `./naming/index.js`) applies abbreviation, character replacement
+ * (Specification v1.6), casing, and separator joining to produce `outputs.name`, per
  * `specification/convention-pack.md#naming-projections`. `outputs.name` is left
  * `undefined` when the Convention Pack declares no naming components, or when a
  * declared required naming component has no resolved value.
@@ -130,6 +138,10 @@ function explain(
  * invoked — so the same canonical attribute is never projected twice into
  * `outputs.name` — and each duplicated reference is reported as its own
  * `ConventionValidationFailure`, alongside any unresolved required attributes.
+ *
+ * **Implemented rule: invalid character replacement key rejection (Specification
+ * v1.6).** A `character_replacements` key that is not exactly one Unicode code point
+ * blocks name generation the same way, and each is reported as its own failure.
  *
  * **Implemented rule: executable Resource Definition constraints (Specification
  * v1.2).** `validateRenderingConstraints` and `validatePlacementConstraints` (see
@@ -180,9 +192,12 @@ export function evaluateConvention(input: ConventionEvaluationInput): Convention
   const namingComponentOrder = conventionPack.naming_component_order ?? [];
   const duplicateNamingReferences =
     findDuplicateNamingComponentOrderReferences(namingComponentOrder);
+  const invalidReplacementKeys = findInvalidCharacterReplacementKeys(
+    conventionPack.character_replacements,
+  );
 
   const name =
-    duplicateNamingReferences.length === 0
+    duplicateNamingReferences.length === 0 && invalidReplacementKeys.length === 0
       ? evaluateName(
           projectResource(resolvedContext.resource_identity, conventionPack),
           conventionPack,
@@ -213,6 +228,11 @@ export function evaluateConvention(input: ConventionEvaluationInput): Convention
         message: `naming_component_order declared by convention pack "${conventionPack.id}" lists canonical attribute reference "${attribute}" more than once.`,
       }),
     ),
+    ...invalidReplacementKeys.map(
+      (key): ConventionValidationFailure => ({
+        message: `character_replacements declared by convention pack "${conventionPack.id}" has key ${JSON.stringify(key)}, which is not exactly one Unicode code point.`,
+      }),
+    ),
     ...renderingConstraintFailures,
     ...placementConstraintFailures,
     ...tagProjection.failures,
@@ -237,6 +257,7 @@ export function evaluateConvention(input: ConventionEvaluationInput): Convention
       requiredAttributes,
       missing,
       duplicateNamingReferences,
+      invalidReplacementKeys,
       renderingConstraintFailures,
       placementConstraintFailures,
       [...tagProjection.failures, ...tagConstraintFailures],

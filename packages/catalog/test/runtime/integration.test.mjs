@@ -83,12 +83,6 @@ test("integration: a catalog-looked-up ConventionPack and ResourceDefinition can
   const conventionPack = getConventionPack("aws-workload-default");
   assert.ok(conventionPack, "expected the catalog to know aws-workload-default");
 
-  // aws_iam_role, not aws_s3_bucket, is used here: aws-workload-default's
-  // naming_component_order always includes functional.resource_type verbatim (per its
-  // own worked example in specification/convention-packs/aws-workload-default.md), and
-  // aws_s3_bucket's own character_constraints forbid the underscore in
-  // "aws_s3_bucket" itself — a real, but unrelated, S3 naming-rule finding this test
-  // does not need to exercise. aws_iam_role's character_constraints allow underscores.
   const resourceDefinition = getResourceDefinition("aws_iam_role");
   assert.ok(resourceDefinition, "expected the catalog to know aws_iam_role");
 
@@ -106,7 +100,7 @@ test("integration: a catalog-looked-up ConventionPack and ResourceDefinition can
     resource_definition: resourceDefinition,
   });
 
-  assert.equal(result.outputs.name, "telemetry-platform-ingestion-prod-aws_iam_role");
+  assert.equal(result.outputs.name, "telemetry-platform-ingestion-prod-aws-iam-role");
   assert.equal(result.validation.valid, true);
 });
 
@@ -128,12 +122,12 @@ function evaluateDefault(resourceType, service = "ingestion") {
   });
 }
 
-function evaluateCompact(resourceType) {
+function evaluateCompact(resourceType, service = "ingestion") {
   return evaluate({
     naming_request: {
       convention: "aws-workload-compact",
       resource_type: resourceType,
-      functional: { service: "ingestion" },
+      functional: { service },
     },
     convention_pack: getConventionPack("aws-workload-compact"),
     evaluation_context: {
@@ -178,40 +172,20 @@ function assertEnforcesMaxLength(resourceType, limit) {
 
 test("integration: aws-workload-default names every AWS resource type in the catalog", () => {
   const expected = {
-    aws_acm_certificate: {
-      name: "telemetry-platform-ingestion-prod-aws_acm_certificate",
-      valid: true,
-    },
-    aws_iam_role: { name: "telemetry-platform-ingestion-prod-aws_iam_role", valid: true },
-    aws_lambda_function: {
-      name: "telemetry-platform-ingestion-prod-aws_lambda_function",
-      valid: true,
-    },
-    // S3 forbids the underscore in the default pack's resource_type component.
-    aws_s3_bucket: {
-      name: "telemetry-platform-ingestion-prod-aws_s3_bucket",
-      valid: false,
-      failure: "character-constraint",
-    },
-    aws_ssm_parameter: {
-      name: "telemetry-platform-ingestion-prod-aws_ssm_parameter",
-      valid: true,
-    },
+    aws_acm_certificate: "telemetry-platform-ingestion-prod-aws-acm-certificate",
+    aws_iam_role: "telemetry-platform-ingestion-prod-aws-iam-role",
+    aws_lambda_function: "telemetry-platform-ingestion-prod-aws-lambda-function",
+    aws_s3_bucket: "telemetry-platform-ingestion-prod-aws-s3-bucket",
+    aws_ssm_parameter: "telemetry-platform-ingestion-prod-aws-ssm-parameter",
   };
   const awsTypes = listResourceTypes().filter((type) => type.startsWith("aws_"));
   assert.deepEqual(awsTypes, Object.keys(expected), "update this table for new AWS types");
 
-  for (const [resourceType, want] of Object.entries(expected)) {
+  for (const [resourceType, name] of Object.entries(expected)) {
     const result = evaluateDefault(resourceType);
 
-    assert.equal(result.outputs.name, want.name, resourceType);
-    assert.equal(result.validation.valid, want.valid, resourceType);
-    if (want.failure) {
-      assert.ok(
-        result.validation.failures.some((failure) => failure.code === want.failure),
-        `${resourceType}: expected ${want.failure}`,
-      );
-    }
+    assert.equal(result.outputs.name, name, resourceType);
+    assert.equal(result.validation.valid, true, resourceType);
   }
 });
 
@@ -235,6 +209,30 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
   );
 });
 
+test("integration: aws-workload-default and aws-workload-compact replace _ in caller-supplied values", () => {
+  const defaultResult = evaluateDefault("aws_iam_role", "data_ingestion");
+  const compactResult = evaluateCompact("aws_iam_role", "data_ingestion");
+
+  assert.equal(defaultResult.outputs.name, "telemetry-platform-data-ingestion-prod-aws-iam-role");
+  assert.equal(compactResult.outputs.name, "telemetry-platform-data-ingestion-prod-role");
+  for (const result of [defaultResult, compactResult]) {
+    assert.equal(result.validation.valid, true);
+    assert.equal(result.resource_identity.functional.service, "data_ingestion");
+    assert.equal(result.resource_identity.functional.resource_type, "aws_iam_role");
+    assert.equal(result.outputs.metadata.tags.Service, "data_ingestion");
+  }
+});
+
+test("integration: AWS Resource Definitions still declare _ wherever AWS allows it", () => {
+  const literals = (resourceType) =>
+    getResourceDefinition(resourceType).rendering_constraints.character_constraints.literals;
+
+  for (const resourceType of ["aws_iam_role", "aws_lambda_function", "aws_ssm_parameter"]) {
+    assert.ok(literals(resourceType).includes("_"), resourceType);
+  }
+  assert.ok(!literals("aws_s3_bucket").includes("_"));
+});
+
 // --- aws_acm_certificate -----------------------------------------------------------------
 
 test("integration: aws-workload-default adds the Name tag for aws_acm_certificate, which accepts no name", () => {
@@ -254,7 +252,7 @@ test("integration: aws-workload-default adds the Name tag for aws_acm_certificat
   });
 
   assert.deepEqual(result.outputs.metadata.tags, {
-    Name: "telemetry-platform-ingestion-prod-aws_acm_certificate",
+    Name: "telemetry-platform-ingestion-prod-aws-acm-certificate",
     Project: "telemetry-platform",
     Environment: "production",
     Service: "ingestion",
@@ -322,25 +320,14 @@ test("integration: aws-workload-default reproduces the artifact's worked tag exa
   });
 });
 
-test("integration: aws-workload-compact makes an aws_s3_bucket name valid", () => {
+test("integration: aws-workload-compact shortens an aws_s3_bucket name", () => {
   const compact = evaluateCompact("aws_s3_bucket");
-  const defaultResult = evaluate({
-    naming_request: {
-      convention: "aws-workload-default",
-      resource_type: "aws_s3_bucket",
-      functional: { service: "ingestion" },
-    },
-    convention_pack: getConventionPack("aws-workload-default"),
-    evaluation_context: {
-      shared_organizational_context: { system: "telemetry-platform" },
-      shared_deployment_context: { environment: "production" },
-    },
-    resource_definition: getResourceDefinition("aws_s3_bucket"),
-  });
+  const defaultResult = evaluateDefault("aws_s3_bucket");
 
   assert.equal(compact.outputs.name, "telemetry-platform-ingestion-prod-s3");
   assert.equal(compact.validation.valid, true);
-  assert.equal(defaultResult.validation.valid, false);
+  assert.equal(defaultResult.outputs.name, "telemetry-platform-ingestion-prod-aws-s3-bucket");
+  assert.equal(defaultResult.validation.valid, true);
 });
 
 test("integration: AWS tag constraints accept non-ASCII values and report invalid characters and lengths", () => {
@@ -397,7 +384,7 @@ function evaluateSsmParameterPath(system, instance) {
 test("integration: aws-workload-default renders a valid flat aws_ssm_parameter name", () => {
   const result = evaluateSsmParameter("lamassu", "dns-validation");
 
-  assert.equal(result.outputs.name, "lamassu-dev-dns-validation-aws_ssm_parameter");
+  assert.equal(result.outputs.name, "lamassu-dev-dns-validation-aws-ssm-parameter");
   assert.equal(result.validation.valid, true);
 });
 
@@ -447,6 +434,13 @@ test("integration: aws-ssm-parameter-path reports a reserved /aws path prefix", 
 
   assert.equal(result.outputs.name, "/aws-tools/dev/dns-validation/example-com");
   assert.ok(result.validation.failures.some((failure) => failure.code === "forbidden-prefix"));
+});
+
+test("integration: aws-ssm-parameter-path keeps _ in caller-supplied values", () => {
+  const result = evaluateSsmParameterPath("lamassu", "example_com");
+
+  assert.equal(result.outputs.name, "/lamassu/dev/dns-validation/example_com");
+  assert.equal(result.validation.valid, true);
 });
 
 test("integration: aws_ssm_parameter reports a path deeper than fifteen levels", () => {

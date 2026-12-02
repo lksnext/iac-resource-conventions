@@ -160,6 +160,10 @@ test("aws-workload-default: abbreviations match the artifact's Naming projection
   });
 });
 
+test("aws-workload-default: character_replacements match the artifact's Naming projection example", () => {
+  assert.deepEqual(getConventionPack("aws-workload-default").character_replacements, { _: "-" });
+});
+
 test("aws-workload-default: override_policy matches the artifact's Override policy section", () => {
   const pack = getConventionPack("aws-workload-default");
   assert.deepEqual(pack.override_policy, {
@@ -182,15 +186,16 @@ test("aws-workload-default: tag_projections match the artifact's Metadata projec
   ]);
 });
 
-test("aws-workload-default: the artifact's worked naming example reproduces telemetry-platform-ingestion-prod-aws_s3_bucket", () => {
+test("aws-workload-default: the artifact's worked naming example reproduces telemetry-platform-ingestion-prod-aws-s3-bucket", () => {
   // Reproduces the artifact's own worked example: "a production aws_s3_bucket resource
   // for the ingestion service of the telemetry-platform system, with no location,
-  // component, or instance resolved, generates the name
-  // telemetry-platform-ingestion-prod-aws_s3_bucket." Exercised end-to-end (through
-  // evaluate()) by test/runtime/convention-pack-integration.test.mjs; this test only
+  // component, or instance resolved, generates the valid name
+  // telemetry-platform-ingestion-prod-aws-s3-bucket." Exercised end-to-end (through
+  // evaluate()) by test/runtime/integration.test.mjs; this test only
   // pins the pack's own declared fields that make that example possible.
   const pack = getConventionPack("aws-workload-default");
   assert.equal(pack.abbreviations["deployment.environment"].production, "prod");
+  assert.equal(pack.character_replacements._, "-");
   assert.equal(pack.separator, "-");
   assert.equal(pack.casing, "lower");
 });
@@ -317,4 +322,8 @@ test("aws-ssm-parameter-path: every non-naming field is identical to aws-workloa
   ]) {
     assert.deepEqual(pack[field], base[field], field);
   }
+});
+
+test("aws-ssm-parameter-path: declares no character_replacements", () => {
+  assert.equal(getConventionPack("aws-ssm-parameter-path").character_replacements, undefined);
 });

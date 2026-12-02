@@ -187,9 +187,19 @@ scoped to the one Resource Type that needs it (see
 `aws-workload-compact` is `aws-workload-default` with one added abbreviation table for
 `functional.resource_type` (`acm`, `role`, `lambda`, `s3`, `param`). It exists as a
 separate pack because abbreviating the resource type in `aws-workload-default` would
-change every name that pack already generates. It also makes `aws_s3_bucket` names
-valid, since S3 forbids the underscore in the unabbreviated resource type. A fidelity
-test asserts that every other field matches `aws-workload-default`.
+change every name that pack already generates. A fidelity test asserts that every
+other field matches `aws-workload-default`.
+
+## AWS character replacements
+
+`aws-workload-default` and `aws-workload-compact` declare the Specification v1.6
+`character_replacements: { "_": "-" }`, so their generated names use `-` only: for
+example, `telemetry-platform-ingestion-prod-aws-iam-role`, and the now-valid
+`telemetry-platform-ingestion-prod-aws-s3-bucket`. Replacement applies to every naming
+component, including caller-supplied values, after abbreviation; tags, Resource
+Identity, and Resource Definitions are unchanged. `aws-ssm-parameter-path` declares no
+replacements. See
+[`specification/convention-pack.md#character-replacements-specification-v16`](../../specification/convention-pack.md#character-replacements-specification-v16).
 
 ## CLI relationship
 

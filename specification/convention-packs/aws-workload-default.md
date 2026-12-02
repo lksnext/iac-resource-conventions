@@ -151,6 +151,8 @@ abbreviations:
     production: prod
     staging: stg
     development: dev
+character_replacements:
+  "_": "-"
 ```
 
 This ordering places the most stable, broadest identity components first (the system a
@@ -163,9 +165,16 @@ resource, or `deployment.instance` when only one instance exists — is omitted 
 generated name, together with its surrounding separator (see [Component
 ordering](../convention-pack.md#component-ordering)).
 
+`character_replacements` (Specification v1.6; see
+[`convention-pack.md#character-replacements-specification-v16`](../convention-pack.md#character-replacements-specification-v16))
+replaces `_` with `-` in every naming component, including `functional.resource_type`
+and caller-supplied values, so generated names use `-` only. This is naming policy: the
+Resource Definitions still declare `_` wherever AWS allows it, and tags keep resolved
+values unchanged.
+
 For example, a `production` `aws_s3_bucket` resource for the `ingestion` service of the
 `telemetry-platform` system, with no `location`, `component`, or `instance` resolved,
-generates the name `telemetry-platform-ingestion-prod-aws_s3_bucket`.
+generates the valid name `telemetry-platform-ingestion-prod-aws-s3-bucket`.
 
 ## Metadata projection
 
@@ -228,7 +237,7 @@ Owner: platform-team
 ```
 
 The same request for an `aws_acm_certificate` additionally generates
-`Name: telemetry-platform-ingestion-prod-aws_acm_certificate`.
+`Name: telemetry-platform-ingestion-prod-aws-acm-certificate`.
 
 ## Override policy
 
@@ -253,9 +262,11 @@ Pack that decides which of those overrides are actually allowed (see
 ## Compatibility
 
 Changes to `aws-workload-default`'s required attributes, naming component ordering,
-abbreviations, or metadata projection rules are potentially breaking: they may change
-the generated name, tags, or validation outcome for resources that already exist.
-`aws-workload-default` follows [Semantic Versioning](https://semver.org/), consistent
+abbreviations, character replacements, or metadata projection rules are potentially
+breaking: they may change the generated name, tags, or validation outcome for
+resources that already exist. Adding `character_replacements` (Specification v1.6)
+changed every generated name containing `_`, including the `Name` tag projected from
+it. `aws-workload-default` follows [Semantic Versioning](https://semver.org/), consistent
 with how the abstract Convention Pack concept treats versioning (see
 [`convention-pack.md`](../convention-pack.md#versioning)).
 

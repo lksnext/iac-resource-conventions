@@ -19,7 +19,8 @@ import type { NamingCasing } from "./naming-casing.js";
  *
  * The Specification defines this concept only in prose and explicitly does not define a
  * JSON Schema, concrete syntax, or composition/merge algorithm for it (see
- * `specification/convention-pack.md`'s "Out of scope" section). Normalization rules,
+ * `specification/convention-pack.md`'s "Out of scope" section). Normalization rules
+ * beyond `character_replacements` (Specification v1.6),
  * and label and annotation projection, are intentionally not given a concrete shape
  * here: the Specification defines no concrete format for them yet. Tag projection is
  * modeled by `tag_projections` (Specification v1.3).
@@ -68,6 +69,13 @@ export interface ConventionPack {
   readonly abbreviations?: Readonly<
     Partial<Record<CanonicalResourceIdentityAttribute, Readonly<Record<string, string>>>>
   >;
+
+  /**
+   * Single Unicode code points mapped to literal replacement text, applied to each naming
+   * component after abbreviation and before casing (Specification v1.6; see
+   * `specification/convention-pack.md#character-replacements-specification-v16`).
+   */
+  readonly character_replacements?: Readonly<Record<string, string>>;
 
   /**
    * Tag keys mapped to the metadata source whose resolved value each tag carries

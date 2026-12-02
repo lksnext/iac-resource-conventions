@@ -248,7 +248,7 @@ constraints are cited in
 [`packages/catalog/src/aws/ssm-parameter.ts`](../../packages/catalog/src/aws/ssm-parameter.ts).
 The catalog entry validates any name AWS documents as valid character-wise, and every
 current Convention Pack can render a **flat** parameter name, for example
-`lamassu-dev-dns-validation-aws_ssm_parameter` under `aws-workload-default`.
+`lamassu-dev-dns-validation-aws-ssm-parameter` under `aws-workload-default`.
 
 The Specification v1.3 naming model **could not render a hierarchical path**:
 
