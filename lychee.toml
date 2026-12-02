@@ -32,6 +32,8 @@ remap = [
   "^file://.*discussions$ https://github.com/lksnext/iac-resource-conventions/discussions",
   "^file://.*issues$ https://github.com/lksnext/iac-resource-conventions/issues",
   "^file://.*security/advisories/new$ https://github.com/lksnext/iac-resource-conventions/security/advisories/new",
+  # github.com intermittently 503s rendered file pages; a missing raw file still 404s.
+  "^https://github\\.com/lksnext/iac-resource-conventions/blob/main/([^#]+\\.[A-Za-z0-9]+)(#.*)?$ https://raw.githubusercontent.com/lksnext/iac-resource-conventions/main/$1",
 ]
 
 # Directories intentionally out of scope for link checking.
@@ -53,3 +55,8 @@ exclude_path = [
 exclude = [
   "(^|/)docs$",
 ]
+
+# github.com 503s request bursts. Keep this table last: TOML assigns later keys to it.
+[hosts."github.com"]
+concurrency = 2
+request_interval = "500ms"
