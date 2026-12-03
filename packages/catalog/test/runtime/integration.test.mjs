@@ -260,6 +260,54 @@ test("integration: aws-workload-default adds the Name tag for aws_acm_certificat
   });
 });
 
+test("integration: aws-workload-compact names Lamassu's edge, control panel API, and PKI API certificates", () => {
+  const certificates = [
+    {
+      functional: { component: "edge" },
+      location: "us-east-1",
+      tags: { Name: "lamassu-cloud-prod-us-east-1-edge-acm", Component: "edge" },
+    },
+    {
+      functional: { service: "control-panel", component: "api" },
+      location: "eu-west-1",
+      tags: {
+        Name: "lamassu-cloud-control-panel-prod-eu-west-1-api-acm",
+        Service: "control-panel",
+        Component: "api",
+      },
+    },
+    {
+      functional: { service: "pki", component: "api" },
+      location: "eu-west-1",
+      tags: { Name: "lamassu-cloud-pki-prod-eu-west-1-api-acm", Service: "pki", Component: "api" },
+    },
+  ];
+
+  for (const { functional, location, tags } of certificates) {
+    const result = evaluate({
+      naming_request: {
+        convention: "aws-workload-compact",
+        resource_type: "aws_acm_certificate",
+        functional,
+      },
+      convention_pack: getConventionPack("aws-workload-compact"),
+      evaluation_context: {
+        shared_organizational_context: { organization: "lamassu", system: "lamassu-cloud" },
+        shared_deployment_context: { environment: "prod", location },
+      },
+      resource_definition: getResourceDefinition("aws_acm_certificate"),
+    });
+
+    assert.equal(result.resource_identity.organizational.organization, "lamassu", tags.Name);
+    assert.equal(result.validation.valid, true, tags.Name);
+    assert.deepEqual(
+      result.outputs.metadata.tags,
+      { ...tags, Project: "lamassu-cloud", Environment: "prod" },
+      tags.Name,
+    );
+  }
+});
+
 // --- aws_iam_role ------------------------------------------------------------------------
 
 test("integration: aws_iam_role enforces its 64-character maximum", () => {
