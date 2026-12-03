@@ -238,6 +238,37 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
   );
 });
 
+test("integration: aws-workload-compact abbreviates AWS Region codes, and aws-workload-default does not", () => {
+  const evaluateIn = (convention, location) =>
+    evaluate({
+      naming_request: { convention, resource_type: "aws_iam_role" },
+      convention_pack: getConventionPack(convention),
+      evaluation_context: {
+        shared_organizational_context: { system: "telemetry-platform" },
+        shared_deployment_context: { environment: "production", location },
+      },
+      resource_definition: getResourceDefinition("aws_iam_role"),
+    });
+
+  const compact = evaluateIn("aws-workload-compact", "eu-west-1");
+  assert.equal(compact.outputs.name, "telemetry-platform-prod-euw1-role");
+  assert.equal(compact.resource_identity.deployment.location, "eu-west-1");
+  assert.equal(compact.validation.valid, true);
+
+  assert.equal(
+    evaluateIn("aws-workload-compact", "us-gov-west-1").outputs.name,
+    "telemetry-platform-prod-usgw1-role",
+  );
+  assert.equal(
+    evaluateIn("aws-workload-compact", "xx-future-9").outputs.name,
+    "telemetry-platform-prod-xx-future-9-role",
+  );
+  assert.equal(
+    evaluateIn("aws-workload-default", "eu-west-1").outputs.name,
+    "telemetry-platform-prod-eu-west-1-aws-iam-role",
+  );
+});
+
 test("integration: aws-workload-default and aws-workload-compact replace _ in caller-supplied values", () => {
   const defaultResult = evaluateDefault("aws_iam_role", "data_ingestion");
   const compactResult = evaluateCompact("aws_iam_role", "data_ingestion");
@@ -304,13 +335,13 @@ test("integration: aws-workload-compact names Lamassu's edge, control panel API,
     {
       functional: { component: "edge" },
       location: "us-east-1",
-      tags: { Name: "lamassu-cloud-prod-us-east-1-edge-acm", Component: "edge" },
+      tags: { Name: "lamassu-cloud-prod-use1-edge-acm", Component: "edge" },
     },
     {
       functional: { service: "control-panel", component: "api" },
       location: "eu-west-1",
       tags: {
-        Name: "lamassu-cloud-control-panel-prod-eu-west-1-api-acm",
+        Name: "lamassu-cloud-control-panel-prod-euw1-api-acm",
         Service: "control-panel",
         Component: "api",
       },
@@ -318,7 +349,7 @@ test("integration: aws-workload-compact names Lamassu's edge, control panel API,
     {
       functional: { service: "pki", component: "api" },
       location: "eu-west-1",
-      tags: { Name: "lamassu-cloud-pki-prod-eu-west-1-api-acm", Service: "pki", Component: "api" },
+      tags: { Name: "lamassu-cloud-pki-prod-euw1-api-acm", Service: "pki", Component: "api" },
     },
   ];
 

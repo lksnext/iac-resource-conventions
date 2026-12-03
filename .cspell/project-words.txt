@@ -135,3 +135,9 @@ identitypool
 apigatewayv
 apiv
 
+# aws-workload-compact AWS Region abbreviations (for example `apne1`, `usgw1`)
+apne
+usge
+usgw
+cnnw
+

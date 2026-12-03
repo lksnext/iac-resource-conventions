@@ -16,13 +16,14 @@ define YAML, JSON, or any machine-readable representation (see
 ## Purpose
 
 [`aws-workload-default`](./aws-workload-default.md) includes `functional.resource_type`
-in every name, for example
+and the full AWS Region code in every name, for example
 `lamassu-dev-us-east-1-cloudfront-aws-acm-certificate`, which keeps names long.
-Abbreviating the resource type in `aws-workload-default` would change every name it
+Abbreviating them in `aws-workload-default` would change every name it
 already generates, which is a breaking change. `aws-workload-compact` is a separate
 pack instead: it is identical to `aws-workload-default` except that it abbreviates
-`functional.resource_type`, so existing consumers of `aws-workload-default` are
-unaffected and new consumers can opt in.
+`functional.resource_type` and `deployment.location`, so existing consumers of
+`aws-workload-default` are unaffected and new consumers can opt in. The same example
+becomes `lamassu-dev-use1-cloudfront-acm`.
 
 ## Identity defaults, required attributes, override policy, and metadata projection
 
@@ -34,8 +35,8 @@ Identical to [`aws-workload-default`](./aws-workload-default.md#identity-default
 ## Naming projection
 
 The same `naming_component_order`, `separator`, `casing`, and `character_replacements`
-as `aws-workload-default`, with one added abbreviation table for
-`functional.resource_type`:
+as `aws-workload-default`, with two added abbreviation tables, for
+`deployment.location` and `functional.resource_type`:
 
 ```yaml
 naming_component_order:
@@ -53,6 +54,45 @@ abbreviations:
     production: prod
     staging: stg
     development: dev
+  deployment.location:
+    af-south-1: afs1
+    ap-east-1: ape1
+    ap-east-2: ape2
+    ap-northeast-1: apne1
+    ap-northeast-2: apne2
+    ap-northeast-3: apne3
+    ap-south-1: aps1
+    ap-south-2: aps2
+    ap-southeast-1: apse1
+    ap-southeast-2: apse2
+    ap-southeast-3: apse3
+    ap-southeast-4: apse4
+    ap-southeast-5: apse5
+    ap-southeast-6: apse6
+    ap-southeast-7: apse7
+    ca-central-1: cac1
+    ca-west-1: caw1
+    cn-north-1: cnn1
+    cn-northwest-1: cnnw1
+    eu-central-1: euc1
+    eu-central-2: euc2
+    eu-north-1: eun1
+    eu-south-1: eus1
+    eu-south-2: eus2
+    eu-west-1: euw1
+    eu-west-2: euw2
+    eu-west-3: euw3
+    il-central-1: ilc1
+    me-central-1: mec1
+    me-south-1: mes1
+    mx-central-1: mxc1
+    sa-east-1: sae1
+    us-east-1: use1
+    us-east-2: use2
+    us-gov-east-1: usge1
+    us-gov-west-1: usgw1
+    us-west-1: usw1
+    us-west-2: usw2
   functional.resource_type:
     aws_acm_certificate: acm
     aws_api_gateway_rest_api: api
@@ -82,9 +122,20 @@ A resource type without an entry keeps its full resolved value, with `_` replace
 Abbreviation runs before character replacement, so the entries above match the
 underscored resource types.
 
+AWS publishes no short Region codes, so the `deployment.location` table is this pack's
+own convention. Every entry follows one rule: the first segment of the Region code,
+the initial of any middle segment (`gov`), the initials of the direction (`c`, `e`,
+`n`, `s`, `w`, `ne`, `nw`, `se`), and the number. For example, `eu-west-1` becomes
+`euw1`, `ap-southeast-2` becomes `apse2`, and `us-gov-west-1` becomes `usgw1`. The
+table lists the 34 commercial Regions, the two AWS GovCloud (US) Regions, and the two
+China Regions. A Region without an entry, such as a newly launched one, keeps its full
+code until an entry is added. Abbreviation applies only to the generated name: the
+resolved `deployment.location` and projected tags keep the full Region code.
+
 For example, a `production` `aws_s3_bucket` resource for the `ingestion` service of the
 `telemetry-platform` system, with no `location`, `component`, or `instance` resolved,
-generates the valid name `telemetry-platform-ingestion-prod-s3`.
+generates the valid name `telemetry-platform-ingestion-prod-s3`. Deployed to
+`eu-west-1`, it generates `telemetry-platform-ingestion-prod-euw1-s3`.
 
 ## Compatibility
 
@@ -95,6 +146,10 @@ breaking too. Adding `character_replacements` (Specification v1.6) changed every
 generated name with `_` in a caller-supplied value. Every abbreviation other than the
 first five (`acm`, `role`, `lambda`, `s3`, `param`) was added together with its
 Resource Definition, so no name generated for a cataloged resource type changed.
+Adding the `deployment.location` abbreviations changed every generated name that
+includes a listed Region code (for example, `-us-east-1-` became `-use1-`), which is a
+breaking change for names with a location; names without a location are unchanged.
+Adding an entry for a Region that had none changes that Region's names in the same way.
 `aws-workload-compact` follows
 [Semantic Versioning](https://semver.org/).
 
@@ -107,6 +162,11 @@ Identical to
 
 - **Shorter S3 bucket name** — a Naming Request selects `aws-workload-compact` for an
   `aws_s3_bucket`; the name ends in `-s3` instead of `-aws-s3-bucket`.
+- **Abbreviated Region** — a Naming Request selects `aws-workload-compact` with
+  `deployment.location` resolved to `eu-west-1`; the name contains `euw1`, and the
+  resolved Resource Identity still carries `eu-west-1`.
+- **Unlisted Region** — `deployment.location` resolves to a value with no abbreviation
+  entry; the name contains the full value.
 - **Unabbreviated resource type** — a Naming Request selects `aws-workload-compact` for
   a resource type with no abbreviation entry; the name contains the full resource type,
   exactly as under `aws-workload-default`.

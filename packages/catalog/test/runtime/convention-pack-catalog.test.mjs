@@ -270,8 +270,9 @@ test("azure-workload-underscore: abbreviates azure_compute_gallery to gal", () =
 // specification/convention-packs/aws-workload-compact.md -----------------------------
 
 test("aws-workload-compact: abbreviations match the artifact's Naming projection example", () => {
-  const pack = getConventionPack("aws-workload-compact");
-  assert.deepEqual(pack.abbreviations, {
+  const { "deployment.location": locations, ...abbreviations } =
+    getConventionPack("aws-workload-compact").abbreviations;
+  assert.deepEqual(abbreviations, {
     "deployment.environment": { production: "prod", staging: "stg", development: "dev" },
     "functional.resource_type": {
       aws_acm_certificate: "acm",
@@ -294,6 +295,33 @@ test("aws-workload-compact: abbreviations match the artifact's Naming projection
       aws_ssm_parameter: "param",
     },
   });
+  assert.equal(Object.keys(locations).length, 38);
+  assert.equal(locations["eu-west-1"], "euw1");
+  assert.equal(locations["us-east-1"], "use1");
+});
+
+test("aws-workload-compact: every Region abbreviation follows the artifact's rule and is unique", () => {
+  const directions = {
+    central: "c",
+    east: "e",
+    north: "n",
+    northeast: "ne",
+    northwest: "nw",
+    south: "s",
+    southeast: "se",
+    west: "w",
+  };
+  const locations = getConventionPack("aws-workload-compact").abbreviations["deployment.location"];
+
+  for (const [region, abbreviation] of Object.entries(locations)) {
+    const parts = region.split("-");
+    const number = parts.pop();
+    const direction = directions[parts.pop()];
+    const area = parts.map((part, index) => (index === 0 ? part : part[0])).join("");
+
+    assert.equal(abbreviation, `${area}${direction}${number}`, region);
+  }
+  assert.equal(new Set(Object.values(locations)).size, Object.keys(locations).length);
 });
 
 test("aws-workload-compact: every field except id and abbreviations is identical to aws-workload-default", () => {
