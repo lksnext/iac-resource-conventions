@@ -207,6 +207,42 @@ resource "terraform_data" "assert_valid_name" {
 }
 ```
 
+## Name changes and resource replacement
+
+A generated name is an input to the resources it names, so a convention change that
+alters a name can make Terraform replace the resource. Upgrading the CLI is the usual
+trigger: for example, `aws-workload-compact` abbreviates AWS Region codes (`eu-west-1`
+becomes `euw1`), so a name such as `lamassu-dev-eu-west-1-cloudfront-acm` becomes
+`lamassu-dev-euw1-cloudfront-acm`.
+
+- **Resources that take a name** — for these AWS resources the provider treats a name
+  change as a replacement: `aws_s3_bucket`, `aws_dynamodb_table`, `aws_sqs_queue`,
+  `aws_lambda_function`, `aws_iam_role`, `aws_cloudwatch_log_group`, `aws_kms_alias`,
+  `aws_secretsmanager_secret`, and `aws_ssm_parameter`. Replacing a bucket, table, or
+  queue destroys its data unless it is migrated first. Check the provider
+  documentation for the version you use, since this behavior can change.
+- **Resources that accept no name** (`aws_acm_certificate`, `aws_kms_key`,
+  `aws_cloudfront_distribution`, `aws_iam_openid_connect_provider`) carry the generated
+  name as the `Name` tag, so a changed name is an in-place tag update.
+- **Before applying**, run `terraform plan` and look for `# forces replacement` on any
+  resource whose name comes from this library. Do not apply a plan that replaces a
+  stateful resource you did not mean to replace.
+
+To avoid unintended replacement:
+
+- Pin the CLI version (`@lksnext/iac-conventions-cli`) and change it deliberately, with
+  a plan review, not as part of an unrelated change.
+- Keep existing resources on their current names by staying on the Convention Pack and
+  CLI version that generated them. `aws-workload-default` never abbreviates Region
+  codes, so it is not affected by Region abbreviations.
+- Protect stateful resources with `lifecycle { prevent_destroy = true }`.
+- For a resource that must change name, create the new one first, migrate its data, and
+  then remove the old one, rather than relying on an in-place replacement.
+
+Name-changing releases are listed as breaking changes in the release notes and in the
+Specification Artifact of the affected Convention Pack (see, for example,
+[`aws-workload-compact`](../../specification/convention-packs/aws-workload-compact.md#compatibility)).
+
 ## Runtime availability
 
 `program = ["iac-conventions", "terraform-external"]` requires the `iac-conventions`

@@ -306,7 +306,8 @@ for the full API contract, design rationale, and current capability scope.
   `aws-workload-default`, is implemented, and the Azure portability slice added
   three Azure packs (`azure-workload-default`, `azure-workload-compact`,
   `azure-workload-underscore`), `aws-ssm-parameter-path` renders hierarchical SSM
-  parameter names, and `aws-workload-compact` abbreviates AWS resource types, see
+  parameter names, and `aws-workload-compact` abbreviates AWS resource types and Region
+  codes, see
   [`docs/architecture/convention-pack-catalog.md`](docs/architecture/convention-pack-catalog.md)).
 - Contract Tests
 - ✓ CLI (Milestone 4 — complete for its planned scope; `evaluate` and `terraform-external`

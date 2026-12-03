@@ -184,9 +184,10 @@ scoped to the one Resource Type that needs it (see
 
 ## AWS compact pack
 
-`aws-workload-compact` is `aws-workload-default` with one added abbreviation table for
+`aws-workload-compact` is `aws-workload-default` with two added abbreviation tables:
 `functional.resource_type` (for example `acm`, `role`, `lambda`, `s3`, `param`; one
-entry per AWS resource type in the catalog). It exists as a
+entry per AWS resource type in the catalog) and `deployment.location` (AWS Region
+codes, for example `eu-west-1` to `euw1`). It exists as a
 separate pack because abbreviating the resource type in `aws-workload-default` would
 change every name that pack already generates. A fidelity test asserts that every
 other field matches `aws-workload-default`.
