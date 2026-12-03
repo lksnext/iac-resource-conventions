@@ -421,8 +421,16 @@ test("malformed tag_constraints are reported", () => {
   ]);
 });
 
-test("every AWS Resource Definition declares the AWS tag constraints", () => {
-  for (const resourceType of listResourceTypes().filter((type) => type.startsWith("aws_"))) {
+test("every taggable AWS Resource Definition declares the AWS tag constraints", () => {
+  const withoutTags = ["aws_cognito_user_pool_client", "aws_kms_alias"];
+  for (const resourceType of withoutTags) {
+    assert.equal(getResourceDefinition(resourceType).tag_constraints, undefined, resourceType);
+  }
+
+  const taggable = listResourceTypes().filter(
+    (type) => type.startsWith("aws_") && !withoutTags.includes(type),
+  );
+  for (const resourceType of taggable) {
     const tags = getResourceDefinition(resourceType).tag_constraints;
     assert.equal(tags.max_count, 50, resourceType);
     assert.equal(tags.key.max_length, 128, resourceType);

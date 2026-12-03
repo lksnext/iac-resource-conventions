@@ -20,9 +20,22 @@ import type {
   ResourceType,
 } from "@lksnext/iac-conventions-core";
 import { AWS_ACM_CERTIFICATE } from "./aws/acm-certificate.js";
+import { AWS_API_GATEWAY_REST_API } from "./aws/api-gateway-rest-api.js";
+import { AWS_APIGATEWAYV2_API } from "./aws/apigatewayv2-api.js";
+import { AWS_CLOUDFRONT_DISTRIBUTION } from "./aws/cloudfront-distribution.js";
+import { AWS_CLOUDWATCH_LOG_GROUP } from "./aws/cloudwatch-log-group.js";
+import { AWS_COGNITO_IDENTITY_POOL } from "./aws/cognito-identity-pool.js";
+import { AWS_COGNITO_USER_POOL } from "./aws/cognito-user-pool.js";
+import { AWS_COGNITO_USER_POOL_CLIENT } from "./aws/cognito-user-pool-client.js";
+import { AWS_DYNAMODB_TABLE } from "./aws/dynamodb-table.js";
+import { AWS_IAM_OPENID_CONNECT_PROVIDER } from "./aws/iam-openid-connect-provider.js";
 import { AWS_IAM_ROLE } from "./aws/iam-role.js";
+import { AWS_KMS_ALIAS } from "./aws/kms-alias.js";
+import { AWS_KMS_KEY } from "./aws/kms-key.js";
 import { AWS_LAMBDA_FUNCTION } from "./aws/lambda-function.js";
 import { AWS_S3_BUCKET } from "./aws/s3-bucket.js";
+import { AWS_SECRETSMANAGER_SECRET } from "./aws/secretsmanager-secret.js";
+import { AWS_SQS_QUEUE } from "./aws/sqs-queue.js";
 import { AWS_SSM_PARAMETER } from "./aws/ssm-parameter.js";
 import { AZURE_COMPUTE_GALLERY } from "./azure/compute-gallery.js";
 import { AZURE_KEY_VAULT } from "./azure/key-vault.js";
@@ -56,9 +69,22 @@ import { deepFreeze } from "./internal/deep-freeze.js";
  */
 const resourceDefinitions: Readonly<Record<ResourceType, ResourceDefinition>> = deepFreeze({
   [AWS_ACM_CERTIFICATE.resource_type]: AWS_ACM_CERTIFICATE,
+  [AWS_API_GATEWAY_REST_API.resource_type]: AWS_API_GATEWAY_REST_API,
+  [AWS_APIGATEWAYV2_API.resource_type]: AWS_APIGATEWAYV2_API,
+  [AWS_CLOUDFRONT_DISTRIBUTION.resource_type]: AWS_CLOUDFRONT_DISTRIBUTION,
+  [AWS_CLOUDWATCH_LOG_GROUP.resource_type]: AWS_CLOUDWATCH_LOG_GROUP,
+  [AWS_COGNITO_IDENTITY_POOL.resource_type]: AWS_COGNITO_IDENTITY_POOL,
+  [AWS_COGNITO_USER_POOL.resource_type]: AWS_COGNITO_USER_POOL,
+  [AWS_COGNITO_USER_POOL_CLIENT.resource_type]: AWS_COGNITO_USER_POOL_CLIENT,
+  [AWS_DYNAMODB_TABLE.resource_type]: AWS_DYNAMODB_TABLE,
+  [AWS_IAM_OPENID_CONNECT_PROVIDER.resource_type]: AWS_IAM_OPENID_CONNECT_PROVIDER,
   [AWS_IAM_ROLE.resource_type]: AWS_IAM_ROLE,
+  [AWS_KMS_ALIAS.resource_type]: AWS_KMS_ALIAS,
+  [AWS_KMS_KEY.resource_type]: AWS_KMS_KEY,
   [AWS_LAMBDA_FUNCTION.resource_type]: AWS_LAMBDA_FUNCTION,
   [AWS_S3_BUCKET.resource_type]: AWS_S3_BUCKET,
+  [AWS_SECRETSMANAGER_SECRET.resource_type]: AWS_SECRETSMANAGER_SECRET,
+  [AWS_SQS_QUEUE.resource_type]: AWS_SQS_QUEUE,
   [AWS_SSM_PARAMETER.resource_type]: AWS_SSM_PARAMETER,
   [AZURE_COMPUTE_GALLERY.resource_type]: AZURE_COMPUTE_GALLERY,
   [AZURE_KEY_VAULT.resource_type]: AZURE_KEY_VAULT,

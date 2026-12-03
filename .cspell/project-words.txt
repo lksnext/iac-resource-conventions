@@ -125,3 +125,13 @@ Titlecase
 # (docs/architecture/resource-definition-catalog.md)
 unmodeled
 
+# aws-workload-compact abbreviations for Amazon Cognito resource types; `userpool` is
+# also the resource segment of a user pool ARN (packages/catalog/src/aws/cognito-user-pool.ts)
+userpool
+identitypool
+
+# Terraform resource type segment (`aws_apigatewayv2_api`) and the aws-workload-compact
+# abbreviation `apiv2`
+apigatewayv
+apiv
+

@@ -207,9 +207,10 @@ gaps, support-status vocabulary, and coverage reporting — not duplicated here.
 | `aws_acm_certificate` | `RequestCertificate` never accepts a user-supplied name — only `DomainName` — so this entry declares no `rendering_constraints` at all, the first catalog entry to omit the field entirely. It is also the Specification's own conditional-placement illustrative example: regional, but must be `us-east-1` when associated with a CloudFront distribution ([source](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cnames-and-https-requirements.html)). |
 
 `aws_dynamodb_table`, `aws_cloudfront_distribution`, and `aws_sqs_queue` were considered
-and not added: the four resources above already cover global-partition-unique,
-account-scoped-global, regional-with-no-conditional-rule, and no-name/
-conditional-placement cases without redundancy.
+and not added at Milestone 3.2: the four resources above already cover
+global-partition-unique, account-scoped-global, regional-with-no-conditional-rule, and
+no-name/conditional-placement cases without redundancy. A consumer later needed all
+three; see [Serverless control plane slice](#serverless-control-plane-slice).
 
 ### Length-unit findings
 
@@ -280,6 +281,63 @@ and the longest documented ARN prefix (`aws-us-gov` partition, `us-gov-*` Region
 characters. Only the conditional leading-`/` rule remains unvalidated, because no
 constraint represents it; `aws-ssm-parameter-path` always emits the leading `/`.
 
+### Serverless control plane slice
+
+Seven resource types were added for a consumer migrating a serverless control plane
+(DynamoDB, Cognito, API Gateway, Lambda, S3, CloudFront, and SQS) to Terraform. Each
+constraint is cited next to its definition under `packages/catalog/src/aws/`.
+
+| Resource type | Name | Notes |
+| --- | --- | --- |
+| `aws_dynamodb_table` | 3–255 characters; letters, digits, `_`, `-`, `.` | Unique per account and Region. |
+| `aws_cognito_user_pool` | 1–128 characters; pattern `[\w\s+=,.@-]+` | No uniqueness requirement is documented. |
+| `aws_cognito_user_pool_client` | Same as the user pool | Cannot be tagged, so it declares no `tag_constraints`. |
+| `aws_cognito_identity_pool` | Same as the user pool | No uniqueness requirement is documented. |
+| `aws_api_gateway_rest_api` | No constraints published | REST APIs only; declares no `rendering_constraints`. |
+| `aws_cloudfront_distribution` | Accepts no name (`accepts_name: false`) | Global; the generated name is projected as the `Name` tag. |
+| `aws_sqs_queue` | Up to 80 characters; letters, digits, `-`, `_` | Standard queues only; unique per account and Region. |
+
+Findings:
+
+- **`\s` in the Cognito pattern** is modeled as the space character only, a
+  deliberately narrower set than the pattern admits.
+- **FIFO queues are out of scope.** A FIFO queue name must end with `.fifo`, and a
+  period is not otherwise allowed, so `aws_sqs_queue` covers standard queues only, the
+  same `ResourceType` boundary as `aws_s3_bucket`.
+- **API Gateway publishes no name limits**, so any generated REST API name is reported
+  valid. No limit was invented.
+- **Not added:** a CloudFront origin access identity has neither a name nor tags (only
+  a comment), so a Resource Definition would project nothing onto it.
+
+### Serverless API slice
+
+Six more resource types were added for a second consumer, a Terraform-managed
+serverless API (HTTP API, Lambda, DynamoDB, KMS, Secrets Manager, and a GitHub OIDC
+deployment role).
+
+| Resource type | Name | Notes |
+| --- | --- | --- |
+| `aws_apigatewayv2_api` | No constraints published | HTTP and WebSocket APIs; declares no `rendering_constraints`. |
+| `aws_cloudwatch_log_group` | 1–512 characters; letters, digits, `_ - / . #` | Unique per account and Region; must not start with `aws/`. |
+| `aws_kms_key` | Accepts no name (`accepts_name: false`) | The generated name is projected as the `Name` tag. |
+| `aws_kms_alias` | 1–256 characters including `alias/`; letters, digits, `/ _ -` | Unique per account and Region; must not start with `alias/aws/`; cannot be tagged. |
+| `aws_secretsmanager_secret` | 1–512 characters; ASCII letters, digits, `/ _ + = . @ -` | Unique per account and Region. |
+| `aws_iam_openid_connect_provider` | Accepts no name (`accepts_name: false`) | Global; identified by its URL. |
+
+Findings:
+
+- **Required `alias/` prefix (gap).** A KMS alias name must begin with `alias/`, and no
+  constraint represents a required multi-character prefix. A consumer prepends
+  `alias/` itself, or uses a Convention Pack with `prefix: "alias/"`.
+- **Service-owned log group names.** `/aws/lambda/<function>` does not start with
+  `aws/`, so it is valid; only `aws/` without a leading slash is forbidden.
+- **Secrets Manager's random suffix (gap).** AWS warns against a name that ends with a
+  hyphen and six characters. It is a warning, not an enforced rule, and no constraint
+  represents it.
+- **Not added:** an HTTP API stage (the consumer names it `$default`), inline role
+  policies (fixed names, no tags), and resources with neither a name nor tags (routes,
+  integrations, Lambda permissions, and S3 bucket sub-resources).
+
 ### Tag constraints (AWS)
 
 Specification v1.5 also lets a Resource Definition declare `tag_constraints`. Every
@@ -290,6 +348,21 @@ separators, and `_ . : / = + - @`; and the reserved `aws:` key prefix (also rese
 for values on `aws_iam_role`). The character set is Explicit for ACM, IAM, and Systems
 Manager, whose `Tag` APIs publish the pattern `[\p{L}\p{Z}\p{N}_.:/=+\-@]`, and
 Derived for S3 and Lambda, which defer to the general AWS tag requirements.
+
+Four services document different limits, declared separately in the same file:
+
+- **DynamoDB** does not allow `@`, and reserves `aws:` for tag values as well as keys.
+- **Cognito** (user pools and identity pools) allows only ASCII letters, digits,
+  spaces, and `_ . : / = + - @`.
+- **SQS** reserves `aws:` for tag values as well as keys, like IAM.
+- **API Gateway** (REST, HTTP, and WebSocket APIs) uses the shared character set and
+  reserves `aws:` for tag values as well as keys.
+
+CloudFront and CloudWatch Logs publish the shared pattern, so their entries use the
+shared constraints. KMS and Secrets Manager publish only the key and value lengths and
+otherwise defer to the general AWS tag requirements, so their character set is Derived.
+`aws_iam_openid_connect_provider` uses the IAM constraints. `aws_cognito_user_pool_client`
+and `aws_kms_alias` cannot be tagged and declare no `tag_constraints`.
 
 ## Azure portability slice
 

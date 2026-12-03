@@ -54,8 +54,19 @@ the `terraform-external` bridge, with every constraint cited from the Systems Ma
 (`/a/b/c`) using the Specification v1.4 naming `prefix`; see
 [`docs/architecture/resource-definition-catalog.md#hierarchical-names-aws_ssm_parameter`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#hierarchical-names-aws_ssm_parameter).
 `aws-workload-compact` is `aws-workload-default` with abbreviated resource types
-(`acm`, `role`, `lambda`, `s3`, `param`). Both replace `_` with `-` in generated
-names (Specification v1.6 `character_replacements`).
+(for example `acm`, `role`, `lambda`, `s3`, `param`). Both replace `_` with `-` in
+generated names (Specification v1.6 `character_replacements`).
+
+Seven more AWS resource types were added for a consumer migrating a serverless control
+plane to Terraform: `aws_dynamodb_table`, `aws_cognito_user_pool`,
+`aws_cognito_user_pool_client`, `aws_cognito_identity_pool`,
+`aws_api_gateway_rest_api`, `aws_cloudfront_distribution`, and `aws_sqs_queue`, each
+with an `aws-workload-compact` abbreviation; see
+[`docs/architecture/resource-definition-catalog.md#serverless-control-plane-slice`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#serverless-control-plane-slice).
+Six more followed for a Terraform-managed serverless API: `aws_apigatewayv2_api`,
+`aws_cloudwatch_log_group`, `aws_kms_key`, `aws_kms_alias`,
+`aws_secretsmanager_secret`, and `aws_iam_openid_connect_provider`; see
+[`docs/architecture/resource-definition-catalog.md#serverless-api-slice`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#serverless-api-slice).
 
 ## Intended responsibilities
 

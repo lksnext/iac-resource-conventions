@@ -61,8 +61,88 @@ export const AWS_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
   value: TAG_VALUE,
 });
 
-/** {@link AWS_TAG_CONSTRAINTS}, plus IAM's reserved `aws:` prefix for tag values. */
+/**
+ * {@link AWS_TAG_CONSTRAINTS}, plus the reserved `aws:` prefix for tag values. Used by
+ * IAM and by SQS, whose queue quotas state "The tag Key or Value must not include the
+ * reserved prefix aws:" (see `./sqs-queue.ts`).
+ */
 export const AWS_IAM_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
+  max_count: 50,
+  key: TAG_KEY,
+  value: { ...TAG_VALUE, forbidden_prefixes: ["aws:"] },
+});
+
+const DYNAMODB_TAG_CHARACTERS = {
+  classes: ["unicode_letters", "unicode_numbers", "unicode_separators"],
+  literals: ["+", "-", "=", ".", "_", ":", "/"],
+} as const;
+
+/**
+ * DynamoDB tag limits.
+ *
+ * Source (retrieved 2026-12):
+ * {@link https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Tagging.html#TaggingRestrictions}
+ * ("Tagging restrictions in DynamoDB") — "The maximum key length is 128 Unicode
+ * characters", "The maximum value length is 256 Unicode characters", "The allowed
+ * characters are letters, white space, and numbers, plus the following special
+ * characters: `+ - = . _ : /`" (no `@`, unlike {@link AWS_TAG_CONSTRAINTS}), "The
+ * maximum number of tags per resource is 50", and "AWS-assigned tag names and values
+ * are automatically assigned the `aws:` prefix, which you can't assign". Evidence:
+ * Explicit; the 1-character key minimum comes from the general AWS tag requirements.
+ */
+export const AWS_DYNAMODB_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
+  max_count: 50,
+  key: { ...TAG_KEY, character_constraints: DYNAMODB_TAG_CHARACTERS },
+  value: {
+    ...TAG_VALUE,
+    character_constraints: DYNAMODB_TAG_CHARACTERS,
+    forbidden_prefixes: ["aws:"],
+  },
+});
+
+const COGNITO_TAG_CHARACTERS = {
+  classes: ["ascii_letters", "ascii_digits"],
+  literals: [" ", "_", ".", ":", "/", "=", "+", "-", "@"],
+} as const;
+
+/**
+ * Amazon Cognito tag limits, for user pools and identity pools (the only taggable
+ * Cognito resources).
+ *
+ * Source (retrieved 2026-12):
+ * {@link https://docs.aws.amazon.com/cognito/latest/developerguide/tagging.html#tagging-restrictions}
+ * ("Tag restrictions") — "Maximum number of tags that you can assign to a resource –
+ * 50", "Maximum key length – 128 Unicode characters", "Maximum value length – 256
+ * Unicode characters", "Valid characters for keys and values – a-z, A-Z, 0-9, space,
+ * and the following characters: _ . : / = + - @", and "Don't use `aws:` as a prefix
+ * for keys". Evidence: Explicit. The documented character set is ASCII-only, so it is
+ * narrower than {@link AWS_TAG_CONSTRAINTS}.
+ */
+export const AWS_COGNITO_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
+  max_count: 50,
+  key: { ...TAG_KEY, character_constraints: COGNITO_TAG_CHARACTERS },
+  value: { ...TAG_VALUE, character_constraints: COGNITO_TAG_CHARACTERS },
+});
+
+/**
+ * API Gateway tag limits, for REST APIs and for HTTP and WebSocket APIs.
+ *
+ * Source (retrieved 2026-12):
+ * {@link https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-tagging-supported-resources.html}
+ * ("API Gateway resources that can be tagged") — "Each resource can have a maximum of
+ * 50 tags", "The maximum tag key length is 128 Unicode characters in UTF-8", "The
+ * maximum tag value length is 256 Unicode characters in UTF-8", "Allowed characters
+ * for keys and values are letters, numbers, spaces representable in UTF-8, and the
+ * following characters: . : + = @ _ / - (hyphen)", and "The `aws:` prefix is
+ * prohibited for tags; it's reserved for AWS use. You can't edit or delete tag keys or
+ * values with this prefix." Evidence: Explicit; the 1-character key minimum comes from
+ * the general AWS tag requirements.
+ *
+ * The `CreateRestApi` reference instead gives "The valid character set is
+ * [a-zA-Z+-=._:/]", which is narrower and ambiguous about digits; the developer guide's
+ * explicit list is modeled.
+ */
+export const AWS_API_GATEWAY_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
   max_count: 50,
   key: TAG_KEY,
   value: { ...TAG_VALUE, forbidden_prefixes: ["aws:"] },

@@ -55,9 +55,22 @@ abbreviations:
     development: dev
   functional.resource_type:
     aws_acm_certificate: acm
+    aws_api_gateway_rest_api: api
+    aws_apigatewayv2_api: apiv2
+    aws_cloudfront_distribution: cf
+    aws_cloudwatch_log_group: log
+    aws_cognito_identity_pool: identitypool
+    aws_cognito_user_pool: userpool
+    aws_cognito_user_pool_client: client
+    aws_dynamodb_table: ddb
+    aws_iam_openid_connect_provider: oidc
     aws_iam_role: role
+    aws_kms_alias: alias
+    aws_kms_key: kms
     aws_lambda_function: lambda
     aws_s3_bucket: s3
+    aws_secretsmanager_secret: secret
+    aws_sqs_queue: sqs
     aws_ssm_parameter: param
 character_replacements:
   "_": "-"
@@ -79,7 +92,10 @@ Changes to `aws-workload-compact`'s naming component ordering, separator, charac
 replacements, or abbreviations are potentially breaking. Adding an abbreviation for a
 resource type that had none changes that resource type's names, so it is potentially
 breaking too. Adding `character_replacements` (Specification v1.6) changed every
-generated name with `_` in a caller-supplied value. `aws-workload-compact` follows
+generated name with `_` in a caller-supplied value. Every abbreviation other than the
+first five (`acm`, `role`, `lambda`, `s3`, `param`) was added together with its
+Resource Definition, so no name generated for a cataloged resource type changed.
+`aws-workload-compact` follows
 [Semantic Versioning](https://semver.org/).
 
 ## Relationship with the Specification
