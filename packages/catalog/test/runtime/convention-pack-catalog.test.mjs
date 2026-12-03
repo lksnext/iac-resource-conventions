@@ -83,6 +83,7 @@ test("listConventionPackIds returns exactly the expected catalog entries in lexi
     "aws-ssm-parameter-path",
     "aws-workload-compact",
     "aws-workload-default",
+    "aws-workload-scoped",
     "azure-workload-compact",
     "azure-workload-default",
     "azure-workload-underscore",
@@ -331,6 +332,37 @@ test("aws-workload-compact: every field except id and abbreviations is identical
     abbreviations: baseAbbreviations,
     ...base
   } = getConventionPack("aws-workload-default");
+  assert.deepEqual(pack, base);
+});
+
+// --- Fidelity: aws-workload-scoped matches
+// specification/convention-packs/aws-workload-scoped.md ------------------------------
+
+test("aws-workload-scoped: requires deployment_scope and names it first", () => {
+  const pack = getConventionPack("aws-workload-scoped");
+  const base = getConventionPack("aws-workload-compact");
+
+  assert.deepEqual(pack.required_attributes, [
+    "organizational.system",
+    "deployment.environment",
+    "functional.resource_type",
+    "deployment.deployment_scope",
+  ]);
+  assert.deepEqual(pack.naming_component_order, [
+    "deployment.deployment_scope",
+    ...base.naming_component_order,
+  ]);
+});
+
+test("aws-workload-scoped: every other field except id is identical to aws-workload-compact", () => {
+  const { id, required_attributes, naming_component_order, ...pack } =
+    getConventionPack("aws-workload-scoped");
+  const {
+    id: baseId,
+    required_attributes: baseRequired,
+    naming_component_order: baseOrder,
+    ...base
+  } = getConventionPack("aws-workload-compact");
   assert.deepEqual(pack, base);
 });
 

@@ -192,6 +192,19 @@ separate pack because abbreviating the resource type in `aws-workload-default` w
 change every name that pack already generates. A fidelity test asserts that every
 other field matches `aws-workload-default`.
 
+## AWS scoped pack
+
+`aws-workload-scoped` is `aws-workload-compact` with `deployment.deployment_scope` (the
+AWS account alias) required and placed first in the name, for example
+`acme-data-telemetry-platform-ingestion-prod-euw1-s3`. It is meant for resource types
+whose names must be unique beyond one account; in this catalog that is `aws_s3_bucket`,
+the only entry with `uniqueness_scope: "partition"`. It is a separate pack because a
+pack has one naming component order for every resource type, so the alias cannot be
+added for some resource types only; a Naming Request selects the pack per resource.
+The executable value is derived from `aws-workload-compact` rather than restated, and a
+fidelity test asserts that only `id`, `required_attributes`, and
+`naming_component_order` differ.
+
 ## AWS character replacements
 
 `aws-workload-default` and `aws-workload-compact` declare the Specification v1.6

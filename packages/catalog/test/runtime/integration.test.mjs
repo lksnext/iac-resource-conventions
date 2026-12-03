@@ -626,6 +626,85 @@ test("integration: aws-workload-compact shortens an aws_s3_bucket name", () => {
   assert.equal(defaultResult.validation.valid, true);
 });
 
+function evaluateScoped(deploymentScope, resourceType = "aws_s3_bucket") {
+  return evaluate({
+    naming_request: {
+      convention: "aws-workload-scoped",
+      resource_type: resourceType,
+      functional: { service: "ingestion" },
+    },
+    convention_pack: getConventionPack("aws-workload-scoped"),
+    evaluation_context: {
+      shared_organizational_context: { system: "telemetry-platform" },
+      shared_deployment_context: {
+        environment: "production",
+        location: "eu-west-1",
+        ...(deploymentScope === undefined ? {} : { deployment_scope: deploymentScope }),
+      },
+    },
+    resource_definition: getResourceDefinition(resourceType),
+  });
+}
+
+test("integration: aws-workload-scoped puts the AWS account alias first in an aws_s3_bucket name", () => {
+  const data = evaluateScoped("acme-data");
+  const analytics = evaluateScoped("acme-analytics");
+
+  assert.equal(data.outputs.name, "acme-data-telemetry-platform-ingestion-prod-euw1-s3");
+  assert.equal(data.validation.valid, true);
+  assert.equal(data.resource_identity.deployment.deployment_scope, "acme-data");
+  assert.equal(analytics.outputs.name, "acme-analytics-telemetry-platform-ingestion-prod-euw1-s3");
+  assert.deepEqual(data.outputs.metadata, analytics.outputs.metadata);
+});
+
+test("integration: aws-workload-scoped is invalid without a deployment_scope", () => {
+  const result = evaluateScoped(undefined);
+
+  assert.equal(result.validation.valid, false);
+  assert.ok(
+    result.validation.failures.some((failure) =>
+      failure.message.includes("deployment.deployment_scope"),
+    ),
+    JSON.stringify(result.validation.failures),
+  );
+});
+
+test("integration: aws-workload-scoped reports an aws_s3_bucket name that a long alias pushes past 63 characters", () => {
+  const result = evaluateScoped("acme-data-platform-production-account");
+
+  assert.ok(result.outputs.name.length > 63);
+  assert.deepEqual(
+    result.validation.failures.map((failure) => failure.code),
+    ["max-length"],
+  );
+});
+
+test("integration: aws-workload-scoped names other resource types, and leaves aws-workload-compact unchanged", () => {
+  assert.equal(
+    evaluateScoped("acme-data", "aws_iam_role").outputs.name,
+    "acme-data-telemetry-platform-ingestion-prod-euw1-role",
+  );
+
+  const compact = evaluate({
+    naming_request: {
+      convention: "aws-workload-compact",
+      resource_type: "aws_s3_bucket",
+      functional: { service: "ingestion" },
+    },
+    convention_pack: getConventionPack("aws-workload-compact"),
+    evaluation_context: {
+      shared_organizational_context: { system: "telemetry-platform" },
+      shared_deployment_context: {
+        environment: "production",
+        location: "eu-west-1",
+        deployment_scope: "acme-data",
+      },
+    },
+    resource_definition: getResourceDefinition("aws_s3_bucket"),
+  });
+  assert.equal(compact.outputs.name, "telemetry-platform-ingestion-prod-euw1-s3");
+});
+
 test("integration: AWS tag constraints accept non-ASCII values and report invalid characters and lengths", () => {
   assert.equal(
     evaluateTagged("aws_s3_bucket", { owner: "caf\u00e9 \u00f1u" }).validation.valid,
