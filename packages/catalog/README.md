@@ -54,7 +54,8 @@ the `terraform-external` bridge, with every constraint cited from the Systems Ma
 (`/a/b/c`) using the Specification v1.4 naming `prefix`; see
 [`docs/architecture/resource-definition-catalog.md#hierarchical-names-aws_ssm_parameter`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#hierarchical-names-aws_ssm_parameter).
 `aws-workload-compact` is `aws-workload-default` with abbreviated resource types
-(for example `acm`, `role`, `lambda`, `s3`, `param`). Both replace `_` with `-` in
+(for example `acm`, `role`, `lambda`, `s3`, `param`) and AWS Region codes (for example
+`eu-west-1` to `euw1`). Both replace `_` with `-` in
 generated names (Specification v1.6 `character_replacements`).
 
 Seven more AWS resource types were added for a consumer migrating a serverless control
