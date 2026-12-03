@@ -173,9 +173,23 @@ function assertEnforcesMaxLength(resourceType, limit) {
 test("integration: aws-workload-default names every AWS resource type in the catalog", () => {
   const expected = {
     aws_acm_certificate: "telemetry-platform-ingestion-prod-aws-acm-certificate",
+    aws_api_gateway_rest_api: "telemetry-platform-ingestion-prod-aws-api-gateway-rest-api",
+    aws_apigatewayv2_api: "telemetry-platform-ingestion-prod-aws-apigatewayv2-api",
+    aws_cloudfront_distribution: "telemetry-platform-ingestion-prod-aws-cloudfront-distribution",
+    aws_cloudwatch_log_group: "telemetry-platform-ingestion-prod-aws-cloudwatch-log-group",
+    aws_cognito_identity_pool: "telemetry-platform-ingestion-prod-aws-cognito-identity-pool",
+    aws_cognito_user_pool: "telemetry-platform-ingestion-prod-aws-cognito-user-pool",
+    aws_cognito_user_pool_client: "telemetry-platform-ingestion-prod-aws-cognito-user-pool-client",
+    aws_dynamodb_table: "telemetry-platform-ingestion-prod-aws-dynamodb-table",
+    aws_iam_openid_connect_provider:
+      "telemetry-platform-ingestion-prod-aws-iam-openid-connect-provider",
     aws_iam_role: "telemetry-platform-ingestion-prod-aws-iam-role",
+    aws_kms_alias: "telemetry-platform-ingestion-prod-aws-kms-alias",
+    aws_kms_key: "telemetry-platform-ingestion-prod-aws-kms-key",
     aws_lambda_function: "telemetry-platform-ingestion-prod-aws-lambda-function",
     aws_s3_bucket: "telemetry-platform-ingestion-prod-aws-s3-bucket",
+    aws_secretsmanager_secret: "telemetry-platform-ingestion-prod-aws-secretsmanager-secret",
+    aws_sqs_queue: "telemetry-platform-ingestion-prod-aws-sqs-queue",
     aws_ssm_parameter: "telemetry-platform-ingestion-prod-aws-ssm-parameter",
   };
   const awsTypes = listResourceTypes().filter((type) => type.startsWith("aws_"));
@@ -192,11 +206,26 @@ test("integration: aws-workload-default names every AWS resource type in the cat
 test("integration: aws-workload-compact abbreviates every AWS resource type in the catalog", () => {
   const expected = {
     aws_acm_certificate: "telemetry-platform-ingestion-prod-acm",
+    aws_api_gateway_rest_api: "telemetry-platform-ingestion-prod-api",
+    aws_apigatewayv2_api: "telemetry-platform-ingestion-prod-apiv2",
+    aws_cloudfront_distribution: "telemetry-platform-ingestion-prod-cf",
+    aws_cloudwatch_log_group: "telemetry-platform-ingestion-prod-log",
+    aws_cognito_identity_pool: "telemetry-platform-ingestion-prod-identitypool",
+    aws_cognito_user_pool: "telemetry-platform-ingestion-prod-userpool",
+    aws_cognito_user_pool_client: "telemetry-platform-ingestion-prod-client",
+    aws_dynamodb_table: "telemetry-platform-ingestion-prod-ddb",
+    aws_iam_openid_connect_provider: "telemetry-platform-ingestion-prod-oidc",
     aws_iam_role: "telemetry-platform-ingestion-prod-role",
+    aws_kms_alias: "telemetry-platform-ingestion-prod-alias",
+    aws_kms_key: "telemetry-platform-ingestion-prod-kms",
     aws_lambda_function: "telemetry-platform-ingestion-prod-lambda",
     aws_s3_bucket: "telemetry-platform-ingestion-prod-s3",
+    aws_secretsmanager_secret: "telemetry-platform-ingestion-prod-secret",
+    aws_sqs_queue: "telemetry-platform-ingestion-prod-sqs",
     aws_ssm_parameter: "telemetry-platform-ingestion-prod-param",
   };
+  const awsTypes = listResourceTypes().filter((type) => type.startsWith("aws_"));
+  assert.deepEqual(awsTypes, Object.keys(expected), "update this table for new AWS types");
 
   for (const [resourceType, name] of Object.entries(expected)) {
     const result = evaluateCompact(resourceType);
@@ -227,7 +256,17 @@ test("integration: AWS Resource Definitions still declare _ wherever AWS allows 
   const literals = (resourceType) =>
     getResourceDefinition(resourceType).rendering_constraints.character_constraints.literals;
 
-  for (const resourceType of ["aws_iam_role", "aws_lambda_function", "aws_ssm_parameter"]) {
+  for (const resourceType of [
+    "aws_cloudwatch_log_group",
+    "aws_cognito_user_pool",
+    "aws_dynamodb_table",
+    "aws_iam_role",
+    "aws_kms_alias",
+    "aws_lambda_function",
+    "aws_secretsmanager_secret",
+    "aws_sqs_queue",
+    "aws_ssm_parameter",
+  ]) {
     assert.ok(literals(resourceType).includes("_"), resourceType);
   }
   assert.ok(!literals("aws_s3_bucket").includes("_"));
@@ -308,6 +347,161 @@ test("integration: aws-workload-compact names Lamassu's edge, control panel API,
   }
 });
 
+// --- aws_api_gateway_rest_api, aws_apigatewayv2_api --------------------------------------
+
+const failureCodes = (result) => result.validation.failures.map((failure) => failure.code);
+
+/** Evaluates a pack whose name is exactly `name`, to exercise one resource type's name constraints. */
+function evaluateLiteralName(resourceType, name) {
+  return evaluate({
+    naming_request: {
+      convention: "test-pack",
+      resource_type: resourceType,
+      functional: { service: name },
+    },
+    convention_pack: {
+      id: "test-pack",
+      naming_component_order: ["functional.service"],
+      separator: "",
+    },
+    evaluation_context: {},
+    resource_definition: getResourceDefinition(resourceType),
+  });
+}
+
+const API_GATEWAY_TYPES = ["aws_api_gateway_rest_api", "aws_apigatewayv2_api"];
+
+/** For limits above 256, where assertEnforcesMaxLength's service value would break the tag value limit. */
+function assertEnforcesLiteralMaxLength(resourceType, limit) {
+  assert.equal(getResourceDefinition(resourceType).rendering_constraints.max_length, limit);
+  assert.equal(evaluateLiteralName(resourceType, "x".repeat(limit)).validation.valid, true);
+  assert.deepEqual(failureCodes(evaluateLiteralName(resourceType, "x".repeat(limit + 1))), [
+    "max-length",
+  ]);
+}
+
+test("integration: API Gateway APIs declare no name constraints, so a long name stays valid", () => {
+  for (const resourceType of API_GATEWAY_TYPES) {
+    const result = evaluateDefault(resourceType, "x".repeat(200));
+
+    assert.equal(getResourceDefinition(resourceType).rendering_constraints, undefined);
+    assert.equal(result.validation.valid, true, resourceType);
+  }
+});
+
+test("integration: API Gateway APIs validate tag characters and lengths", () => {
+  for (const resourceType of API_GATEWAY_TYPES) {
+    assert.equal(
+      evaluateTagged(resourceType, { owner: "platform team" }).validation.valid,
+      true,
+      resourceType,
+    );
+    assert.deepEqual(
+      failureCodes(evaluateTagged(resourceType, { owner: "team#1" })),
+      ["tag-value-character"],
+      resourceType,
+    );
+    assert.deepEqual(
+      failureCodes(evaluateTagged(resourceType, { owner: "o".repeat(257) })),
+      ["tag-value-length"],
+      resourceType,
+    );
+  }
+});
+
+// --- aws_cloudfront_distribution, aws_iam_openid_connect_provider, aws_kms_key -----------
+
+test("integration: a resource type that accepts no name gets the generated name as the Name tag", () => {
+  const expected = {
+    aws_cloudfront_distribution: "telemetry-platform-ingestion-prod-cf",
+    aws_iam_openid_connect_provider: "telemetry-platform-ingestion-prod-oidc",
+    aws_kms_key: "telemetry-platform-ingestion-prod-kms",
+  };
+
+  for (const [resourceType, name] of Object.entries(expected)) {
+    const result = evaluateCompact(resourceType);
+
+    assert.equal(getResourceDefinition(resourceType).accepts_name, false, resourceType);
+    assert.equal(result.outputs.metadata.tags.Name, name, resourceType);
+    assert.equal(result.validation.valid, true, resourceType);
+  }
+});
+
+// --- aws_cloudwatch_log_group ------------------------------------------------------------
+
+test("integration: aws_cloudwatch_log_group enforces its 512-character maximum", () => {
+  assertEnforcesLiteralMaxLength("aws_cloudwatch_log_group", 512);
+});
+
+test("integration: aws_cloudwatch_log_group forbids the aws/ prefix but accepts /aws/lambda paths", () => {
+  assert.deepEqual(failureCodes(evaluateLiteralName("aws_cloudwatch_log_group", "aws/lambda/fn")), [
+    "forbidden-prefix",
+  ]);
+  assert.equal(
+    evaluateLiteralName("aws_cloudwatch_log_group", "/aws/lambda/fn").validation.valid,
+    true,
+  );
+});
+
+// --- aws_cognito_identity_pool, aws_cognito_user_pool, aws_cognito_user_pool_client -------
+
+const COGNITO_TYPES = [
+  "aws_cognito_identity_pool",
+  "aws_cognito_user_pool",
+  "aws_cognito_user_pool_client",
+];
+
+test("integration: every Cognito resource type enforces its 128-character maximum", () => {
+  for (const resourceType of COGNITO_TYPES) {
+    assertEnforcesMaxLength(resourceType, 128);
+  }
+});
+
+test("integration: every Cognito resource type rejects a character outside the published pattern", () => {
+  for (const resourceType of COGNITO_TYPES) {
+    assert.deepEqual(
+      failureCodes(evaluateDefault(resourceType, "a/b")),
+      ["character-constraint"],
+      resourceType,
+    );
+  }
+});
+
+test("integration: Cognito pool tags are ASCII-only, and an app client declares no tag constraints", () => {
+  for (const resourceType of ["aws_cognito_identity_pool", "aws_cognito_user_pool"]) {
+    assert.deepEqual(
+      failureCodes(evaluateTagged(resourceType, { owner: "caf\u00e9" })),
+      ["tag-value-character"],
+      resourceType,
+    );
+    assert.equal(
+      evaluateTagged(resourceType, { owner: "platform team" }).validation.valid,
+      true,
+      resourceType,
+    );
+  }
+  assert.equal(getResourceDefinition("aws_cognito_user_pool_client").tag_constraints, undefined);
+});
+
+// --- aws_dynamodb_table ------------------------------------------------------------------
+
+test("integration: aws_dynamodb_table enforces its 255-character maximum", () => {
+  assertEnforcesMaxLength("aws_dynamodb_table", 255);
+});
+
+test("integration: aws_dynamodb_table reports a name shorter than three characters", () => {
+  assert.deepEqual(failureCodes(evaluateLiteralName("aws_dynamodb_table", "ab")), ["min-length"]);
+});
+
+test("integration: aws_dynamodb_table tags reject @, which the shared AWS tag constraints accept", () => {
+  const governance = { owner: "team@example.com" };
+
+  assert.deepEqual(failureCodes(evaluateTagged("aws_dynamodb_table", governance)), [
+    "tag-value-character",
+  ]);
+  assert.equal(evaluateTagged("aws_s3_bucket", governance).validation.valid, true);
+});
+
 // --- aws_iam_role ------------------------------------------------------------------------
 
 test("integration: aws_iam_role enforces its 64-character maximum", () => {
@@ -318,14 +512,37 @@ test("integration: aws_iam_role accepts a period in its name", () => {
   assert.equal(evaluateDefault("aws_iam_role", "a.b").validation.valid, true);
 });
 
-test("integration: only IAM reserves the aws: prefix for tag values", () => {
+test("integration: IAM, SQS, DynamoDB, and API Gateway reserve the aws: prefix for tag values", () => {
   const governance = { managed_by: "aws:cloudformation" };
 
-  assert.deepEqual(
-    evaluateTagged("aws_iam_role", governance).validation.failures.map((failure) => failure.code),
-    ["tag-value-forbidden-prefix"],
-  );
+  for (const resourceType of [
+    "aws_iam_role",
+    "aws_iam_openid_connect_provider",
+    "aws_sqs_queue",
+    "aws_dynamodb_table",
+    ...API_GATEWAY_TYPES,
+  ]) {
+    assert.deepEqual(
+      failureCodes(evaluateTagged(resourceType, governance)),
+      ["tag-value-forbidden-prefix"],
+      resourceType,
+    );
+  }
   assert.equal(evaluateTagged("aws_s3_bucket", governance).validation.valid, true);
+});
+
+// --- aws_kms_alias -----------------------------------------------------------------------
+
+test("integration: aws_kms_alias enforces its 256-character maximum", () => {
+  assertEnforcesMaxLength("aws_kms_alias", 256);
+});
+
+test("integration: aws_kms_alias forbids the alias/aws/ prefix and declares no tag constraints", () => {
+  assert.deepEqual(failureCodes(evaluateLiteralName("aws_kms_alias", "alias/aws/key")), [
+    "forbidden-prefix",
+  ]);
+  assert.equal(evaluateLiteralName("aws_kms_alias", "alias/app/key").validation.valid, true);
+  assert.equal(getResourceDefinition("aws_kms_alias").tag_constraints, undefined);
 });
 
 // --- aws_lambda_function -----------------------------------------------------------------
@@ -392,6 +609,32 @@ test("integration: AWS tag constraints accept non-ASCII values and report invali
     invalid.validation.failures.map((failure) => failure.code),
     ["tag-value-character", "tag-value-length"],
   );
+});
+
+// --- aws_secretsmanager_secret -----------------------------------------------------------
+
+test("integration: aws_secretsmanager_secret enforces its 512-character maximum", () => {
+  assertEnforcesLiteralMaxLength("aws_secretsmanager_secret", 512);
+});
+
+test("integration: aws_secretsmanager_secret accepts a path-like name and rejects other symbols", () => {
+  assert.equal(
+    evaluateLiteralName("aws_secretsmanager_secret", "app/prod/signing-key").validation.valid,
+    true,
+  );
+  assert.deepEqual(failureCodes(evaluateLiteralName("aws_secretsmanager_secret", "app#key")), [
+    "character-constraint",
+  ]);
+});
+
+// --- aws_sqs_queue -----------------------------------------------------------------------
+
+test("integration: aws_sqs_queue enforces its 80-character maximum", () => {
+  assertEnforcesMaxLength("aws_sqs_queue", 80);
+});
+
+test("integration: aws_sqs_queue rejects a period, so a FIFO queue name is out of scope", () => {
+  assert.deepEqual(failureCodes(evaluateDefault("aws_sqs_queue", "a.b")), ["character-constraint"]);
 });
 
 // --- aws_ssm_parameter -------------------------------------------------------------------
