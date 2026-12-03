@@ -169,6 +169,59 @@ With `system = "lamassu"` and `environment = "dev"`, `result.name` is
 `/lamassu/dev/dns-validation/example-com`. See
 [`../../specification/convention-packs/aws-ssm-parameter-path.md`](../../specification/convention-packs/aws-ssm-parameter-path.md).
 
+### Globally unique names (S3 buckets)
+
+An S3 bucket name must be unique across every AWS account, so the same configuration
+applied in two accounts generates the same name under `aws-workload-compact` and the
+second apply fails. Select `aws-workload-scoped` for those resources: it is
+`aws-workload-compact` with the AWS account alias, supplied as `deployment_scope`,
+required and placed first in the name.
+
+```hcl
+data "aws_iam_account_alias" "current" {}
+
+data "external" "bucket" {
+  program = ["iac-conventions", "terraform-external"]
+
+  query = {
+    request_json = jsonencode({
+      naming_request = {
+        convention    = "aws-workload-scoped"
+        resource_type = "aws_s3_bucket"
+        functional    = { service = "ingestion" }
+      }
+      evaluation_context = {
+        shared_organizational_context = { system = "telemetry-platform" }
+        shared_deployment_context = {
+          environment      = "production"
+          location         = "eu-west-1"
+          deployment_scope = data.aws_iam_account_alias.current.account_alias
+        }
+      }
+    })
+  }
+}
+```
+
+With the account alias `acme-data`, `result.name` is
+`acme-data-telemetry-platform-ingestion-prod-euw1-s3`.
+
+- Keep `aws-workload-compact` for resources that are unique within the account, such as
+  Lambda functions, IAM roles, and DynamoDB tables; choose the pack per resource.
+- Without a `deployment_scope`, the result is invalid (`result.valid` is `"false"`)
+  rather than falling back to a name without the alias.
+- A bucket name is limited to 63 characters and an alias may itself be that long, so a
+  long alias makes the result invalid with a `max-length` failure. Nothing is truncated.
+- The alias makes a collision unlikely; the library cannot check that a bucket name is
+  unused.
+- The data source needs an account alias to exist. If the account has none, pass a
+  stable logical name for the account from a variable instead.
+- Moving an existing bucket to this pack changes its name, which replaces the bucket
+  (see [Name changes and resource replacement](#name-changes-and-resource-replacement)).
+
+See
+[`../../specification/convention-packs/aws-workload-scoped.md`](../../specification/convention-packs/aws-workload-scoped.md).
+
 ### Optional attributes and `null`
 
 Terraform's `jsonencode` emits `null` for an unset optional object attribute (for

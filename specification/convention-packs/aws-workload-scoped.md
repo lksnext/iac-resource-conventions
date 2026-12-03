@@ -1,0 +1,129 @@
+# aws-workload-scoped
+
+`aws-workload-scoped` is a concrete Convention Pack — a Specification Artifact that
+applies the abstract [Convention Pack](../convention-pack.md) concept to AWS resources
+whose names must be unique beyond a single AWS account. It is selected explicitly by a
+[Naming Request](../naming-request.md)'s `convention` field:
+
+```yaml
+convention: aws-workload-scoped
+```
+
+This document describes `aws-workload-scoped`'s policy conceptually. It does not
+define YAML, JSON, or any machine-readable representation (see
+[`README.md`](./README.md#scope-of-this-iteration)).
+
+## Purpose
+
+Most AWS resource names only need to be unique within one account, or one account and
+Region, so the account itself already separates them. A few do not: a general purpose
+`aws_s3_bucket` name must be unique across every AWS account in a partition. Under
+[`aws-workload-compact`](./aws-workload-compact.md), two accounts that deploy the same
+system, service, and environment generate the same bucket name, and the second
+deployment fails.
+
+`aws-workload-scoped` adds `deployment.deployment_scope` to the name. For this pack's
+Organization Convention, `deployment_scope` is the AWS account alias (see
+[`aws-workload-default`](./aws-workload-default.md#aws-workload-organization-convention)),
+so names generated in different accounts differ.
+
+It is a separate pack, not a change to an existing one, for two reasons:
+
+- Adding a naming component to `aws-workload-default` or `aws-workload-compact` would
+  change names they already generate.
+- A Convention Pack declares one naming component order for every resource type it
+  names, so it cannot include the account alias for some resource types only. A Naming
+  Request selects its pack per resource instead: use `aws-workload-scoped` for the
+  resource types that need it, and `aws-workload-compact` for the rest. Including the
+  alias in every name would repeat what the account already provides and use up
+  scarce name length.
+
+It composes the same AWS Platform Convention, AWS Workload Organization Convention, and
+Internal Workload Deployment Convention as `aws-workload-default`.
+
+## Identity defaults, override policy, and metadata projection
+
+Identical to [`aws-workload-default`](./aws-workload-default.md#identity-defaults),
+[`aws-workload-default`](./aws-workload-default.md#override-policy), and
+[`aws-workload-default`](./aws-workload-default.md#metadata-projection) respectively.
+`deployment_scope` remains protected against override.
+
+## Required attributes
+
+Those of [`aws-workload-default`](./aws-workload-default.md#required-attributes), plus
+`deployment.deployment_scope`:
+
+- `organizational.system`
+- `deployment.environment`
+- `functional.resource_type`
+- `deployment.deployment_scope`
+
+`aws-workload-default` treats `deployment_scope` as
+[optional for naming](./aws-workload-default.md#deployment_scope-is-optional-for-naming-expected-for-metadata),
+so that a name can be proposed before the AWS account exists. This pack takes the
+opposite position, because a name without the account alias would silently lose the
+uniqueness the pack exists to provide. An evaluation with no resolved
+`deployment_scope` is therefore reported invalid, and a pre-provisioning evaluation
+must wait until the alias is known.
+
+## Naming projection
+
+The naming projection of [`aws-workload-compact`](./aws-workload-compact.md#naming-projection)
+— the same `separator`, `casing`, `abbreviations`, and `character_replacements` — with
+`deployment.deployment_scope` placed first:
+
+```yaml
+naming_component_order:
+  - deployment.deployment_scope
+  - organizational.system
+  - functional.service
+  - deployment.environment
+  - deployment.location
+  - functional.component
+  - functional.resource_type
+  - deployment.instance
+separator: "-"
+casing: lower
+```
+
+The account alias comes first so that names sort and group by account. It is rendered
+as supplied (lowercased, with `_` replaced by `-`); no abbreviation applies to it.
+
+For example, a `production` `aws_s3_bucket` for the `ingestion` service of the
+`telemetry-platform` system, deployed to `eu-west-1` in the account with alias
+`acme-data`, generates the valid name
+`acme-data-telemetry-platform-ingestion-prod-euw1-s3`.
+
+## Limits
+
+- **Length.** An AWS account alias may be up to 63 characters, and an `aws_s3_bucket`
+  name may be at most 63 characters in total. A long alias, system, or service produces
+  a name that the `aws_s3_bucket` Resource Definition reports as too long; this pack
+  does not truncate.
+- **Uniqueness is not verified.** The pack makes a collision unlikely; it cannot prove a
+  name is unused. Global uniqueness stays outside Convention Evaluation.
+- **Repetition.** An alias that already contains the environment, such as
+  `acme-data-prod`, repeats it in the name (`acme-data-prod-…-prod-…`). That follows
+  from the alias chosen for the account, not from this pack.
+
+## Compatibility
+
+`aws-workload-scoped` is a new pack, so it changes no name generated by another pack.
+Every later change to `aws-workload-compact`'s abbreviations or character replacements
+also changes the names this pack generates, and is potentially breaking for it in the
+same way (see [`aws-workload-compact`](./aws-workload-compact.md#compatibility)).
+`aws-workload-scoped` follows [Semantic Versioning](https://semver.org/).
+
+## Relationship with the Specification
+
+Identical to
+[`aws-workload-default`'s relationship with the Specification](./aws-workload-default.md#relationship-with-the-specification).
+
+## Validation scenarios
+
+- **Bucket in two accounts** — the same Naming Request is evaluated with
+  `deployment_scope` resolved to two different account aliases; the two names differ.
+- **Missing account alias** — `deployment_scope` is not resolved; the result is invalid
+  and reports the unresolved required attribute.
+- **Name too long** — a long alias makes an `aws_s3_bucket` name exceed 63 characters;
+  the result is invalid with a `max-length` failure.

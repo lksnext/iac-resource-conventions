@@ -57,6 +57,9 @@ the `terraform-external` bridge, with every constraint cited from the Systems Ma
 (for example `acm`, `role`, `lambda`, `s3`, `param`) and AWS Region codes (for example
 `eu-west-1` to `euw1`). Both replace `_` with `-` in
 generated names (Specification v1.6 `character_replacements`).
+`aws-workload-scoped` is `aws-workload-compact` with the AWS account alias
+(`deployment_scope`) required and placed first, for names that must be unique beyond
+one account, such as S3 bucket names.
 
 Seven more AWS resource types were added for a consumer migrating a serverless control
 plane to Terraform: `aws_dynamodb_table`, `aws_cognito_user_pool`,

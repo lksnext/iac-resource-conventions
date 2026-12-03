@@ -41,6 +41,9 @@ what a Convention Pack fundamentally *is*, that change belongs in
   variant of `aws-workload-default` for `aws_ssm_parameter` (Specification v1.4).
 - [`aws-workload-compact.md`](./aws-workload-compact.md) — `aws-workload-default` with
   abbreviated resource types and AWS Region codes, for shorter names.
+- [`aws-workload-scoped.md`](./aws-workload-scoped.md) — `aws-workload-compact` with
+  the AWS account alias (`deployment_scope`) required and placed first, for resource
+  types such as `aws_s3_bucket` whose names must be unique beyond one account.
 - [`azure-workload-default.md`](./azure-workload-default.md) — the general-purpose,
   hyphen-separated Convention Pack for Azure workload subscriptions.
 - [`azure-workload-compact.md`](./azure-workload-compact.md) — a shorter-name variant

@@ -1,0 +1,32 @@
+import type { ConventionPack } from "@lksnext/iac-conventions-core";
+import { deepFreeze } from "../internal/deep-freeze.js";
+import { AWS_WORKLOAD_COMPACT } from "./aws-workload-compact.js";
+
+/**
+ * `aws-workload-scoped` — `aws-workload-compact` (see `./aws-workload-compact.ts`) with
+ * `deployment.deployment_scope` (the AWS account alias) required and placed first in
+ * the name, for resource types whose names must be unique beyond one account.
+ *
+ * This value implements, and must remain faithful to, the normative Specification
+ * Artifact at `specification/convention-packs/aws-workload-scoped.md`.
+ *
+ * Field-by-field mapping to the artifact:
+ * - `required_attributes` — "Required attributes": those of `aws-workload-compact`,
+ *   plus `deployment.deployment_scope`.
+ * - `naming_component_order` — "Naming projection": that of `aws-workload-compact`,
+ *   preceded by `deployment.deployment_scope`.
+ * - every other field except `id` — identical to `aws-workload-compact`, so it is
+ *   taken from that pack rather than restated.
+ */
+export const AWS_WORKLOAD_SCOPED: ConventionPack = deepFreeze({
+  ...AWS_WORKLOAD_COMPACT,
+  id: "aws-workload-scoped",
+  required_attributes: [
+    ...(AWS_WORKLOAD_COMPACT.required_attributes ?? []),
+    "deployment.deployment_scope",
+  ],
+  naming_component_order: [
+    "deployment.deployment_scope",
+    ...(AWS_WORKLOAD_COMPACT.naming_component_order ?? []),
+  ],
+});
