@@ -842,6 +842,7 @@ named concept:
 | Abbreviation application | [`specification/convention-pack.md#abbreviations`](../../specification/convention-pack.md#abbreviations) | **Yes** — implemented by `applyAbbreviation` |
 | Character replacement | [`specification/convention-pack.md#character-replacements-specification-v16`](../../specification/convention-pack.md#character-replacements-specification-v16) | **Yes** — implemented by `applyCharacterReplacements` (Specification v1.6) |
 | Resource-type naming overrides | [`specification/convention-pack.md#resource-type-naming-overrides-specification-v17`](../../specification/convention-pack.md#resource-type-naming-overrides-specification-v17) | **Yes** — implemented by `applyNamingOverride` (Specification v1.7) |
+| Provider-mandated name suffixes | [`specification/convention-pack.md#provider-scope-id-naming-component-specification-v18`](../../specification/convention-pack.md#provider-scope-id-naming-component-specification-v18) | **Yes** — `evaluate` retains the Provider Scope ID from Runtime Context, `projectResource` resolves `runtime.provider_scope_id`, `evaluateName` appends `suffix`, and `applyNamingOverride` accepts `suffix` and `abbreviations` (Specification v1.8) |
 | Normalization | [`ResourceDefinition.rendering_constraints.normalization`](../../packages/core/src/model/definitions/resource-definition.ts) | No — documented as free text, not a machine-executable rule |
 | Separators and casing | [`specification/convention-pack.md#separator`](../../specification/convention-pack.md#separator), [`specification/convention-pack.md#casing`](../../specification/convention-pack.md#casing) | **Yes** — implemented by `evaluateName` via `separator` and `applyCasing` |
 | Truncation and hashing | *(none — not named as structured data anywhere)* | No — no field or normative rule defines any of these |
@@ -874,7 +875,8 @@ key their own attribute tables (see [Context Resolution: Resource Identity
 (implemented)](#context-resolution-resource-identity-implemented) and [Resource Projection
 (implemented)](#resource-projection-implemented)). This check is independent of, and does not
 reuse, Context Resolution's own `unresolved-required-attribute` `ContextResolutionDiagnostic`:
-`ContextResolutionResult` carries forward only `resource_identity` and `governance_context`, not
+`ContextResolutionResult` carries forward only `resource_identity` and `governance_context` (and,
+since Specification v1.8, the Provider Scope ID supplied by Runtime Context), not
 diagnostics (see [Pipeline contracts (implemented)](#pipeline-contracts-implemented)), so
 Convention Evaluation re-checks completeness itself, independently, at its own pipeline stage.
 An attribute path with no matching accessor — an unrecognized or mistyped entry — naturally

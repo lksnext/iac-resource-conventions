@@ -32,6 +32,16 @@ export type CanonicalResourceIdentityAttribute =
   | "functional.resource_type";
 
 /**
+ * The references a naming rule may address: the canonical Resource Identity attribute
+ * references, plus the Provider Scope ID supplied by Runtime Context (Specification
+ * v1.8; see
+ * `specification/convention-pack.md#provider-scope-id-naming-component-specification-v18`).
+ */
+export type NamingComponentReference =
+  | CanonicalResourceIdentityAttribute
+  | "runtime.provider_scope_id";
+
+/**
  * The Governance Context attribute references, valid only as metadata source
  * references, never in naming rules (Specification v1.3; see
  * `specification/convention-pack.md#metadata-source-references`).

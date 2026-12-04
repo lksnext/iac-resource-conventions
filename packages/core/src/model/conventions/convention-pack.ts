@@ -2,6 +2,7 @@ import type {
   CanonicalResourceIdentityAttribute,
   ConventionPackId,
   MetadataSourceReference,
+  NamingComponentReference,
   ResourceType,
 } from "../common/identifiers.js";
 import type { EvaluationContextSource } from "../contexts/evaluation-context-source.js";
@@ -44,21 +45,25 @@ export interface ConventionPack {
   /**
    * Resource Identity and Governance Context attributes, expressed as dotted attribute
    * paths (for example, `organizational.system`), that must be available before
-   * Convention Evaluation can proceed.
+   * Convention Evaluation can proceed. May also list `runtime.provider_scope_id`
+   * (Specification v1.8).
    */
   readonly required_attributes?: ReadonlyArray<string>;
 
   /**
-   * The order, expressed as canonical Resource Identity attribute references, in
-   * which resolved identity components appear in a generated name.
+   * The order, expressed as naming component references, in which resolved components
+   * appear in a generated name.
    */
-  readonly naming_component_order?: ReadonlyArray<CanonicalResourceIdentityAttribute>;
+  readonly naming_component_order?: ReadonlyArray<NamingComponentReference>;
 
   /** The literal separator inserted between adjacent naming components, if any. */
   readonly separator?: string;
 
   /** Literal text prepended verbatim to a generated name (Specification v1.4). */
   readonly prefix?: string;
+
+  /** Literal text appended verbatim to a generated name (Specification v1.8). */
+  readonly suffix?: string;
 
   /** The casing transformation applied to each naming component before joining. */
   readonly casing?: NamingCasing;
@@ -108,9 +113,16 @@ export interface ConventionPack {
  * pack-level counterpart as a whole; an undeclared field keeps its pack-level value.
  */
 export interface ConventionPackNamingOverride {
-  readonly naming_component_order?: ReadonlyArray<CanonicalResourceIdentityAttribute>;
+  readonly naming_component_order?: ReadonlyArray<NamingComponentReference>;
   readonly separator?: string;
   readonly prefix?: string;
+
+  /** Specification v1.8. */
+  readonly suffix?: string;
+
+  /** Specification v1.8. */
+  readonly abbreviations?: ConventionPack["abbreviations"];
+
   readonly character_replacements?: Readonly<Record<string, string>>;
 
   /** Attributes required for this resource type in addition to `required_attributes`. */

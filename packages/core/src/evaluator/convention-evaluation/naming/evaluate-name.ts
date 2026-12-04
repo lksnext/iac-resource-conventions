@@ -5,8 +5,8 @@ import { applyCasing } from "./apply-casing.js";
 import { applyCharacterReplacements } from "./apply-character-replacements.js";
 
 /**
- * Evaluates the Specification v1.1 naming rules, with v1.4 `prefix` and v1.6
- * `character_replacements`, for a projected resource.
+ * Evaluates the Specification v1.1 naming rules, with v1.4 `prefix`, v1.6
+ * `character_replacements`, and v1.8 `suffix`, for a projected resource.
  *
  * Returns `undefined` when no name can or should be generated: either because the
  * selected Convention Pack declared no naming components, or because one of the
@@ -42,5 +42,9 @@ export function evaluateName(
     transformedComponents.push(applyCasing(replacedValue, casing));
   }
 
-  return (conventionPack.prefix ?? "") + transformedComponents.join(separator);
+  return (
+    (conventionPack.prefix ?? "") +
+    transformedComponents.join(separator) +
+    (conventionPack.suffix ?? "")
+  );
 }

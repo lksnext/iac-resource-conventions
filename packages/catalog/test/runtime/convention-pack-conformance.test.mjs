@@ -326,6 +326,73 @@ test("a valid naming override can explicitly clear replacements and require a go
   );
 });
 
+test("runtime.provider_scope_id is a valid naming component and required attribute, and suffix and abbreviations are valid override fields", () => {
+  assert.deepEqual(
+    validateConventionPack(
+      fixture({
+        naming_component_order: ["organizational.system", "runtime.provider_scope_id"],
+        required_attributes: ["runtime.provider_scope_id"],
+        suffix: "-an",
+        naming_overrides: {
+          aws_s3_bucket: {
+            naming_component_order: ["runtime.provider_scope_id", "deployment.location"],
+            suffix: "-an",
+            abbreviations: { "deployment.environment": { production: "prod" } },
+            additional_required_attributes: ["runtime.provider_scope_id"],
+          },
+        },
+      }),
+    ),
+    [],
+  );
+});
+
+test("naming_overrides validate suffix and abbreviations, and runtime.provider_scope_id is neither an abbreviations key nor a tag source", () => {
+  const issues = validateConventionPack(
+    fixture({
+      tag_projections: { Account: "runtime.provider_scope_id" },
+      naming_overrides: {
+        aws_s3_bucket: {
+          suffix: 1,
+          abbreviations: {
+            "runtime.provider_scope_id": { 123456789012: "acct" },
+            "deployment.location": { "eu-west-1": "" },
+          },
+        },
+        aws_iam_role: { abbreviations: [] },
+      },
+    }),
+  );
+  assert.deepEqual(issues, [
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_s3_bucket.suffix",
+      message: "must be a string",
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_s3_bucket.abbreviations.runtime.provider_scope_id",
+      message:
+        '"runtime.provider_scope_id" is not a canonical Resource Identity attribute reference',
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_s3_bucket.abbreviations.deployment.location.eu-west-1",
+      message: "must be a non-empty string",
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_iam_role.abbreviations",
+      message: "must be an object",
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "tag_projections.Account",
+      message: '"runtime.provider_scope_id" is not a metadata source reference',
+    },
+  ]);
+});
+
 test("an unsupported casing value is reported", () => {
   const issues = validateConventionPack(fixture({ casing: "camelCase" }));
   assert.deepEqual(issues, [

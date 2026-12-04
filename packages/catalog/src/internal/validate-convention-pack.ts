@@ -28,6 +28,7 @@ import type {
 import {
   CANONICAL_RESOURCE_IDENTITY_ATTRIBUTES,
   METADATA_SOURCE_REFERENCES,
+  PROVIDER_SCOPE_ID_REFERENCE,
 } from "./canonical-attributes.js";
 /**
  * One static ConventionPack conformance problem. `convention_pack_id` identifies which
@@ -53,6 +54,8 @@ const NAMING_OVERRIDE_FIELDS = new Set([
   "naming_component_order",
   "separator",
   "prefix",
+  "suffix",
+  "abbreviations",
   "character_replacements",
   "additional_required_attributes",
 ]);
@@ -97,7 +100,10 @@ function validateNamingComponentOrder(
     const itemPath = `${path}[${index}]`;
     if (
       !isNonEmptyString(reference) ||
-      !CANONICAL_RESOURCE_IDENTITY_ATTRIBUTES.has(reference as CanonicalResourceIdentityAttribute)
+      (reference !== PROVIDER_SCOPE_ID_REFERENCE &&
+        !CANONICAL_RESOURCE_IDENTITY_ATTRIBUTES.has(
+          reference as CanonicalResourceIdentityAttribute,
+        ))
     ) {
       issues.push({
         convention_pack_id: packId,
@@ -112,6 +118,44 @@ function validateNamingComponentOrder(
       });
     } else {
       seenReferences.add(reference);
+    }
+  }
+}
+
+function validateAbbreviations(
+  packId: string,
+  path: string,
+  abbreviations: unknown,
+  issues: CatalogConventionPackIssue[],
+): void {
+  if (abbreviations === undefined) {
+    return;
+  }
+  if (!isRecord(abbreviations)) {
+    issues.push({ convention_pack_id: packId, path, message: "must be an object" });
+    return;
+  }
+
+  for (const [attribute, mapping] of Object.entries(abbreviations)) {
+    const attributePath = `${path}.${attribute}`;
+    if (
+      !CANONICAL_RESOURCE_IDENTITY_ATTRIBUTES.has(attribute as CanonicalResourceIdentityAttribute)
+    ) {
+      issues.push({
+        convention_pack_id: packId,
+        path: attributePath,
+        message: `"${attribute}" is not a canonical Resource Identity attribute reference`,
+      });
+      continue;
+    }
+    for (const [value, abbreviation] of Object.entries(isRecord(mapping) ? mapping : {})) {
+      if (!isNonEmptyString(abbreviation)) {
+        issues.push({
+          convention_pack_id: packId,
+          path: `${attributePath}.${value}`,
+          message: "must be a non-empty string",
+        });
+      }
     }
   }
 }
@@ -187,7 +231,7 @@ function validateNamingOverrides(
       issues,
     );
 
-    for (const field of ["separator", "prefix"] as const) {
+    for (const field of ["separator", "prefix", "suffix"] as const) {
       const value = override[field];
       if (value !== undefined && typeof value !== "string") {
         issues.push({
@@ -197,6 +241,8 @@ function validateNamingOverrides(
         });
       }
     }
+
+    validateAbbreviations(packId, `${path}.abbreviations`, override.abbreviations, issues);
 
     validateCharacterReplacements(
       packId,
@@ -222,8 +268,9 @@ function validateNamingOverrides(
             message: "must not be empty",
           });
         } else if (
-          attribute === "outputs.name" ||
-          !METADATA_SOURCE_REFERENCES.has(attribute as MetadataSourceReference)
+          attribute !== PROVIDER_SCOPE_ID_REFERENCE &&
+          (attribute === "outputs.name" ||
+            !METADATA_SOURCE_REFERENCES.has(attribute as MetadataSourceReference))
         ) {
           issues.push({
             convention_pack_id: packId,
@@ -298,28 +345,7 @@ export function validateConventionPack(
     });
   }
 
-  for (const [attribute, mapping] of Object.entries(pack.abbreviations ?? {})) {
-    const path = `abbreviations.${attribute}`;
-    if (
-      !CANONICAL_RESOURCE_IDENTITY_ATTRIBUTES.has(attribute as CanonicalResourceIdentityAttribute)
-    ) {
-      issues.push({
-        convention_pack_id: String(packId),
-        path,
-        message: `"${attribute}" is not a canonical Resource Identity attribute reference`,
-      });
-      continue;
-    }
-    for (const [value, abbreviation] of Object.entries(mapping ?? {})) {
-      if (!isNonEmptyString(abbreviation)) {
-        issues.push({
-          convention_pack_id: String(packId),
-          path: `${path}.${value}`,
-          message: "must be a non-empty string",
-        });
-      }
-    }
-  }
+  validateAbbreviations(String(packId), "abbreviations", pack.abbreviations, issues);
 
   validateCharacterReplacements(
     String(packId),

@@ -215,6 +215,14 @@ retained — as implementation context, provenance, integration data, or metadat
 a consumer explicitly requires them, but doing so is a deliberate choice by that
 consumer, not a default behaviour of Context Resolution or Convention Evaluation.
 
+Specification v1.8 defines the one way a Provider Scope ID becomes part of a generated
+name: the selected Convention Pack lists `runtime.provider_scope_id` as a naming
+component, for a platform that requires that identifier in the name (see
+[`convention-pack.md`](./convention-pack.md#provider-scope-id-naming-component-specification-v18)).
+Context Resolution retains the Provider Scope ID that Runtime Context or Provisioning
+Context supplies, unchanged, for Convention Evaluation to read. It is still not part of
+Resource Identity, and no other source can supply it.
+
 ## Derived attributes
 
 Some attributes are never supplied directly by the caller because they are derived

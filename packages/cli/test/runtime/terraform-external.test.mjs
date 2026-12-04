@@ -211,6 +211,31 @@ test("terraform-external: the deprecated aws-ssm-parameter-path still renders a 
   assert.equal(output.valid, "true");
 });
 
+test("terraform-external: an aws_s3_bucket is named in the account regional namespace from runtime_context.provider_scope_id", async () => {
+  const requestJson = JSON.stringify({
+    naming_request: {
+      convention: "aws-workload-compact",
+      resource_type: "aws_s3_bucket",
+      functional: { service: "ingestion" },
+    },
+    evaluation_context: {
+      shared_organizational_context: { system: "telemetry-platform" },
+      shared_deployment_context: { environment: "production", location: "eu-west-1" },
+      runtime_context: { provider_scope_id: "123456789012" },
+    },
+  });
+
+  const { exitCode, stdout } = await runCli(
+    ["terraform-external"],
+    JSON.stringify({ request_json: requestJson }),
+  );
+
+  assert.equal(exitCode, 0);
+  const output = JSON.parse(stdout);
+  assert.equal(output.name, "telemetry-platform-ingestion-prod-123456789012-eu-west-1-an");
+  assert.equal(output.valid, "true");
+});
+
 // --- domain-invalid result ---------------------------------------------------------------
 
 test("terraform-external: a domain-invalid ConventionResult still completes with exit 0", async () => {
@@ -222,7 +247,8 @@ test("terraform-external: a domain-invalid ConventionResult still completes with
     },
     evaluation_context: {
       shared_organizational_context: { system: "telemetry-platform" },
-      shared_deployment_context: { environment: "production", deployment_scope: "acme-data" },
+      shared_deployment_context: { environment: "production", location: "eu-west-1" },
+      runtime_context: { provider_scope_id: "123456789012" },
     },
   });
 

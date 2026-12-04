@@ -4,12 +4,13 @@ This directory contains the Specification for `iac-resource-conventions`.
 
 ## Specification Status
 
-**Current version:** Specification v1.7
+**Current version:** Specification v1.8
 **Status:** Additive extension of the frozen v1.0 baseline (v1.2 changes one field's
 shape from v1.1, `placement_constraints`, and renames `allowed_characters`; see
 [Specification v1.2: Executable Resource Constraints](#specification-v12-executable-resource-constraints)
 below for why this is treated as a deliberate, low-risk pre-release migration rather
-than a purely additive change; v1.3, v1.4, v1.5, v1.6, and v1.7 are purely additive)
+than a purely additive change; v1.3, v1.4, v1.5, v1.6, v1.7, and v1.8 are purely
+additive)
 
 The conceptual Specification described in this directory — Resource Identity,
 Governance Context, Naming Request, Context Resolution, Resource Definition, Convention
@@ -37,7 +38,10 @@ Specification v1.6 adds declarative character replacement in naming components �
 [Specification v1.6: Character Replacements](#specification-v16-character-replacements)
 below. Specification v1.7 lets one Convention Pack declare a different naming
 projection for specific resource types — see [Specification v1.7: Resource-Type Naming
-Overrides](#specification-v17-resource-type-naming-overrides) below.
+Overrides](#specification-v17-resource-type-naming-overrides) below. Specification
+v1.8 lets a name end with a structure the provider mandates — see [Specification v1.8:
+Provider-Mandated Name Suffixes](#specification-v18-provider-mandated-name-suffixes)
+below.
 
 The Reference Evaluator, Resource Definitions, Convention Packs, and adapters are
 expected to validate this Specification rather than redefine it. (The Reference
@@ -490,6 +494,70 @@ Specification v1.7 intentionally does **not** define:
 These remain deferred until implementation evidence demonstrates a genuine need to
 address them.
 
+## Specification v1.8: Provider-Mandated Name Suffixes
+
+Amazon S3 recommends creating general purpose buckets in the account regional
+namespace, where only the owning account can ever create a name. AWS fixes the
+structure of such a name: a prefix the customer chooses, followed by the 12-digit AWS
+Account ID, the full AWS Region code, and the literal `an`, for example
+`amzn-s3-demo-bucket-111122223333-us-west-2-an`. No Convention Pack could render it,
+for three reasons:
+
+- a name was built only from Resource Identity attributes, and the Account ID is a
+  Provider Scope ID, which is not one (see
+  [`context-resolution.md`](./context-resolution.md#deployment-scope-versus-provider-scope-id));
+- a name could not end with literal text;
+- [`aws-workload-compact`](./convention-packs/aws-workload-compact.md) abbreviates
+  Region codes for the whole pack, and a naming override could not keep the full code
+  for one resource type.
+
+Specification v1.8 adds three optional, additive Convention Pack capabilities:
+
+- **`suffix`** — literal text appended verbatim to a generated name, the counterpart
+  of the v1.4 `prefix` (see
+  [`convention-pack.md#suffix-specification-v18`](./convention-pack.md#suffix-specification-v18)).
+- **`runtime.provider_scope_id`** — a naming component reference that resolves to the
+  Provider Scope ID supplied by Runtime Context. It may also be a required attribute
+  (see
+  [`convention-pack.md#provider-scope-id-naming-component-specification-v18`](./convention-pack.md#provider-scope-id-naming-component-specification-v18)).
+- **`abbreviations` in a naming override** — an override may replace the pack-level
+  `abbreviations`, and may declare `suffix` (see
+  [`convention-pack.md#resource-type-naming-overrides-specification-v17`](./convention-pack.md#resource-type-naming-overrides-specification-v17)).
+
+Specification v1.8 itself changes no generated name: a Convention Pack that uses none
+of the three generates the same names as before.
+[`aws-workload-default`](./convention-packs/aws-workload-default.md) and
+`aws-workload-compact` adopt them for `aws_s3_bucket`, which is a breaking change to
+those two packs (see their Compatibility sections).
+
+### Delta from Specification v1.7
+
+| Field | v1.7 | v1.8 |
+| --- | --- | --- |
+| `suffix` | Did not exist; a name ended with its last naming component. | New, optional; defaults to `""`. A pack that declares no `suffix` generates the same name as before. Additive. |
+| Naming component references | Canonical Resource Identity attribute references only. | Also `runtime.provider_scope_id`. A pack that does not list it is unchanged. Additive. |
+| Required attributes | Resource Identity and Governance Context attribute references. | Also `runtime.provider_scope_id`. Unchanged for a pack that does not require it. |
+| `naming_overrides` | An override could not declare `abbreviations`. | An override may declare `abbreviations` and `suffix`, each replacing its pack-level counterpart as a whole. Unchanged for an override that declares neither. |
+| Naming rule execution order | Step 1 resolved Resource Identity attributes only; step 7 joined and prepended `prefix`. | Step 1 also resolves `runtime.provider_scope_id`; step 7 also appends `suffix`. No step is added or reordered. |
+| Context Resolution | Produced Resource Identity and Governance Context. | Unchanged; it also retains the Provider Scope ID supplied by Runtime Context for Convention Evaluation. |
+
+### Specification v1.8 Non-Goals
+
+Specification v1.8 intentionally does **not** define:
+
+- any other Runtime Context or Provisioning Context value as a naming component;
+- the Provider Scope ID as a metadata source reference, or as part of Resource
+  Identity or the Convention Result;
+- validation of a Provider Scope ID's format (for example, twelve digits);
+- literal text between naming components;
+- selecting a naming projection by anything other than the exact resource type (for
+  example, by location), so a pack cannot fall back to another name structure where
+  the provider-mandated one is unavailable;
+- a Resource Definition constraint that requires a name structure or suffix.
+
+These remain deferred until implementation evidence demonstrates a genuine need to
+address them.
+
 ## Purpose
 
 The Specification defines the conventions for Infrastructure as Code (IaC) resources —
@@ -730,7 +798,9 @@ Replacements](#specification-v16-character-replacements) above) is the sixth, dr
 the AWS Convention Packs' naming policy. Specification v1.7 (see [Specification v1.7:
 Resource-Type Naming Overrides](#specification-v17-resource-type-naming-overrides)
 above) is the seventh, driven by the Convention Pack catalog's single-resource-type
-packs. Future changes should
+packs. Specification v1.8 (see [Specification v1.8: Provider-Mandated Name
+Suffixes](#specification-v18-provider-mandated-name-suffixes) above) is the eighth,
+driven by the Amazon S3 account regional namespace. Future changes should
 follow these principles:
 
 - **Implementation first** — build the Reference Evaluator, a Resource Definition

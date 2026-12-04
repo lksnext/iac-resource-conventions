@@ -107,10 +107,10 @@ from shared deployment context, consistent with the pre- and post-provisioning
 distinction described in
 [`context-resolution.md`](../context-resolution.md#provisioning-lifecycle).
 
-One resource type is an exception: an `aws_s3_bucket` name includes
-`deployment_scope`, so that resource type requires it (see
-[S3 bucket naming override](#s3-bucket-naming-override) below). A bucket name cannot be
-proposed before the account alias is known.
+An `aws_s3_bucket` name does not include `deployment_scope` either, but it does
+require the AWS Account ID (see
+[S3 bucket naming override](#s3-bucket-naming-override) below), so a bucket name cannot
+be proposed before the account exists.
 
 ## Required attributes
 
@@ -128,10 +128,10 @@ attributes to be available on the resolved Resource Identity:
   technical constraints; without it, no platform-specific output can be generated at
   all.
 
-Two resource types require one more attribute each, through a resource-type naming
-override (see [Naming projection](#naming-projection) below): `aws_ecr_repository`
-requires `functional.service`, and `aws_s3_bucket` requires
-`deployment.deployment_scope`.
+Two resource types require more, through a resource-type naming override (see
+[Naming projection](#naming-projection) below): `aws_ecr_repository` requires
+`functional.service`, and `aws_s3_bucket` requires `runtime.provider_scope_id` (the AWS
+Account ID) and `deployment.location`.
 
 As described in [`convention-pack.md`](../convention-pack.md#required-attributes), this
 is organizational convention, not a JSON Schema constraint: the same canonical Resource
@@ -213,12 +213,14 @@ The override inherits the pack's lowercase casing and `_` to `-` character repla
 ### S3 bucket naming override
 
 A general purpose `aws_s3_bucket` name must be unique across every AWS account in a
-partition. Without the account in the name, two accounts that deploy the same system,
-service, and environment generate the same bucket name, and the second deployment
-fails. For `aws_s3_bucket`, the pack therefore requires `deployment.deployment_scope`,
-the AWS account alias (see
-[AWS Workload Organization Convention](#aws-workload-organization-convention)), and
-ends the name with the alias and the Region:
+partition. Amazon S3 recommends creating buckets in the account regional namespace, a
+reserved part of that namespace in which only the owning account can create a name
+(see
+[Namespaces for general purpose buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/gpbucketnamespaces.html)).
+AWS fixes the end of such a name: the 12-digit AWS Account ID, the full Region code,
+and `an`. For `aws_s3_bucket`, the pack therefore uses the Specification v1.8 naming
+fields (see
+[`convention-pack.md#provider-scope-id-naming-component-specification-v18`](../convention-pack.md#provider-scope-id-naming-component-specification-v18)):
 
 ```yaml
 naming_overrides:
@@ -229,38 +231,51 @@ naming_overrides:
       - deployment.environment
       - functional.component
       - deployment.instance
-      - deployment.deployment_scope
+      - runtime.provider_scope_id
       - deployment.location
+    suffix: "-an"
+    abbreviations:
+      deployment.environment:
+        production: prod
+        staging: stg
+        development: dev
     additional_required_attributes:
-      - deployment.deployment_scope
+      - runtime.provider_scope_id
+      - deployment.location
 ```
 
 The name starts with the system, like every other name the pack generates, and ends
-with the two components that make it unique beyond one account. It omits
-`functional.resource_type`: a bucket name is only ever a bucket name, and the 63
-characters it allows are scarce. The override inherits the pack's separator, casing,
-abbreviations, and character replacement. The alias is rendered as supplied
-(lowercased, with `_` replaced by `-`); no abbreviation applies to it. For example, a
-`production` `aws_s3_bucket` for the `ingestion` service of the `telemetry-platform`
-system, in the account with alias `acme-data`, generates the valid name
-`telemetry-platform-ingestion-prod-acme-data`. Deployed to `eu-west-1`, it generates
-`telemetry-platform-ingestion-prod-acme-data-eu-west-1`.
+with the suffix AWS requires. `runtime.provider_scope_id` is the AWS Account ID,
+supplied as the Provider Scope ID in Runtime Context, and `deployment.location` is the
+Region. The override declares its own `abbreviations` so that only the environment is
+abbreviated: AWS requires the full Region code, whatever the rest of a pack
+abbreviates. The name omits `functional.resource_type`: a bucket name is only ever a
+bucket name, and the 63 characters it allows are scarce. The override inherits the
+pack's separator, casing, and character replacement. For example, a `production`
+`aws_s3_bucket` for the `ingestion` service of the `telemetry-platform` system, in
+account `123456789012` and Region `eu-west-1`, generates the valid name
+`telemetry-platform-ingestion-prod-123456789012-eu-west-1-an`.
 
-- **No alias, no name.** With no resolved `deployment_scope`, the result is invalid and
-  no bucket name is generated, because a name without the alias would silently lose
-  the uniqueness the override exists to provide.
-- **Length.** An AWS account alias may be up to 63 characters, and an `aws_s3_bucket`
-  name may be at most 63 characters in total. A long alias, system, or service produces
-  a name that the `aws_s3_bucket` Resource Definition reports as too long; the pack
-  does not truncate.
-- **Uniqueness is not verified.** The alias makes a collision unlikely; it cannot prove
-  a name is unused. Global uniqueness stays outside Convention Evaluation.
-- **Repetition.** An alias that already contains the environment, such as
-  `acme-data-prod`, repeats it in the name (`…-prod-acme-data-prod`). That follows
-  from the alias chosen for the account, not from this pack.
+- **The bucket must be created in the account regional namespace.** AWS accepts a
+  name ending in `-an` only for a bucket created with the `account-regional` bucket
+  namespace. Selecting that namespace is the job of the adapter or consumer that
+  creates the bucket, not of Convention Evaluation.
+- **No account ID or Region, no name.** With no Provider Scope ID, or no resolved
+  `deployment.location`, the result is invalid and no bucket name is generated.
+- **Length.** In a Region such as `eu-west-1` the suffix uses 26 of the 63 characters
+  a bucket name allows, leaving 37 for the other components; a longer Region code
+  leaves fewer. A longer name is reported as too long by the `aws_s3_bucket` Resource
+  Definition; the pack does not truncate.
+- **The account ID is not validated.** The Provider Scope ID is rendered as supplied.
+  A value that is not the 12-digit ID of the account creating the bucket produces a
+  name AWS rejects.
+- **Uniqueness.** No other account can create a name with this suffix, so a collision
+  can only come from the same account and Region.
+- **Regions.** AWS does not offer the account regional namespace in Middle East
+  (Bahrain) and Middle East (UAE). This pack cannot name a bucket in those Regions.
 
 Every other resource type is unique within one account, or one account and Region, so
-its name does not include the alias.
+its name includes neither the account ID nor the account alias.
 
 ### SSM parameter naming override
 
@@ -392,9 +407,11 @@ breaking: they may change the generated name, tags, or validation outcome for
 resources that already exist. Adding `character_replacements` (Specification v1.6)
 changed every generated name containing `_`, including the `Name` tag projected from
 it. Adding the `aws_s3_bucket` and `aws_ssm_parameter` naming overrides changed every
-name generated for those two resource types: a bucket name now includes the account
-alias, is invalid without one, and no longer includes the resource type; a parameter
-name is now a path instead of a `-`-separated name. `aws-workload-default` follows
+name generated for those two resource types: a bucket name is now an account regional
+namespace name, which ends with the AWS Account ID, the full Region code, and `-an`,
+no longer includes the resource type, and is invalid without the account ID or a
+Region; a parameter name is now a path instead of a `-`-separated name.
+`aws-workload-default` follows
 [Semantic Versioning](https://semver.org/), consistent
 with how the abstract Convention Pack concept treats versioning (see
 [`convention-pack.md`](../convention-pack.md#versioning)).
@@ -451,11 +468,11 @@ them.
   Resource Identity and is not one of this pack's required attributes. The request
   still resolves successfully using only the attributes this pack requires.
 - **Bucket in two accounts** — the same Naming Request for an `aws_s3_bucket` is
-  evaluated with `deployment_scope` resolved to two different account aliases; the two
-  names differ.
-- **Bucket without an account alias** — a Naming Request for an `aws_s3_bucket` resolves
-  no `deployment_scope`; the result is invalid and reports the unresolved required
-  attribute, while the same request for any other resource type stays valid.
+  evaluated with two different AWS Account IDs as the Provider Scope ID; the two names
+  differ.
+- **Bucket without an account ID** — a Naming Request for an `aws_s3_bucket` is
+  evaluated with no Provider Scope ID; the result is invalid and reports the unresolved
+  required attribute, while the same request for any other resource type stays valid.
 - **Parameter path** — a Naming Request for an `aws_ssm_parameter` supplies
   `functional.component` and `deployment.instance`; Convention Evaluation produces a
   valid path starting with `/`.

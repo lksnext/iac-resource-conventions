@@ -13,7 +13,7 @@ import {
   evaluateName,
   findInvalidCharacterReplacementKeys,
 } from "./naming/index.js";
-import { resolveAttributeReference } from "./resolve-attribute-reference.js";
+import { resolveRequiredAttributeReference } from "./resolve-attribute-reference.js";
 import {
   validatePlacementConstraints,
   validateRenderingConstraints,
@@ -159,6 +159,11 @@ function explain(
  * effective pack. A field an override may not declare blocks name generation and is
  * reported as its own failure.
  *
+ * **Implemented rule: provider-mandated name suffixes (Specification v1.8).**
+ * `projectResource` resolves `runtime.provider_scope_id` from the Provider Scope ID
+ * retained in the resolved context, `evaluateName` appends `suffix`, and an override
+ * may replace `abbreviations` and `suffix`.
+ *
  * **Implemented rule: executable Resource Definition constraints (Specification
  * v1.2).** `validateRenderingConstraints` and `validatePlacementConstraints` (see
  * `./resource-constraints/index.js`) implement every constraint family Specification
@@ -218,14 +223,18 @@ export function evaluateConvention(input: ConventionEvaluationInput): Convention
     invalidReplacementKeys.length === 0 &&
     unsupportedOverrideFields.length === 0
       ? evaluateName(
-          projectResource(resolvedContext.resource_identity, conventionPack),
+          projectResource(
+            resolvedContext.resource_identity,
+            conventionPack,
+            resolvedContext.provider_scope_id,
+          ),
           conventionPack,
         )
       : undefined;
 
   // An unknown required attribute reference never resolves, so it is reported as unresolved.
   const missing = requiredAttributes.filter(
-    (attribute) => resolveAttributeReference(resolvedContext, attribute) === undefined,
+    (attribute) => resolveRequiredAttributeReference(resolvedContext, attribute) === undefined,
   );
 
   const renderingConstraintFailures = validateRenderingConstraints(name, resourceDefinition);

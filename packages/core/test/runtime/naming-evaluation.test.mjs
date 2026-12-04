@@ -844,7 +844,7 @@ test("naming_overrides: an additional required attribute is counted once", () =>
 test("naming_overrides: a field an override cannot declare blocks the name, only for the selected override", () => {
   const packOverrides = {
     naming_overrides: {
-      aws_s3_bucket: { separator: "/", casing: "upper", abbreviations: {} },
+      aws_s3_bucket: { separator: "/", casing: "upper", tag_projections: {} },
     },
   };
   const bucket = evaluateConvention(overrideInput("aws_s3_bucket", packOverrides));
@@ -855,7 +855,7 @@ test("naming_overrides: a field an override cannot declare blocks the name, only
     bucket.validation.failures.map((failure) => failure.message),
     [
       'naming_overrides declared by convention pack "test-pack" has field "casing" in its override for resource type "aws_s3_bucket", which an override cannot declare.',
-      'naming_overrides declared by convention pack "test-pack" has field "abbreviations" in its override for resource type "aws_s3_bucket", which an override cannot declare.',
+      'naming_overrides declared by convention pack "test-pack" has field "tag_projections" in its override for resource type "aws_s3_bucket", which an override cannot declare.',
     ],
   );
   assert.match(bucket.explanation, /which an override cannot declare\. No name was generated\./);
@@ -917,6 +917,197 @@ test("naming_overrides: the name is still validated against Resource Definition 
 
 test("naming_overrides: evaluation is deterministic", () => {
   const input = overrideInput("aws_s3_bucket");
+
+  assert.deepEqual(evaluateConvention(input), evaluateConvention(input));
+});
+
+// --- Specification v1.8 (specification/convention-pack.md#suffix-specification-v18 and
+// #provider-scope-id-naming-component-specification-v18)
+
+const ACCOUNT_REGIONAL_OVERRIDE = {
+  naming_component_order: [
+    "organizational.system",
+    "functional.service",
+    "deployment.environment",
+    "runtime.provider_scope_id",
+    "deployment.location",
+  ],
+  suffix: "-an",
+  abbreviations: { "deployment.environment": { production: "prod" } },
+  additional_required_attributes: ["runtime.provider_scope_id", "deployment.location"],
+};
+
+function suffixInput(resourceType, { providerScopeId = "123456789012", pack = {} } = {}) {
+  return baseInput({
+    resolved_context: {
+      resource_identity: {
+        organizational: { system: "telemetry-platform" },
+        deployment: { environment: "production", location: "eu-west-1" },
+        functional: { service: "data_ingestion", resource_type: resourceType },
+      },
+      governance_context: {},
+      ...(providerScopeId === null ? {} : { provider_scope_id: providerScopeId }),
+    },
+    resource_definition: { resource_type: resourceType, platform: "aws" },
+    convention_pack: {
+      id: "test-pack",
+      naming_component_order: [
+        "organizational.system",
+        "functional.service",
+        "deployment.environment",
+        "deployment.location",
+        "functional.resource_type",
+      ],
+      separator: "-",
+      casing: "lower",
+      abbreviations: {
+        "deployment.environment": { production: "prod" },
+        "deployment.location": { "eu-west-1": "euw1" },
+        "functional.resource_type": { aws_iam_role: "role" },
+      },
+      character_replacements: { _: "-" },
+      naming_overrides: { aws_s3_bucket: ACCOUNT_REGIONAL_OVERRIDE },
+      ...pack,
+    },
+  });
+}
+
+test("v1.8: the normative example ends a name with the Provider Scope ID, the full location, and the suffix", () => {
+  assert.equal(
+    evaluateConvention(suffixInput("aws_iam_role")).outputs.name,
+    "telemetry-platform-data-ingestion-prod-euw1-role",
+  );
+
+  const bucket = evaluateConvention(suffixInput("aws_s3_bucket"));
+
+  assert.equal(
+    bucket.outputs.name,
+    "telemetry-platform-data-ingestion-prod-123456789012-eu-west-1-an",
+  );
+  assert.equal(bucket.validation.valid, true);
+});
+
+test("v1.8: an absent required Provider Scope ID blocks the name for that resource type only", () => {
+  const bucket = evaluateConvention(suffixInput("aws_s3_bucket", { providerScopeId: null }));
+  const role = evaluateConvention(suffixInput("aws_iam_role", { providerScopeId: null }));
+
+  assert.equal(bucket.outputs.name, undefined);
+  assert.deepEqual(
+    bucket.validation.failures.map((failure) => failure.message),
+    [
+      'Required attribute "runtime.provider_scope_id" declared by convention pack "test-pack" has no resolved value.',
+    ],
+  );
+  assert.equal(role.outputs.name, "telemetry-platform-data-ingestion-prod-euw1-role");
+  assert.equal(role.validation.valid, true);
+});
+
+test("v1.8: an absent optional Provider Scope ID is omitted with its separator", () => {
+  const input = suffixInput("aws_iam_role", {
+    providerScopeId: null,
+    pack: {
+      naming_component_order: ["organizational.system", "runtime.provider_scope_id"],
+      suffix: "-an",
+    },
+  });
+
+  assert.equal(evaluateConvention(input).outputs.name, "telemetry-platform-an");
+});
+
+test("v1.8: casing and character replacement apply to the Provider Scope ID, and no abbreviation does", () => {
+  const input = suffixInput("aws_iam_role", {
+    providerScopeId: "Sub_A",
+    pack: {
+      naming_component_order: ["runtime.provider_scope_id"],
+      abbreviations: { "runtime.provider_scope_id": { Sub_A: "x" } },
+    },
+  });
+
+  assert.equal(evaluateConvention(input).outputs.name, "sub-a");
+});
+
+test("v1.8: the Provider Scope ID is not a metadata source and does not change Resource Identity", () => {
+  const input = suffixInput("aws_s3_bucket", {
+    pack: { tag_projections: { Name: "outputs.name", Account: "runtime.provider_scope_id" } },
+  });
+
+  const result = evaluateConvention(input);
+
+  assert.deepEqual(result.resource_identity, input.resolved_context.resource_identity);
+  assert.deepEqual(result.outputs.metadata.tags, {
+    Name: "telemetry-platform-data-ingestion-prod-123456789012-eu-west-1-an",
+  });
+  assert.deepEqual(
+    result.validation.failures.map((failure) => failure.message),
+    [
+      'tag_projections declared by convention pack "test-pack" maps tag key "Account" to unknown metadata source reference "runtime.provider_scope_id".',
+    ],
+  );
+});
+
+test("v1.8: a Provider Scope ID reference listed more than once is invalid", () => {
+  const input = suffixInput("aws_iam_role", {
+    pack: {
+      naming_component_order: ["runtime.provider_scope_id", "runtime.provider_scope_id"],
+    },
+  });
+
+  const result = evaluateConvention(input);
+
+  assert.equal(result.outputs.name, undefined);
+  assert.deepEqual(
+    result.validation.failures.map((failure) => failure.message),
+    [
+      'naming_component_order declared by convention pack "test-pack" lists canonical attribute reference "runtime.provider_scope_id" more than once.',
+    ],
+  );
+});
+
+test("v1.8: suffix is appended verbatim, without a separator, casing, or character replacement", () => {
+  const input = suffixInput("aws_iam_role", {
+    pack: { naming_component_order: ["organizational.system"], prefix: "P_", suffix: "_AN" },
+  });
+
+  assert.equal(evaluateConvention(input).outputs.name, "P_telemetry-platform_AN");
+});
+
+test("v1.8: suffix is not appended when no name is generated", () => {
+  const withPack = (pack) =>
+    evaluateConvention(suffixInput("aws_iam_role", { pack: { suffix: "-an", ...pack } })).outputs
+      .name;
+
+  assert.equal(withPack({ naming_component_order: [] }), undefined);
+  assert.equal(
+    withPack({
+      naming_component_order: ["organizational.system", "functional.component"],
+      required_attributes: ["functional.component"],
+    }),
+    undefined,
+  );
+});
+
+test("v1.8: an override's suffix and abbreviations replace the pack-level fields as a whole", () => {
+  const withOverride = (override) =>
+    evaluateConvention(
+      suffixInput("aws_iam_role", {
+        pack: { suffix: "-x", naming_overrides: { aws_iam_role: override } },
+      }),
+    ).outputs.name;
+
+  assert.equal(withOverride({}), "telemetry-platform-data-ingestion-prod-euw1-role-x");
+  assert.equal(withOverride({ suffix: "" }), "telemetry-platform-data-ingestion-prod-euw1-role");
+  assert.equal(
+    withOverride({ abbreviations: {} }),
+    "telemetry-platform-data-ingestion-production-eu-west-1-aws-iam-role-x",
+  );
+  assert.equal(
+    withOverride({ abbreviations: { "deployment.location": { "eu-west-1": "ew1" } } }),
+    "telemetry-platform-data-ingestion-production-ew1-aws-iam-role-x",
+  );
+});
+
+test("v1.8: evaluation is deterministic", () => {
+  const input = suffixInput("aws_s3_bucket");
 
   assert.deepEqual(evaluateConvention(input), evaluateConvention(input));
 });

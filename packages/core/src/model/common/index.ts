@@ -7,6 +7,7 @@ export type {
   GovernanceProfileId,
   Location,
   MetadataSourceReference,
+  NamingComponentReference,
   Platform,
   ProviderScopeId,
   ResourceType,

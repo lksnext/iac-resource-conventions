@@ -1,4 +1,4 @@
-import type { GovernanceContext, ResourceIdentity } from "../../model/index.js";
+import type { GovernanceContext, ProviderScopeId, ResourceIdentity } from "../../model/index.js";
 
 /**
  * The paired output Context Resolution produces from a {@link ContextResolutionInput}.
@@ -25,4 +25,11 @@ export interface ContextResolutionResult {
 
   /** The resolved ownership and governance context produced by this evaluation. */
   readonly governance_context: GovernanceContext;
+
+  /**
+   * The Provider Scope ID supplied by Runtime Context, retained unchanged for the
+   * `runtime.provider_scope_id` naming component (Specification v1.8). Not a canonical
+   * model, and not part of Resource Identity.
+   */
+  readonly provider_scope_id?: ProviderScopeId;
 }

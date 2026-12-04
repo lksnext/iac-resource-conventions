@@ -106,18 +106,21 @@ used — there is no `CatalogConventionPack` subtype and no class.
 identity (a catalog key equals its pack's own `id`; no duplicate `id`).
 
 What is checked: a `naming_component_order` reference is in the closed canonical
-vocabulary and referenced at most once; `casing`, when declared, is `preserve`,
+vocabulary, or is `runtime.provider_scope_id` (Specification v1.8), and is referenced
+at most once; `casing`, when declared, is `preserve`,
 `lower`, or `upper`; an `abbreviations` outer key is in the closed canonical
 vocabulary and every mapped abbreviation is a non-empty string; a
 `context_authority_rules` value is a recognized Evaluation Context source;
 `required_attributes` and `override_policy`'s attribute lists contain only non-empty
 strings; and no attribute is listed as both `overridable` and `protected`.
 Specification v1.7 naming overrides are also checked: each entry is an object keyed
-by a non-empty resource type; only the five declared override fields are allowed;
-component orders contain canonical, non-duplicate references; separator and prefix
-are strings; replacement maps have one-code-point keys and string values; and
-additional requirements are non-empty, resolvable Resource Identity or Governance
-Context attribute references.
+by a non-empty resource type; only the declared override fields are allowed,
+including the Specification v1.8 `suffix` and `abbreviations`; component orders
+contain valid, non-duplicate references; separator, prefix, and suffix are strings;
+an override's `abbreviations` follows the pack-level rule; replacement maps have
+one-code-point keys and string values; and additional requirements are non-empty,
+resolvable Resource Identity or Governance Context attribute references, or
+`runtime.provider_scope_id`.
 
 What is deliberately **not** checked against the closed canonical vocabulary:
 `required_attributes`, `override_policy.overridable_attributes`, and
@@ -211,8 +214,8 @@ the only entry with `uniqueness_scope: "partition"`. It was added as a separate 
 because, before Specification v1.7, a pack had one naming projection for every
 resource type, so a Naming Request selected the pack per resource.
 
-It is **deprecated**: `aws-workload-compact` now includes the alias in an
-`aws_s3_bucket` name through a naming override (see
+It is **deprecated**: `aws-workload-compact` now names an `aws_s3_bucket` in the
+Amazon S3 account regional namespace through a naming override (see
 [AWS naming overrides](#aws-naming-overrides) below), without adding the alias to
 every other name. That bucket name differs from this pack's. It stays in the catalog
 until it is removed in a later release, and
@@ -231,12 +234,17 @@ three:
 | Resource type | Name | Reason |
 | --- | --- | --- |
 | `aws_ecr_repository` | `<system>/<service>[/<component>]`; `functional.service` is required | A repository holds the images every environment deploys, so the name is independent of the workload environment. |
-| `aws_s3_bucket` | `<system>[-<service>]-<environment>[-<component>][-<instance>]-<alias>[-<region>]`; `deployment.deployment_scope` (the AWS account alias) is required and the resource type is omitted | The only entry with `uniqueness_scope: "partition"`: the same name in two accounts collides. |
+| `aws_s3_bucket` | `<system>[-<service>]-<environment>[-<component>][-<instance>]-<account ID>-<region>-an`; `runtime.provider_scope_id` (the AWS Account ID) and `deployment.location` are required, the Region is not abbreviated, and the resource type is omitted | The only entry with `uniqueness_scope: "partition"`. This is the name structure AWS fixes for the account regional namespace, where only the owning account can create a name. |
 | `aws_ssm_parameter` | `/<system>/<environment>[/<service>][/<component>][/<instance>]`; `_` is kept | A hierarchical parameter name is a path that must start with `/`. |
 
+The `aws_s3_bucket` override uses the three Specification v1.8 additions: the
+`runtime.provider_scope_id` naming component, `suffix: "-an"`, and its own
+`abbreviations`, which keeps the full Region code in `aws-workload-compact`. The
+override is identical in both packs, so both generate the same bucket name.
+
 Integration tests assert the `aws_s3_bucket` name both AWS workload packs generate,
-with and without a Region, and that both generate the same `aws_ssm_parameter` path as
-`aws-ssm-parameter-path`.
+that it needs the account ID and a Region, and that both generate the same
+`aws_ssm_parameter` path as `aws-ssm-parameter-path`.
 
 ## AWS character replacements
 

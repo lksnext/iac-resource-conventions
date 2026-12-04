@@ -130,6 +130,25 @@ test("no naming_component_order declared projects no components", () => {
   assert.deepEqual(components, []);
 });
 
+test("runtime.provider_scope_id projects the supplied Provider Scope ID, on the runtime plane", () => {
+  const resourceIdentity = deepFreeze({ organizational: { system: "telemetry-platform" } });
+  const conventionPack = deepFreeze({
+    id: "test-pack",
+    naming_component_order: ["organizational.system", "runtime.provider_scope_id"],
+    required_attributes: ["runtime.provider_scope_id"],
+  });
+  const component = { attribute: "runtime.provider_scope_id", plane: "runtime", required: true };
+
+  assert.deepEqual(
+    projectResource(resourceIdentity, conventionPack, "123456789012").components[1],
+    { ...component, value: "123456789012" },
+  );
+  assert.deepEqual(projectResource(resourceIdentity, conventionPack).components[1], {
+    ...component,
+    value: undefined,
+  });
+});
+
 // --- Values are copied verbatim: no normalization, abbreviation, or rendering ----
 
 test("projection does not apply an abbreviation, even when one is declared for a component", () => {

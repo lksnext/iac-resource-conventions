@@ -158,9 +158,11 @@ export function evaluate(input: EvaluateInput): ConventionResult {
   const identityResolution = resolveResourceIdentity(contextResolutionInput);
   const governanceResolution = resolveGovernanceContext(contextResolutionInput);
 
+  const providerScopeId = input.evaluation_context.runtime_context?.provider_scope_id;
   const resolvedContext: ContextResolutionResult = {
     resource_identity: identityResolution.resource_identity,
     governance_context: governanceResolution.governance_context,
+    ...(providerScopeId === undefined ? {} : { provider_scope_id: providerScopeId }),
   };
 
   const warnings = toWarnings([

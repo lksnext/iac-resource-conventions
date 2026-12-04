@@ -148,11 +148,13 @@ This pack declares the same three resource-type naming overrides as
   `backend` service produce `cloud/backend` in both AWS workload packs.
 - **`aws_s3_bucket`** (see
   [S3 bucket naming override](./aws-workload-default.md#s3-bucket-naming-override)) —
-  the AWS account alias (`deployment.deployment_scope`) is required, because a bucket
-  name must be unique across every AWS account. The name ends with the alias and the
-  Region, and omits the resource type. For example, the `ingestion` service of the
-  `telemetry-platform` system, deployed to `eu-west-1` in the account with alias
-  `acme-data`, generates `telemetry-platform-ingestion-prod-acme-data-euw1`.
+  a name in the Amazon S3 account regional namespace, which ends with the AWS Account
+  ID, the full Region code, and `-an`, and omits the resource type. The override
+  declares its own `abbreviations`, so the Region is not abbreviated in a bucket name.
+  For example, the `ingestion` service of the `telemetry-platform` system, deployed to
+  `eu-west-1` in account `123456789012`, generates
+  `telemetry-platform-ingestion-prod-123456789012-eu-west-1-an` in both AWS workload
+  packs.
 - **`aws_ssm_parameter`** (see
   [SSM parameter naming override](./aws-workload-default.md#ssm-parameter-naming-override))
   — a path starting with `/`, for example `/lamassu/dev/dns-validation/example-com`.
@@ -173,13 +175,14 @@ includes a listed Region code (for example, `-us-east-1-` became `-use1-`), whic
 breaking change for names with a location; names without a location are unchanged.
 Adding an entry for a Region that had none changes that Region's names in the same way.
 Adding the `aws_s3_bucket` and `aws_ssm_parameter` naming overrides changed every name
-generated for those two resource types: a bucket name now includes the account alias,
-is invalid without one, and no longer includes the resource type; a parameter name is
-now a path instead of a `-`-separated name. The new parameter path is the one the
-deprecated [`aws-ssm-parameter-path`](./aws-ssm-parameter-path.md) pack generates. The
-new bucket name is not the one the deprecated
-[`aws-workload-scoped`](./aws-workload-scoped.md) pack generates, which starts with
-the alias and ends in `-s3`.
+generated for those two resource types: a bucket name is now an account regional
+namespace name, which ends with the AWS Account ID, the full Region code, and `-an`,
+no longer includes the resource type, and is invalid without the account ID or a
+Region; a parameter name is now a path instead of a `-`-separated name. The new
+parameter path is the one the deprecated
+[`aws-ssm-parameter-path`](./aws-ssm-parameter-path.md) pack generates. The new bucket
+name is not the one the deprecated [`aws-workload-scoped`](./aws-workload-scoped.md)
+pack generates, which starts with the account alias and ends in `-s3`.
 `aws-workload-compact` follows
 [Semantic Versioning](https://semver.org/).
 
@@ -190,12 +193,12 @@ Identical to
 
 ## Validation scenarios
 
-- **Shorter S3 bucket name** — a Naming Request selects `aws-workload-compact` for an
-  `aws_s3_bucket` with `deployment.location` resolved to `eu-west-1`; the name ends in
-  `-euw1` instead of `-eu-west-1`.
+- **Full Region in an S3 bucket name** — a Naming Request selects
+  `aws-workload-compact` for an `aws_s3_bucket` with `deployment.location` resolved to
+  `eu-west-1`; the name ends in `-eu-west-1-an`, not `-euw1-an`.
 - **Bucket in two accounts** — the same Naming Request for an `aws_s3_bucket` is
-  evaluated with `deployment_scope` resolved to two different account aliases; the two
-  names differ. With no `deployment_scope`, the result is invalid.
+  evaluated with two different AWS Account IDs as the Provider Scope ID; the two names
+  differ. With no Provider Scope ID, the result is invalid.
 - **Abbreviated Region** — a Naming Request selects `aws-workload-compact` with
   `deployment.location` resolved to `eu-west-1`; the name contains `euw1`, and the
   resolved Resource Identity still carries `eu-west-1`.

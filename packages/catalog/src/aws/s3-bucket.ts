@@ -64,6 +64,14 @@ import { AWS_TAG_CONSTRAINTS } from "./tag-constraints.js";
  *   reserved-pattern gap (see
  *   `docs/architecture/resource-definition-catalog-conformance.md#reserved-pattern-gap`).
  *   Evidence: Explicit.
+ * - **Account regional namespace suffix (not modeled)** — "Bucket names can only end
+ *   with the suffix `-an` when you are creating buckets in your account regional
+ *   namespace", where the name must end with the account ID, the full Region code,
+ *   and `-an`. Whether `-an` is allowed depends on the namespace the bucket is created
+ *   in, which is not part of the name, so no constraint represents it. The AWS
+ *   workload Convention Packs generate that suffix (see
+ *   `specification/convention-packs/aws-workload-default.md#s3-bucket-naming-override`).
+ *   Evidence: Explicit.
  * - **Tags** — {@link AWS_TAG_CONSTRAINTS} (see `./tag-constraints.ts`). S3 states the
  *   key and value lengths and the 50-tag limit (Explicit); the character set comes
  *   from the general AWS tag requirements (**Derived**).

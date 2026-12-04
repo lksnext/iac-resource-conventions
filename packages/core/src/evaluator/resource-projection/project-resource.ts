@@ -1,6 +1,6 @@
 import type {
-  CanonicalResourceIdentityAttribute,
   ConventionPack,
+  NamingComponentReference,
   ResourceIdentity,
 } from "../../model/index.js";
 
@@ -9,14 +9,22 @@ import {
   resolveCanonicalResourceIdentityAttribute,
 } from "./canonical-resource-identity-attribute.js";
 
+/** The naming component reference that resolves to the Provider Scope ID (Specification v1.8). */
+export const PROVIDER_SCOPE_ID_REFERENCE = "runtime.provider_scope_id";
+
 /**
  * Which Resource Identity plane a projected naming component was resolved from (see
- * `specification/resource-identity.md`). Preserved explicitly, as a typed value, so a
+ * `specification/resource-identity.md`), or `runtime` for the Provider Scope ID, which
+ * belongs to no plane. Preserved explicitly, as a typed value, so a
  * later Convention Evaluation increment does not need to re-parse a dotted attribute
  * path to recover the same fact (see
  * `docs/architecture/reference-evaluator.md#resource-projection-implemented`).
  */
-export type ProjectedNamingComponentPlane = "organizational" | "deployment" | "functional";
+export type ProjectedNamingComponentPlane =
+  | "organizational"
+  | "deployment"
+  | "functional"
+  | "runtime";
 
 /**
  * A single Resource Identity attribute projected as a candidate naming component, in
@@ -38,9 +46,9 @@ export interface ProjectedNamingComponent {
    * used by `ConventionPack.naming_component_order`, `required_attributes`, and
    * `override_policy` (see `../../model/conventions/convention-pack.ts`).
    */
-  readonly attribute: CanonicalResourceIdentityAttribute;
+  readonly attribute: NamingComponentReference;
 
-  /** The Resource Identity plane `attribute` was resolved from. */
+  /** The Resource Identity plane `attribute` was resolved from, or `runtime`. */
   readonly plane: ProjectedNamingComponentPlane;
 
   /**
@@ -104,19 +112,29 @@ export interface ProjectedResource {
  * collision-handling rule is applied here (see
  * `docs/architecture/reference-evaluator.md#resource-projection-implemented`).
  *
- * Pure and deterministic: the same `resourceIdentity` and `conventionPack` always
- * produce the same `ProjectedResource`; neither input is mutated.
+ * `providerScopeId` is the value of the `runtime.provider_scope_id` component
+ * (Specification v1.8); it is read only when the pack lists that reference.
+ *
+ * Pure and deterministic: the same inputs always produce the same
+ * `ProjectedResource`; no input is mutated.
  */
 export function projectResource(
   resourceIdentity: ResourceIdentity,
   conventionPack: ConventionPack,
+  providerScopeId?: string,
 ): ProjectedResource {
   const order = conventionPack.naming_component_order ?? [];
   const components: ProjectedNamingComponent[] = [];
 
   for (const attribute of order) {
-    const plane = planeOfCanonicalResourceIdentityAttribute(attribute);
-    const value = resolveCanonicalResourceIdentityAttribute(resourceIdentity, attribute);
+    const plane =
+      attribute === PROVIDER_SCOPE_ID_REFERENCE
+        ? "runtime"
+        : planeOfCanonicalResourceIdentityAttribute(attribute);
+    const value =
+      attribute === PROVIDER_SCOPE_ID_REFERENCE
+        ? providerScopeId
+        : resolveCanonicalResourceIdentityAttribute(resourceIdentity, attribute);
     const required = conventionPack.required_attributes?.includes(attribute) ?? false;
 
     if (value === undefined && !required) {

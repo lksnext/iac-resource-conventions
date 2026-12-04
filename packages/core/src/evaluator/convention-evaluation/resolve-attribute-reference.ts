@@ -1,4 +1,5 @@
 import type { ContextResolutionResult } from "../contracts/context-resolution-result.js";
+import { PROVIDER_SCOPE_ID_REFERENCE } from "../resource-projection/index.js";
 
 type AttributeAccessor = (context: ContextResolutionResult) => string | undefined;
 
@@ -42,4 +43,17 @@ export function resolveAttributeReference(
   return isKnownAttributeReference(reference)
     ? ATTRIBUTE_ACCESSORS[reference]?.(context)
     : undefined;
+}
+
+/**
+ * Resolves a `required_attributes` reference: an attribute reference, or
+ * `runtime.provider_scope_id` (Specification v1.8), which is not a metadata source.
+ */
+export function resolveRequiredAttributeReference(
+  context: ContextResolutionResult,
+  reference: string,
+): string | undefined {
+  return reference === PROVIDER_SCOPE_ID_REFERENCE
+    ? context.provider_scope_id
+    : resolveAttributeReference(context, reference);
 }

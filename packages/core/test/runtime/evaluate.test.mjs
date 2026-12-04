@@ -408,3 +408,40 @@ test("evaluate selects a naming override by the Naming Request's resource_type (
   assert.equal(nameFor("aws_ssm_parameter"), "/telemetry-platform/ingestion");
   assert.equal(nameFor("aws_s3_bucket"), "telemetry-platform-ingestion-aws_s3_bucket");
 });
+
+test("evaluate resolves runtime.provider_scope_id from Runtime Context only (Specification v1.8)", () => {
+  const result = (runtimeContext) =>
+    evaluate(
+      baseInput({
+        convention_pack: {
+          id: "test-pack",
+          required_attributes: ["runtime.provider_scope_id"],
+          naming_component_order: ["organizational.system", "runtime.provider_scope_id"],
+          separator: "-",
+          suffix: "-an",
+        },
+        evaluation_context: {
+          shared_organizational_context: { system: "telemetry-platform" },
+          shared_deployment_context: { deployment_scope: "acme-data" },
+          ...(runtimeContext === undefined ? {} : { runtime_context: runtimeContext }),
+        },
+      }),
+    );
+
+  const named = result({ provider_scope_id: "123456789012" });
+
+  assert.equal(named.outputs.name, "telemetry-platform-123456789012-an");
+  assert.equal(named.validation.valid, true);
+  assert.equal(named.resource_identity.deployment.deployment_scope, "acme-data");
+  assert.equal(JSON.stringify(named.resource_identity).includes("123456789012"), false);
+
+  const unnamed = result(undefined);
+
+  assert.equal(unnamed.outputs.name, undefined);
+  assert.deepEqual(
+    unnamed.validation.failures.map((failure) => failure.message),
+    [
+      'Required attribute "runtime.provider_scope_id" declared by convention pack "test-pack" has no resolved value.',
+    ],
+  );
+});

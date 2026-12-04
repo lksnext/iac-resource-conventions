@@ -27,6 +27,7 @@ export interface RuntimeContext {
   /**
    * Provider-generated technical identifier for the deployment scope (for example, an
    * AWS Account ID), retained as implementation context when a consumer requires it.
+   * A naming rule addresses it as `runtime.provider_scope_id` (Specification v1.8).
    */
   readonly provider_scope_id?: ProviderScopeId;
 }
