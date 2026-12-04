@@ -102,8 +102,8 @@ This is the **implementation foundation** only. As of this writing:
   and `aws-workload-default` and `aws-workload-compact` declare `{ "_": "-" }`.
   Specification v1.7's `naming_overrides` (a different naming projection for one
   resource type) is applied in the same directory; `aws-workload-default` and
-  `aws-workload-compact` declare one each for `aws_ecr_repository`, `aws_s3_bucket`,
-  and `aws_ssm_parameter`.
+  `aws-workload-compact` declare one each for `aws_ecr_repository`, `aws_kms_alias`,
+  `aws_s3_bucket`, `aws_secretsmanager_secret`, and `aws_ssm_parameter`.
   Specification v1.8's `suffix`, `runtime.provider_scope_id` naming component, and
   override-level `abbreviations` are implemented there and in
   [`packages/core/src/evaluator/resource-projection/`](packages/core/src/evaluator/resource-projection/);

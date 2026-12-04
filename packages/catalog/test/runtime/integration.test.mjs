@@ -196,12 +196,12 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_iam_openid_connect_provider:
       "telemetry-platform-ingestion-prod-aws-iam-openid-connect-provider",
     aws_iam_role: "telemetry-platform-ingestion-prod-aws-iam-role",
-    aws_kms_alias: "telemetry-platform-ingestion-prod-aws-kms-alias",
+    aws_kms_alias: "alias/telemetry-platform-ingestion-prod",
     aws_kms_key: "telemetry-platform-ingestion-prod-aws-kms-key",
     aws_lambda_function: "telemetry-platform-ingestion-prod-aws-lambda-function",
     aws_lb: "telemetry-platform-ingestion-prod-aws-lb",
     aws_s3_bucket: FIXTURE_BUCKET_NAME,
-    aws_secretsmanager_secret: "telemetry-platform-ingestion-prod-aws-secretsmanager-secret",
+    aws_secretsmanager_secret: "telemetry-platform/prod/ingestion",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-aws-sqs-queue",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
   };
@@ -234,12 +234,12 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_ecr_repository: "telemetry-platform/ingestion",
     aws_iam_openid_connect_provider: "telemetry-platform-ingestion-prod-oidc",
     aws_iam_role: "telemetry-platform-ingestion-prod-role",
-    aws_kms_alias: "telemetry-platform-ingestion-prod-alias",
+    aws_kms_alias: "alias/telemetry-platform-ingestion-prod",
     aws_kms_key: "telemetry-platform-ingestion-prod-kms",
     aws_lambda_function: "telemetry-platform-ingestion-prod-lambda",
     aws_lb: "telemetry-platform-ingestion-prod-lb",
     aws_s3_bucket: FIXTURE_BUCKET_NAME,
-    aws_secretsmanager_secret: "telemetry-platform-ingestion-prod-secret",
+    aws_secretsmanager_secret: "telemetry-platform/prod/ingestion",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-sqs",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
   };
@@ -673,6 +673,37 @@ test("integration: aws_kms_alias forbids the alias/aws/ prefix and declares no t
   assert.equal(getResourceDefinition("aws_kms_alias").tag_constraints, undefined);
 });
 
+test("integration: the AWS workload packs start an aws_kms_alias name with alias/ and omit the resource type", () => {
+  const evaluateAlias = (convention) =>
+    evaluate({
+      naming_request: {
+        convention,
+        resource_type: "aws_kms_alias",
+        functional: { service: "ingestion", component: "signing_key" },
+      },
+      convention_pack: getConventionPack(convention),
+      evaluation_context: {
+        shared_organizational_context: { system: "telemetry-platform" },
+        shared_deployment_context: { environment: "production", location: "eu-west-1" },
+      },
+      resource_definition: getResourceDefinition("aws_kms_alias"),
+    });
+  const defaultResult = evaluateAlias("aws-workload-default");
+  const compact = evaluateAlias("aws-workload-compact");
+
+  assert.equal(
+    defaultResult.outputs.name,
+    "alias/telemetry-platform-ingestion-prod-eu-west-1-signing-key",
+  );
+  assert.equal(compact.outputs.name, "alias/telemetry-platform-ingestion-prod-euw1-signing-key");
+  assert.equal(defaultResult.validation.valid, true);
+  assert.equal(compact.validation.valid, true);
+  assert.equal(
+    evaluateScoped("acme-data", "aws_kms_alias").outputs.name,
+    "acme-data-telemetry-platform-ingestion-prod-euw1-alias",
+  );
+});
+
 // --- aws_lambda_function -----------------------------------------------------------------
 
 test("integration: aws_lambda_function enforces its 64-character maximum", () => {
@@ -726,6 +757,18 @@ test("integration: aws_lb reserves the aws: prefix for tag values", () => {
 });
 
 // --- aws_s3_bucket -----------------------------------------------------------------------
+
+test("integration: aws_s3_bucket rejects every prefix and suffix AWS reserves", () => {
+  const codes = (name) => failureCodes(evaluateLiteralName("aws_s3_bucket", name));
+
+  for (const name of ["xn--data", "sthree-data", "amzn-s3-demo-data"]) {
+    assert.deepEqual(codes(name), ["forbidden-prefix"], name);
+  }
+  for (const name of ["data-s3alias", "data--ol-s3", "data.mrap", "data--x-s3", "data--table-s3"]) {
+    assert.deepEqual(codes(name), ["forbidden-suffix"], name);
+  }
+  assert.equal(evaluateLiteralName("aws_s3_bucket", "data-table-s3").validation.valid, true);
+});
 
 test("integration: aws-workload-default reproduces the artifact's worked tag example", () => {
   const result = evaluate({
@@ -832,7 +875,7 @@ test("integration: aws-workload-scoped reports an aws_s3_bucket name that a long
   );
 });
 
-test("integration: aws-workload-scoped keeps the alias in every other name, including a flat aws_ssm_parameter name", () => {
+test("integration: aws-workload-scoped keeps the alias in every other name, including flat aws_ssm_parameter and aws_secretsmanager_secret names", () => {
   assert.equal(
     evaluateScoped("acme-data", "aws_iam_role").outputs.name,
     "acme-data-telemetry-platform-ingestion-prod-euw1-role",
@@ -840,6 +883,10 @@ test("integration: aws-workload-scoped keeps the alias in every other name, incl
   assert.equal(
     evaluateScoped("acme-data", "aws_ssm_parameter").outputs.name,
     "acme-data-telemetry-platform-ingestion-prod-euw1-param",
+  );
+  assert.equal(
+    evaluateScoped("acme-data", "aws_secretsmanager_secret").outputs.name,
+    "acme-data-telemetry-platform-ingestion-prod-euw1-secret",
   );
 });
 
@@ -948,6 +995,38 @@ test("integration: aws_secretsmanager_secret accepts a path-like name and reject
   assert.deepEqual(failureCodes(evaluateLiteralName("aws_secretsmanager_secret", "app#key")), [
     "character-constraint",
   ]);
+});
+
+test("integration: the AWS workload packs name an aws_secretsmanager_secret as a path that does not end in a hyphen and six characters", () => {
+  const evaluateSecret = (convention, instance) =>
+    evaluate({
+      naming_request: {
+        convention,
+        resource_type: "aws_secretsmanager_secret",
+        functional: { service: "ingestion", component: "worker" },
+        ...(instance === undefined ? {} : { deployment: { instance } }),
+      },
+      convention_pack: getConventionPack(convention),
+      evaluation_context: {
+        shared_organizational_context: { system: "telemetry-platform" },
+        shared_deployment_context: { environment: "production", location: "eu-west-1" },
+      },
+      resource_definition: getResourceDefinition("aws_secretsmanager_secret"),
+    });
+
+  for (const convention of BASE_AWS_PACKS) {
+    const result = evaluateSecret(convention);
+
+    assert.equal(result.outputs.name, "telemetry-platform/prod/ingestion/worker", convention);
+    assert.equal(result.validation.valid, true, convention);
+    assert.doesNotMatch(result.outputs.name, /-.{6}$/, convention);
+    assert.equal(result.outputs.metadata.tags.Environment, "production", convention);
+    assert.equal(
+      evaluateSecret(convention, "db_credentials").outputs.name,
+      "telemetry-platform/prod/ingestion/worker/db_credentials",
+      convention,
+    );
+  }
 });
 
 // --- aws_sqs_queue -----------------------------------------------------------------------

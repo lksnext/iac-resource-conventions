@@ -240,11 +240,13 @@ v1.2 fields**; regex-shaped provider rules remain out of scope.
 
 ## Reserved-pattern gap
 
-S3 general purpose bucket reserved prefixes/suffixes (`xn--`, `sthree-`, `-s3alias`) are
+S3 general purpose bucket reserved prefixes (`xn--`, `sthree-`, `amzn-s3-demo-`) and
+suffixes (`-s3alias`, `--ol-s3`, `.mrap`, `--x-s3`, `--table-s3`) are
 now represented by exact, case-sensitive v1.2 fields and validated by the evaluator.
-Directory-bucket-only patterns remain intentionally unrepresented because `aws_s3_bucket`
-permanently covers general purpose buckets only. This gap is resolved for the current
-catalog scope.
+The directory bucket naming grammar remains intentionally unrepresented because
+`aws_s3_bucket` permanently covers general purpose buckets only; `--x-s3` is listed
+because AWS forbids it as a general purpose bucket suffix. This gap is resolved for
+the current catalog scope.
 
 ## Conditional-constraint requirements gap
 

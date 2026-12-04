@@ -114,6 +114,17 @@ export const AWS_WORKLOAD_COMPACT: ConventionPack = deepFreeze({
       separator: "/",
       additional_required_attributes: ["functional.service"],
     },
+    aws_kms_alias: {
+      naming_component_order: [
+        "organizational.system",
+        "functional.service",
+        "deployment.environment",
+        "deployment.location",
+        "functional.component",
+        "deployment.instance",
+      ],
+      prefix: "alias/",
+    },
     aws_s3_bucket: {
       naming_component_order: [
         "organizational.system",
@@ -133,6 +144,17 @@ export const AWS_WORKLOAD_COMPACT: ConventionPack = deepFreeze({
         },
       },
       additional_required_attributes: ["runtime.provider_scope_id", "deployment.location"],
+    },
+    aws_secretsmanager_secret: {
+      naming_component_order: [
+        "organizational.system",
+        "deployment.environment",
+        "functional.service",
+        "functional.component",
+        "deployment.instance",
+      ],
+      separator: "/",
+      character_replacements: {},
     },
     aws_ssm_parameter: {
       naming_component_order: [

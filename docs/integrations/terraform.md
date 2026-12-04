@@ -174,6 +174,21 @@ type or Region level, and keeps `_` in the values. See
 The `aws-ssm-parameter-path` pack generates the same path and is deprecated; replace
 it with the pack the rest of the configuration uses.
 
+### KMS aliases and Secrets Manager secrets
+
+`aws-workload-default` and `aws-workload-compact` generate an `aws_kms_alias` name
+with the `alias/` prefix AWS KMS requires, for example
+`alias/telemetry-platform-ingestion-prod`. Use `result.name` as the alias `name`
+unchanged; do not prepend `alias/` again.
+
+They generate an `aws_secretsmanager_secret` name as
+`<system>/<environment>[/<service>][/<component>][/<instance>]`, for example
+`telemetry-platform/prod/ingestion/worker`. AWS warns against a secret name that ends
+with a hyphen followed by six characters, because the secret's ARN ends that way, and
+a `/`-separated name avoids it. The library cannot check a supplied value: an
+`instance` such as `api-tokens` still produces such a name. See
+[`../../specification/convention-packs/aws-workload-default.md#secrets-manager-secret-naming-override`](../../specification/convention-packs/aws-workload-default.md#secrets-manager-secret-naming-override).
+
 ### Globally unique names (S3 buckets)
 
 An S3 bucket name must be unique across every AWS account. AWS recommends creating
@@ -316,8 +331,9 @@ alters a name can make Terraform replace the resource. Upgrading the CLI is the 
 trigger: for example, `aws-workload-compact` abbreviates AWS Region codes (`eu-west-1`
 becomes `euw1`), so a name such as `lamassu-dev-eu-west-1-cloudfront-acm` becomes
 `lamassu-dev-euw1-cloudfront-acm`. In the same way, the AWS workload packs now name an
-`aws_s3_bucket` in the account regional namespace and render an `aws_ssm_parameter`
-name as a path, so both change on upgrade.
+`aws_s3_bucket` in the account regional namespace, render an `aws_ssm_parameter`
+name as a path, start an `aws_kms_alias` name with `alias/`, and render an
+`aws_secretsmanager_secret` name with `/` separators, so all four change on upgrade.
 
 - **Resources that take a name** — for these AWS resources the provider treats a name
   change as a replacement: `aws_s3_bucket`, `aws_dynamodb_table`, `aws_sqs_queue`,

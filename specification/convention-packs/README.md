@@ -38,7 +38,8 @@ what a Convention Pack fundamentally *is*, that change belongs in
   workload accounts, and demonstrating how Platform Convention, Organization
   Convention, and Deployment Convention compose into a single effective Convention Pack.
   Resource-type naming overrides (Specification v1.7) give `aws_ecr_repository`,
-  `aws_s3_bucket`, and `aws_ssm_parameter` their own naming projection.
+  `aws_kms_alias`, `aws_s3_bucket`, `aws_secretsmanager_secret`, and
+  `aws_ssm_parameter` their own naming projection.
 - [`aws-workload-compact.md`](./aws-workload-compact.md) — `aws-workload-default` with
   abbreviated resource types and AWS Region codes, for shorter names.
 - [`aws-ssm-parameter-path.md`](./aws-ssm-parameter-path.md) — **deprecated**; a

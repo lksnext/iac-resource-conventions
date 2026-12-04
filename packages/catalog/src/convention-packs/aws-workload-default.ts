@@ -21,10 +21,11 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  * - `naming_component_order`, `separator`, `casing`, `abbreviations`,
  *   `character_replacements` — "Naming projection", reproduced verbatim from the
  *   artifact's own YAML example (`character_replacements`: Specification v1.6).
- * - `naming_overrides` — "ECR repository naming override", "S3 bucket naming
- *   override", and "SSM parameter naming override", reproduced verbatim from the
- *   artifact's own YAML examples (Specification v1.7; the S3 bucket override also
- *   uses Specification v1.8).
+ * - `naming_overrides` — "ECR repository naming override", "KMS alias naming
+ *   override", "S3 bucket naming override", "Secrets Manager secret naming override",
+ *   and "SSM parameter naming override", reproduced verbatim from the artifact's own
+ *   YAML examples (Specification v1.7; the S3 bucket override also uses
+ *   Specification v1.8).
  * - `override_policy.protected_attributes` — "Override policy": `organization` and
  *   `deployment_scope` must not normally be overridden.
  * - `override_policy.overridable_attributes` — "Override policy": `location` may be
@@ -75,6 +76,17 @@ export const AWS_WORKLOAD_DEFAULT: ConventionPack = deepFreeze({
       separator: "/",
       additional_required_attributes: ["functional.service"],
     },
+    aws_kms_alias: {
+      naming_component_order: [
+        "organizational.system",
+        "functional.service",
+        "deployment.environment",
+        "deployment.location",
+        "functional.component",
+        "deployment.instance",
+      ],
+      prefix: "alias/",
+    },
     aws_s3_bucket: {
       naming_component_order: [
         "organizational.system",
@@ -94,6 +106,17 @@ export const AWS_WORKLOAD_DEFAULT: ConventionPack = deepFreeze({
         },
       },
       additional_required_attributes: ["runtime.provider_scope_id", "deployment.location"],
+    },
+    aws_secretsmanager_secret: {
+      naming_component_order: [
+        "organizational.system",
+        "deployment.environment",
+        "functional.service",
+        "functional.component",
+        "deployment.instance",
+      ],
+      separator: "/",
+      character_replacements: {},
     },
     aws_ssm_parameter: {
       naming_component_order: [

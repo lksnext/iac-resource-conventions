@@ -55,11 +55,13 @@ the `terraform-external` bridge, with every constraint cited from the Systems Ma
 (for example `acm`, `role`, `lambda`, `s3`, `param`) and AWS Region codes (for example
 `eu-west-1` to `euw1`). Both replace `_` with `-` in
 generated names (Specification v1.6 `character_replacements`).
-Both also declare Specification v1.7 naming overrides for three resource types:
-`aws_ecr_repository` is named `<system>/<service>[/<component>]`, an `aws_s3_bucket`
+Both also declare Specification v1.7 naming overrides for five resource types:
+`aws_ecr_repository` is named `<system>/<service>[/<component>]`, an `aws_kms_alias`
+name starts with the `alias/` prefix AWS KMS requires, an `aws_s3_bucket`
 name is an Amazon S3 account regional namespace name ending in
 `-<account ID>-<region>-an` (Specification v1.8; the account ID is supplied as
-`runtime_context.provider_scope_id`), and an `aws_ssm_parameter` name is a hierarchical path
+`runtime_context.provider_scope_id`), an `aws_secretsmanager_secret` name is
+`/`-separated (`a/b/c`), and an `aws_ssm_parameter` name is a hierarchical path
 (`/a/b/c`) using the Specification v1.4 naming `prefix`.
 `aws-ssm-parameter-path` and `aws-workload-scoped` are deprecated: they predate those
 overrides, keep generating the same names, and are planned for removal in a later

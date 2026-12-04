@@ -17,7 +17,8 @@ import { AWS_WORKLOAD_COMPACT } from "./aws-workload-compact.js";
  *   preceded by `deployment.deployment_scope`.
  * - `naming_overrides` — "ECR repository naming override" only, so the pack keeps
  *   generating the names it generated before `aws-workload-compact` gained its
- *   `aws_s3_bucket` and `aws_ssm_parameter` overrides.
+ *   `aws_kms_alias`, `aws_s3_bucket`, `aws_secretsmanager_secret`, and
+ *   `aws_ssm_parameter` overrides.
  * - every other field except `id` — identical to `aws-workload-compact`, so it is
  *   taken from that pack rather than restated.
  *
