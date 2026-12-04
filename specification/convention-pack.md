@@ -110,6 +110,11 @@ normalization beyond that (for example, whitespace collapsing or diacritic strip
 remains conceptual and undefined (see [Specification v1.6
 Non-Goals](./README.md#specification-v16-non-goals)).
 
+**Resource-type naming overrides** — a different naming projection for specific
+resource types whose names follow another structure than the rest of the pack (for
+example, a path, or a name that must include the deployment scope). New in
+Specification v1.7 (see [Naming projections](#naming-projections) below).
+
 **Metadata projection rules** — how resolved Resource Identity and Governance Context
 attributes map onto platform-specific tags, labels, and annotations. Formalized
 normatively for tags in Specification v1.3 (see [Metadata
@@ -247,6 +252,10 @@ is the conceptual place where mandatory fields are defined for a given organizat
 context — it is not encoded in the Naming Request, Resource Identity, or Governance
 Context JSON Schemas, since the same canonical models may have different required
 attributes under different Convention Packs.
+
+Specification v1.7 lets a Convention Pack require further attributes for a specific
+resource type only (see [Resource-type naming
+overrides](#resource-type-naming-overrides-specification-v17)).
 
 ## Naming projections
 
@@ -471,7 +480,98 @@ names uses `-` only. `abbreviations` cannot express that policy: it matches exac
 values only, so it cannot cover caller-supplied values such as
 `functional.service: data_ingestion`.
 
+### Resource-type naming overrides (Specification v1.7)
+
+`naming_overrides` is a new, optional mapping a Convention Pack declares to give
+specific resource types a different naming projection from the rest of the pack:
+
+```yaml
+naming_overrides:
+  aws_ssm_parameter:
+    naming_component_order:
+      - organizational.system
+      - deployment.environment
+      - functional.service
+    separator: "/"
+    prefix: "/"
+    character_replacements: {}
+  aws_s3_bucket:
+    naming_component_order:
+      - deployment.deployment_scope
+      - organizational.system
+      - functional.service
+      - deployment.environment
+      - functional.resource_type
+    additional_required_attributes:
+      - deployment.deployment_scope
+```
+
+- Each key is a resource type: the exact, case-sensitive resolved value of
+  `functional.resource_type`. Matching is exact-string only: no prefix, wildcard,
+  category, platform, or pattern matching is defined, and no condition on any other
+  attribute.
+- Each value is an **override**. It may declare only these fields:
+  `naming_component_order`, `separator`, `prefix`, `character_replacements`, and
+  `additional_required_attributes`. Any other field is invalid.
+- At most one override is selected for a resource: the one whose key equals its
+  resolved `functional.resource_type`. When `functional.resource_type` is not resolved,
+  or no key equals it, no override is selected and the pack-level fields apply
+  unchanged.
+- An overriding field replaces the pack-level field of the same name as a whole; the
+  two are never merged. An override's `naming_component_order` is the complete order
+  for that resource type, and its `character_replacements` is the complete mapping, so
+  `character_replacements: {}` means no replacement. A field the override does not
+  declare keeps its pack-level value.
+- An override's `naming_component_order` may be the empty list, in which case no name
+  is generated for that resource type (see [Component ordering](#component-ordering)).
+- `additional_required_attributes` lists attributes that are required for that
+  resource type in addition to the pack's [required attributes](#required-attributes),
+  using the same references. An override can add a requirement but can never remove
+  one. An absent additional required attribute is reported the same way as any other
+  unresolved required attribute.
+- Each overriding field follows the validity rules of its pack-level counterpart (see
+  [Naming fields](#naming-fields)); `additional_required_attributes` follows
+  `required_attributes`. An invalid selected override is reported the same way an
+  invalid pack-level field is: no name is generated, and each problem is a validation
+  failure.
+- Only the selected override affects a result. An override for another resource type,
+  valid or not, never changes it. A key that no evaluated resource uses has no effect,
+  so a Convention Pack does not need to know which Resource Definitions exist.
+- `casing`, `abbreviations`, tag projections, identity and governance defaults,
+  override policy, and context authority rules cannot be overridden: they stay
+  pack-wide. `abbreviations` is already keyed by resolved value, so it needs no
+  override.
+- An override changes only the generated name, and a tag projected from
+  `outputs.name`. It never changes the resolved Resource Identity, Governance Context,
+  or any other tag value.
+
+A naming override is organizational naming policy, not a platform constraint. It is
+keyed by resource type the same way an `abbreviations` table for
+`functional.resource_type` already is. It does not declare, relax, or replace any
+Resource Definition constraint, which still validates the generated name afterwards.
+
+Evidence: four of the seven concrete Convention Packs exist only because one resource
+type needs a different naming projection from the rest of its platform, so a caller
+has to select a pack per resource:
+
+| Convention Pack | Resource type | Fields that differ from its base pack |
+| --- | --- | --- |
+| `aws-ssm-parameter-path` | `aws_ssm_parameter` | `naming_component_order`, `separator`, `prefix`, `character_replacements` |
+| `aws-workload-scoped` | `aws_s3_bucket` | `naming_component_order`, `required_attributes` |
+| `azure-workload-compact` | `azure_key_vault` | `naming_component_order` |
+| `azure-workload-underscore` | `azure_compute_gallery` | `separator` |
+
+Those are the fields an override may declare, with `required_attributes` in its
+additive form, `additional_required_attributes`.
+
 ### Naming rule execution order
+
+Every step below uses the resource's **effective** naming fields: the pack-level
+fields, with each field declared by the selected [resource-type naming
+override](#resource-type-naming-overrides-specification-v17), if any, replacing its
+pack-level counterpart. The effective required attributes are the pack's
+`required_attributes` plus the selected override's `additional_required_attributes`.
+Without a selected override, the effective fields are the pack-level fields.
 
 A conforming implementation of Specification v1.1 naming rules produces the following
 sequence, in this exact order, for every reference declared by
@@ -507,7 +607,8 @@ would violate the deterministic-output principle this version exists to satisfy 
 Specification v1.1 does not change the validation step in point 8, and does not make
 every Resource Definition constraint in it executable — see [Specification v1.1
 Non-Goals](./README.md#specification-v11-non-goals). Specification v1.6 adds step 4
-without reordering any other step.
+without reordering any other step. Specification v1.7 changes no step: it only selects
+the effective fields the steps use.
 
 ### Naming fields
 
@@ -519,6 +620,7 @@ without reordering any other step.
 | `abbreviations` | No | No abbreviation applies to any component | An outer key outside the canonical attribute vocabulary |
 | `prefix` | No | `""` (nothing is prepended) | None beyond being a string |
 | `character_replacements` | No | No replacement applies | A key that is not exactly one Unicode code point; a value that is not a string |
+| `naming_overrides` | No | No override applies to any resource type | An override field other than `naming_component_order`, `separator`, `prefix`, `character_replacements`, or `additional_required_attributes`; an overriding field that is invalid by its pack-level rule |
 
 ### Naming rule examples
 
@@ -694,6 +796,65 @@ functional:
 
 name: telemetry-platform-data-ingestion-prd-eu-aws-iam-role
 ```
+
+**Resource-type naming override** — one pack names three resource types. The override
+selected by `functional.resource_type` replaces whole pack-level fields, while `casing`
+and `abbreviations` stay pack-wide:
+
+```yaml
+naming_component_order:
+  - organizational.system
+  - functional.service
+  - deployment.environment
+  - functional.resource_type
+separator: "-"
+casing: lower
+abbreviations:
+  deployment.environment:
+    production: prod
+  functional.resource_type:
+    aws_iam_role: role
+    aws_s3_bucket: s3
+character_replacements:
+  "_": "-"
+naming_overrides:
+  aws_s3_bucket:
+    naming_component_order:
+      - deployment.deployment_scope
+      - organizational.system
+      - functional.service
+      - deployment.environment
+      - functional.resource_type
+    additional_required_attributes:
+      - deployment.deployment_scope
+  aws_ssm_parameter:
+    naming_component_order:
+      - organizational.system
+      - deployment.environment
+      - functional.service
+    separator: "/"
+    prefix: "/"
+    character_replacements: {}
+
+organizational:
+  system: telemetry-platform
+deployment:
+  deployment_scope: acme-data
+  environment: production
+functional:
+  service: data_ingestion
+```
+
+| Resolved `functional.resource_type` | Generated name |
+| --- | --- |
+| `aws_iam_role` | `telemetry-platform-data-ingestion-prod-role` |
+| `aws_s3_bucket` | `acme-data-telemetry-platform-data-ingestion-prod-s3` |
+| `aws_ssm_parameter` | `/telemetry-platform/prod/data_ingestion` |
+
+No override is declared for `aws_iam_role`, so the pack-level fields apply. If
+`deployment.deployment_scope` were not resolved, the `aws_s3_bucket` resource would
+get no name, and `deployment.deployment_scope` would be reported as an unresolved
+required attribute; the other two names would be unchanged.
 
 ## Metadata projections
 
@@ -967,7 +1128,7 @@ responsibilities are divided as follows:
 
 Convention Packs are versioned independently of the Specification itself. Changing a
 Convention Pack's required attributes, abbreviations, character replacements, component
-ordering, separator, casing, or metadata projections may change the generated name, tags, labels, or
+ordering, separator, casing, naming overrides, or metadata projections may change the generated name, tags, labels, or
 annotations for resources that already exist, which is a potentially breaking change. Convention Packs therefore
 follow [Semantic Versioning](https://semver.org/), consistent with how the rest of the
 Specification treats naming algorithms, abbreviations, and generated outputs (see

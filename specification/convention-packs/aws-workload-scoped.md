@@ -31,9 +31,12 @@ It is a separate pack, not a change to an existing one, for two reasons:
 
 - Adding a naming component to `aws-workload-default` or `aws-workload-compact` would
   change names they already generate.
-- A Convention Pack declares one naming component order for every resource type it
-  names, so it cannot include the account alias for some resource types only. A Naming
-  Request selects its pack per resource instead: use `aws-workload-scoped` for the
+- When this pack was added, a Convention Pack declared one naming component order for
+  every resource type it names, so it could not include the account alias for some
+  resource types only. Specification v1.7 allows that (see
+  [`convention-pack.md#resource-type-naming-overrides-specification-v17`](../convention-pack.md#resource-type-naming-overrides-specification-v17)),
+  but `aws-workload-compact` declares no naming override, so a Naming Request still
+  selects its pack per resource: use `aws-workload-scoped` for the
   resource types that need it, and `aws-workload-compact` for the rest. Including the
   alias in every name would repeat what the account already provides and use up
   scarce name length.
