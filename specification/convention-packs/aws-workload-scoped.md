@@ -35,8 +35,8 @@ It is a separate pack, not a change to an existing one, for two reasons:
   every resource type it names, so it could not include the account alias for some
   resource types only. Specification v1.7 allows that (see
   [`convention-pack.md#resource-type-naming-overrides-specification-v17`](../convention-pack.md#resource-type-naming-overrides-specification-v17)),
-  but `aws-workload-compact` declares no naming override, so a Naming Request still
-  selects its pack per resource: use `aws-workload-scoped` for the
+  but `aws-workload-compact` declares no naming override for `aws_s3_bucket`, so a
+  Naming Request still selects its pack per resource: use `aws-workload-scoped` for the
   resource types that need it, and `aws-workload-compact` for the rest. Including the
   alias in every name would repeat what the account already provides and use up
   scarce name length.
@@ -97,6 +97,16 @@ For example, a `production` `aws_s3_bucket` for the `ingestion` service of the
 `acme-data`, generates the valid name
 `acme-data-telemetry-platform-ingestion-prod-euw1-s3`.
 
+### ECR repository naming override
+
+This pack takes the `naming_overrides` of `aws-workload-compact` unchanged, so an
+`aws_ecr_repository` is named `<system>/<service>[/<component>]`, without the account
+alias (see
+[`aws-workload-default`](./aws-workload-default.md#ecr-repository-naming-override)). A
+repository name only has to be unique within one account and Region, so the alias is
+not needed. `deployment.deployment_scope` is still required for it: an override can add
+a required attribute but cannot remove one.
+
 ## Limits
 
 - **Length.** An AWS account alias may be up to 63 characters, and an `aws_s3_bucket`
@@ -130,3 +140,5 @@ Identical to
   and reports the unresolved required attribute.
 - **Name too long** — a long alias makes an `aws_s3_bucket` name exceed 63 characters;
   the result is invalid with a `max-length` failure.
+- **ECR repository** — an `aws_ecr_repository` is evaluated with `deployment_scope`
+  resolved; the name is `<system>/<service>` and does not contain the alias.

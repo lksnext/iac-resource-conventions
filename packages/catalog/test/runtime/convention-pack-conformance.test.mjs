@@ -147,6 +147,185 @@ test("naming_component_order with every reference present and unique passes", ()
   );
 });
 
+test("naming_overrides report unknown and duplicate naming component references", () => {
+  const issues = validateConventionPack(
+    fixture({
+      naming_overrides: {
+        aws_ecr_repository: {
+          naming_component_order: [
+            "organizational.system",
+            "functional.not_a_real_field",
+            "organizational.system",
+          ],
+        },
+      },
+    }),
+  );
+  assert.deepEqual(issues, [
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_ecr_repository.naming_component_order[1]",
+      message:
+        '"functional.not_a_real_field" is not a canonical Resource Identity attribute reference',
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_ecr_repository.naming_component_order[2]",
+      message: '"organizational.system" is referenced more than once',
+    },
+  ]);
+});
+
+test("naming_overrides validate additional required Resource Identity and Governance Context references", () => {
+  const issues = validateConventionPack(
+    fixture({
+      naming_overrides: {
+        aws_ecr_repository: {
+          additional_required_attributes: [
+            "functional.not_a_real_field",
+            "outputs.name",
+            "",
+            "governance.owner",
+          ],
+        },
+      },
+    }),
+  );
+  assert.deepEqual(issues, [
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_ecr_repository.additional_required_attributes[0]",
+      message:
+        '"functional.not_a_real_field" is not a resolvable Resource Identity or Governance Context attribute reference',
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_ecr_repository.additional_required_attributes[1]",
+      message:
+        '"outputs.name" is not a resolvable Resource Identity or Governance Context attribute reference',
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_ecr_repository.additional_required_attributes[2]",
+      message: "must not be empty",
+    },
+  ]);
+});
+
+test("naming_overrides report malformed fields and unsupported keys", () => {
+  const issues = validateConventionPack(
+    fixture({
+      naming_overrides: {
+        aws_ecr_repository: {
+          naming_component_order: "organizational.system",
+          separator: 1,
+          prefix: null,
+          character_replacements: ["-"],
+          additional_required_attributes: "functional.service",
+          casing: "lower",
+        },
+      },
+    }),
+  );
+  assert.deepEqual(issues, [
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_ecr_repository.naming_component_order",
+      message: "must be an array",
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_ecr_repository.separator",
+      message: "must be a string",
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_ecr_repository.prefix",
+      message: "must be a string",
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_ecr_repository.character_replacements",
+      message: "must be an object",
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_ecr_repository.additional_required_attributes",
+      message: "must be an array",
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_ecr_repository.casing",
+      message: '"casing" is not a supported naming override field',
+    },
+  ]);
+});
+
+test("naming_overrides validate character replacement entries", () => {
+  const issues = validateConventionPack(
+    fixture({
+      naming_overrides: {
+        aws_ecr_repository: {
+          character_replacements: { ab: "-", _: 1 },
+        },
+      },
+    }),
+  );
+  assert.deepEqual(issues, [
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_ecr_repository.character_replacements.ab",
+      message: "key must be exactly one Unicode code point",
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.aws_ecr_repository.character_replacements._",
+      message: "must be a string",
+    },
+  ]);
+});
+
+test("naming_overrides report malformed mappings, empty resource types, and non-object entries", () => {
+  assert.deepEqual(validateConventionPack(fixture({ naming_overrides: [] })), [
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides",
+      message: "must be an object keyed by resource type",
+    },
+  ]);
+  assert.deepEqual(validateConventionPack(fixture({ naming_overrides: { "": null } })), [
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.",
+      message: "resource type key must not be empty",
+    },
+    {
+      convention_pack_id: "test-pack",
+      path: "naming_overrides.",
+      message: "must be an object",
+    },
+  ]);
+});
+
+test("a valid naming override can explicitly clear replacements and require a governance attribute", () => {
+  assert.deepEqual(
+    validateConventionPack(
+      fixture({
+        naming_overrides: {
+          aws_ecr_repository: {
+            naming_component_order: [],
+            separator: "",
+            prefix: "",
+            character_replacements: {},
+            additional_required_attributes: ["governance.owner"],
+          },
+        },
+      }),
+    ),
+    [],
+  );
+});
+
 test("an unsupported casing value is reported", () => {
   const issues = validateConventionPack(fixture({ casing: "camelCase" }));
   assert.deepEqual(issues, [

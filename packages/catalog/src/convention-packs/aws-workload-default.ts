@@ -21,6 +21,8 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  * - `naming_component_order`, `separator`, `casing`, `abbreviations`,
  *   `character_replacements` — "Naming projection", reproduced verbatim from the
  *   artifact's own YAML example (`character_replacements`: Specification v1.6).
+ * - `naming_overrides` — "ECR repository naming override", reproduced verbatim from
+ *   the artifact's own YAML example (Specification v1.7).
  * - `override_policy.protected_attributes` — "Override policy": `organization` and
  *   `deployment_scope` must not normally be overridden.
  * - `override_policy.overridable_attributes` — "Override policy": `location` may be

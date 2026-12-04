@@ -293,9 +293,10 @@ becomes `euw1`), so a name such as `lamassu-dev-eu-west-1-cloudfront-acm` become
 - **Resources that take a name** — for these AWS resources the provider treats a name
   change as a replacement: `aws_s3_bucket`, `aws_dynamodb_table`, `aws_sqs_queue`,
   `aws_lambda_function`, `aws_iam_role`, `aws_cloudwatch_log_group`, `aws_kms_alias`,
-  `aws_secretsmanager_secret`, `aws_ssm_parameter`, and `aws_lb`. Replacing a bucket,
-  table, or queue destroys its data unless it is migrated first. Check the provider
-  documentation for the version you use, since this behavior can change.
+  `aws_secretsmanager_secret`, `aws_ssm_parameter`, `aws_lb`, and `aws_ecr_repository`.
+  Replacing a bucket, table, or queue destroys its data unless it is migrated first.
+  Check the provider documentation for the version you use, since this behavior can
+  change.
 - **Resources that accept no name** (`aws_acm_certificate`, `aws_kms_key`,
   `aws_cloudfront_distribution`, `aws_iam_openid_connect_provider`) carry the generated
   name as the `Name` tag, so a changed name is an in-place tag update.

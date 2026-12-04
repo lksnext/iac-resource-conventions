@@ -112,6 +112,12 @@ vocabulary and every mapped abbreviation is a non-empty string; a
 `context_authority_rules` value is a recognized Evaluation Context source;
 `required_attributes` and `override_policy`'s attribute lists contain only non-empty
 strings; and no attribute is listed as both `overridable` and `protected`.
+Specification v1.7 naming overrides are also checked: each entry is an object keyed
+by a non-empty resource type; only the five declared override fields are allowed;
+component orders contain canonical, non-duplicate references; separator and prefix
+are strings; replacement maps have one-code-point keys and string values; and
+additional requirements are non-empty, resolvable Resource Identity or Governance
+Context attribute references.
 
 What is deliberately **not** checked against the closed canonical vocabulary:
 `required_attributes`, `override_policy.overridable_attributes`, and

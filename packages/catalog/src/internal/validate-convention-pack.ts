@@ -49,6 +49,13 @@ export interface CatalogConventionPackIssue {
  * (core) is a compile-time-only literal union.
  */
 const NAMING_CASINGS = new Set(["preserve", "lower", "upper"]);
+const NAMING_OVERRIDE_FIELDS = new Set([
+  "naming_component_order",
+  "separator",
+  "prefix",
+  "character_replacements",
+  "additional_required_attributes",
+]);
 
 /**
  * The closed Evaluation Context source vocabulary (see
@@ -65,6 +72,178 @@ const EVALUATION_CONTEXT_SOURCES: ReadonlySet<EvaluationContextSource> = new Set
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.length > 0;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function validateNamingComponentOrder(
+  packId: string,
+  path: string,
+  values: unknown,
+  issues: CatalogConventionPackIssue[],
+): void {
+  if (values === undefined) {
+    return;
+  }
+  if (!Array.isArray(values)) {
+    issues.push({ convention_pack_id: packId, path, message: "must be an array" });
+    return;
+  }
+
+  const seenReferences = new Set<string>();
+  for (const [index, reference] of values.entries()) {
+    const itemPath = `${path}[${index}]`;
+    if (
+      !isNonEmptyString(reference) ||
+      !CANONICAL_RESOURCE_IDENTITY_ATTRIBUTES.has(reference as CanonicalResourceIdentityAttribute)
+    ) {
+      issues.push({
+        convention_pack_id: packId,
+        path: itemPath,
+        message: `"${String(reference)}" is not a canonical Resource Identity attribute reference`,
+      });
+    } else if (seenReferences.has(reference)) {
+      issues.push({
+        convention_pack_id: packId,
+        path: itemPath,
+        message: `"${reference}" is referenced more than once`,
+      });
+    } else {
+      seenReferences.add(reference);
+    }
+  }
+}
+
+function validateCharacterReplacements(
+  packId: string,
+  path: string,
+  replacements: unknown,
+  issues: CatalogConventionPackIssue[],
+): void {
+  if (replacements === undefined) {
+    return;
+  }
+  if (!isRecord(replacements)) {
+    issues.push({ convention_pack_id: packId, path, message: "must be an object" });
+    return;
+  }
+
+  for (const [key, replacement] of Object.entries(replacements)) {
+    const replacementPath = `${path}.${key}`;
+    if ([...key].length !== 1) {
+      issues.push({
+        convention_pack_id: packId,
+        path: replacementPath,
+        message: "key must be exactly one Unicode code point",
+      });
+    }
+    if (typeof replacement !== "string") {
+      issues.push({
+        convention_pack_id: packId,
+        path: replacementPath,
+        message: "must be a string",
+      });
+    }
+  }
+}
+
+function validateNamingOverrides(
+  packId: string,
+  overrides: unknown,
+  issues: CatalogConventionPackIssue[],
+): void {
+  if (overrides === undefined) {
+    return;
+  }
+  if (!isRecord(overrides)) {
+    issues.push({
+      convention_pack_id: packId,
+      path: "naming_overrides",
+      message: "must be an object keyed by resource type",
+    });
+    return;
+  }
+
+  for (const [resourceType, override] of Object.entries(overrides)) {
+    const path = `naming_overrides.${resourceType}`;
+    if (!isNonEmptyString(resourceType)) {
+      issues.push({
+        convention_pack_id: packId,
+        path,
+        message: "resource type key must not be empty",
+      });
+    }
+    if (!isRecord(override)) {
+      issues.push({ convention_pack_id: packId, path, message: "must be an object" });
+      continue;
+    }
+
+    validateNamingComponentOrder(
+      packId,
+      `${path}.naming_component_order`,
+      override.naming_component_order,
+      issues,
+    );
+
+    for (const field of ["separator", "prefix"] as const) {
+      const value = override[field];
+      if (value !== undefined && typeof value !== "string") {
+        issues.push({
+          convention_pack_id: packId,
+          path: `${path}.${field}`,
+          message: "must be a string",
+        });
+      }
+    }
+
+    validateCharacterReplacements(
+      packId,
+      `${path}.character_replacements`,
+      override.character_replacements,
+      issues,
+    );
+
+    const additionalRequired = override.additional_required_attributes;
+    if (additionalRequired !== undefined && !Array.isArray(additionalRequired)) {
+      issues.push({
+        convention_pack_id: packId,
+        path: `${path}.additional_required_attributes`,
+        message: "must be an array",
+      });
+    } else if (Array.isArray(additionalRequired)) {
+      for (const [index, attribute] of additionalRequired.entries()) {
+        const attributePath = `${path}.additional_required_attributes[${index}]`;
+        if (!isNonEmptyString(attribute)) {
+          issues.push({
+            convention_pack_id: packId,
+            path: attributePath,
+            message: "must not be empty",
+          });
+        } else if (
+          attribute === "outputs.name" ||
+          !METADATA_SOURCE_REFERENCES.has(attribute as MetadataSourceReference)
+        ) {
+          issues.push({
+            convention_pack_id: packId,
+            path: attributePath,
+            message: `"${attribute}" is not a resolvable Resource Identity or Governance Context attribute reference`,
+          });
+        }
+      }
+    }
+
+    for (const field of Object.keys(override)) {
+      if (!NAMING_OVERRIDE_FIELDS.has(field)) {
+        issues.push({
+          convention_pack_id: packId,
+          path: `${path}.${field}`,
+          message: `"${field}" is not a supported naming override field`,
+        });
+      }
+    }
+  }
 }
 
 function validateStringList(
@@ -104,25 +283,12 @@ export function validateConventionPack(
     issues.push({ convention_pack_id: String(packId), path: "id", message: "must not be empty" });
   }
 
-  const seenNamingReferences = new Set<string>();
-  for (const [index, reference] of (pack.naming_component_order ?? []).entries()) {
-    const path = `naming_component_order[${index}]`;
-    if (!CANONICAL_RESOURCE_IDENTITY_ATTRIBUTES.has(reference)) {
-      issues.push({
-        convention_pack_id: String(packId),
-        path,
-        message: `"${reference}" is not a canonical Resource Identity attribute reference`,
-      });
-    } else if (seenNamingReferences.has(reference)) {
-      issues.push({
-        convention_pack_id: String(packId),
-        path,
-        message: `"${reference}" is referenced more than once`,
-      });
-    } else {
-      seenNamingReferences.add(reference);
-    }
-  }
+  validateNamingComponentOrder(
+    String(packId),
+    "naming_component_order",
+    pack.naming_component_order,
+    issues,
+  );
 
   if (pack.casing !== undefined && !NAMING_CASINGS.has(pack.casing)) {
     issues.push({
@@ -155,19 +321,14 @@ export function validateConventionPack(
     }
   }
 
-  for (const [key, replacement] of Object.entries(pack.character_replacements ?? {})) {
-    const path = `character_replacements.${key}`;
-    if ([...key].length !== 1) {
-      issues.push({
-        convention_pack_id: String(packId),
-        path,
-        message: "key must be exactly one Unicode code point",
-      });
-    }
-    if (typeof replacement !== "string") {
-      issues.push({ convention_pack_id: String(packId), path, message: "must be a string" });
-    }
-  }
+  validateCharacterReplacements(
+    String(packId),
+    "character_replacements",
+    pack.character_replacements,
+    issues,
+  );
+
+  validateNamingOverrides(String(packId), pack.naming_overrides, issues);
 
   for (const [attribute, source] of Object.entries(pack.context_authority_rules ?? {})) {
     if (!EVALUATION_CONTEXT_SOURCES.has(source)) {
