@@ -2,6 +2,7 @@ export type {
   ConditionalTagProjection,
   ConventionPack,
   ConventionPackIdentityDefaults,
+  ConventionPackNamingOverride,
   ConventionPackOverridePolicy,
   TagProjection,
 } from "./convention-pack.js";

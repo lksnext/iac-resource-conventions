@@ -4,12 +4,12 @@ This directory contains the Specification for `iac-resource-conventions`.
 
 ## Specification Status
 
-**Current version:** Specification v1.6
+**Current version:** Specification v1.7
 **Status:** Additive extension of the frozen v1.0 baseline (v1.2 changes one field's
 shape from v1.1, `placement_constraints`, and renames `allowed_characters`; see
 [Specification v1.2: Executable Resource Constraints](#specification-v12-executable-resource-constraints)
 below for why this is treated as a deliberate, low-risk pre-release migration rather
-than a purely additive change; v1.3, v1.4, v1.5, and v1.6 are purely additive)
+than a purely additive change; v1.3, v1.4, v1.5, v1.6, and v1.7 are purely additive)
 
 The conceptual Specification described in this directory — Resource Identity,
 Governance Context, Naming Request, Context Resolution, Resource Definition, Convention
@@ -35,7 +35,9 @@ hierarchy depth — see [Specification v1.5: Executable Tag and Hierarchy
 Constraints](#specification-v15-executable-tag-and-hierarchy-constraints) below.
 Specification v1.6 adds declarative character replacement in naming components — see
 [Specification v1.6: Character Replacements](#specification-v16-character-replacements)
-below.
+below. Specification v1.7 lets one Convention Pack declare a different naming
+projection for specific resource types — see [Specification v1.7: Resource-Type Naming
+Overrides](#specification-v17-resource-type-naming-overrides) below.
 
 The Reference Evaluator, Resource Definitions, Convention Packs, and adapters are
 expected to validate this Specification rather than redefine it. (The Reference
@@ -432,6 +434,62 @@ address them. Specification v1.6 supersedes only the character substitution item
 [Specification v1.1 Non-Goals](#specification-v11-non-goals), and only for
 single-code-point substitution.
 
+## Specification v1.7: Resource-Type Naming Overrides
+
+A Convention Pack declared one naming projection for every resource type it names. A
+resource type whose name follows another structure therefore needed a Convention Pack
+of its own, and four of the seven concrete packs exist for exactly one resource type:
+[`aws-ssm-parameter-path`](./convention-packs/aws-ssm-parameter-path.md) (a path),
+[`aws-workload-scoped`](./convention-packs/aws-workload-scoped.md) (the deployment
+scope in an `aws_s3_bucket` name),
+[`azure-workload-compact`](./convention-packs/azure-workload-compact.md) (fewer
+components for `azure_key_vault`), and
+[`azure-workload-underscore`](./convention-packs/azure-workload-underscore.md) (another
+separator for `azure_compute_gallery`). Each restates the rest of its base pack, and a
+caller has to know which pack to select for each resource. `aws_lb`, limited to 32
+characters, has no pack of its own, so a caller shortens its name by leaving
+attributes out of the request.
+
+Specification v1.7 adds one optional, additive Convention Pack field,
+**`naming_overrides`**: a mapping from a resource type to the naming fields that
+replace the pack-level ones for that resource type (see
+[`convention-pack.md#resource-type-naming-overrides-specification-v17`](./convention-pack.md#resource-type-naming-overrides-specification-v17)).
+An override may replace `naming_component_order`, `separator`, `prefix`, and
+`character_replacements`, and may add required attributes; those are the fields in
+which the four packs above differ from their base packs.
+
+Specification v1.7 changes no concrete Convention Pack, so it changes no generated
+name. Moving a resource type's projection from its own pack into an override of
+another pack is a separate change to that pack, and is potentially breaking for it
+(see [`convention-pack.md#versioning`](./convention-pack.md#versioning)).
+
+### Delta from Specification v1.6
+
+| Field | v1.6 | v1.7 |
+| --- | --- | --- |
+| `naming_overrides` | Did not exist; a pack had one naming projection for every resource type. | New, optional; defaults to no override. A pack that declares none generates the same name as before. Additive. |
+| Required attributes | Pack-wide only. | An override may add required attributes for its resource type. It cannot remove one. Unchanged for a pack without `naming_overrides`. |
+| Naming rule execution order | Reads the pack-level naming fields. | Reads the effective naming fields: pack-level, with the selected override's fields replacing them. No step is added or reordered. |
+
+### Specification v1.7 Non-Goals
+
+Specification v1.7 intentionally does **not** define:
+
+- selecting an override by anything other than the exact resource type (a pattern, a
+  category, a platform, or a condition on another attribute);
+- overriding `casing`, `abbreviations`, tag projections, defaults, or override policy
+  for a resource type;
+- merging an overriding field with its pack-level counterpart;
+- literal text between naming components, a suffix, or more than one separator in a
+  name;
+- truncation, hashing, or any other automatic shortening of a name that exceeds a
+  Resource Definition's maximum length;
+- inheritance between Convention Packs, or the removal of any concrete Convention
+  Pack.
+
+These remain deferred until implementation evidence demonstrates a genuine need to
+address them.
+
 ## Purpose
 
 The Specification defines the conventions for Infrastructure as Code (IaC) resources —
@@ -669,7 +727,10 @@ fourth, driven by the same consumer, as is Specification v1.5 (see
 Constraints](#specification-v15-executable-tag-and-hierarchy-constraints) above).
 Specification v1.6 (see [Specification v1.6: Character
 Replacements](#specification-v16-character-replacements) above) is the sixth, driven by
-the AWS Convention Packs' naming policy. Future changes should
+the AWS Convention Packs' naming policy. Specification v1.7 (see [Specification v1.7:
+Resource-Type Naming Overrides](#specification-v17-resource-type-naming-overrides)
+above) is the seventh, driven by the Convention Pack catalog's single-resource-type
+packs. Future changes should
 follow these principles:
 
 - **Implementation first** — build the Reference Evaluator, a Resource Definition

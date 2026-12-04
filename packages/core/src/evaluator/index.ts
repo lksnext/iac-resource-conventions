@@ -8,7 +8,8 @@
 // and current Executable Domain Model make executable: required-attribute
 // completeness validation, and Specification v1.1 executable naming — component
 // ordering, abbreviation, character replacement (Specification v1.6), casing, separator
-// joining, optional-component omission, and
+// joining, optional-component omission, resource-type naming overrides (Specification
+// v1.7), and
 // rejection of a Convention Pack whose `naming_component_order` lists the same
 // canonical attribute reference more than once (see
 // specification/convention-pack.md#naming-projections). Normalization beyond casing

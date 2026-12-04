@@ -198,9 +198,11 @@ other field matches `aws-workload-default`.
 AWS account alias) required and placed first in the name, for example
 `acme-data-telemetry-platform-ingestion-prod-euw1-s3`. It is meant for resource types
 whose names must be unique beyond one account; in this catalog that is `aws_s3_bucket`,
-the only entry with `uniqueness_scope: "partition"`. It is a separate pack because a
-pack has one naming component order for every resource type, so the alias cannot be
-added for some resource types only; a Naming Request selects the pack per resource.
+the only entry with `uniqueness_scope: "partition"`. It is a separate pack because
+adding the alias to `aws-workload-compact` would change the bucket names that pack
+already generates; a Naming Request selects the pack per resource. A Specification
+v1.7 naming override can give one resource type its own projection inside a pack, but
+no catalog pack declares one yet.
 The executable value is derived from `aws-workload-compact` rather than restated, and a
 fidelity test asserts that only `id`, `required_attributes`, and
 `naming_component_order` differ.

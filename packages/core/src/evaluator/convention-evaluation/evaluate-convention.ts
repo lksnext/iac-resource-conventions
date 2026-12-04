@@ -8,7 +8,11 @@ import type {
 import type { ConventionEvaluationInput } from "../contracts/convention-evaluation-input.js";
 import { projectResource } from "../resource-projection/index.js";
 import { projectTags } from "./metadata/index.js";
-import { evaluateName, findInvalidCharacterReplacementKeys } from "./naming/index.js";
+import {
+  applyNamingOverride,
+  evaluateName,
+  findInvalidCharacterReplacementKeys,
+} from "./naming/index.js";
 import { resolveAttributeReference } from "./resolve-attribute-reference.js";
 import {
   validatePlacementConstraints,
@@ -49,6 +53,7 @@ function explain(
   missing: ReadonlyArray<string>,
   duplicateNamingReferences: ReadonlyArray<string>,
   invalidReplacementKeys: ReadonlyArray<string>,
+  namingOverrideFailures: ReadonlyArray<ConventionValidationFailure>,
   renderingConstraintFailures: ReadonlyArray<ConventionValidationFailure>,
   placementConstraintFailures: ReadonlyArray<ConventionValidationFailure>,
   tagProjectionFailures: ReadonlyArray<ConventionValidationFailure>,
@@ -75,6 +80,11 @@ function explain(
         `has key(s) that are not exactly one Unicode code point, so no name was ` +
         `generated: ${invalidReplacementKeys.map((key) => JSON.stringify(key)).join(", ")}.`;
 
+  const namingOverrideSummary =
+    namingOverrideFailures.length === 0
+      ? ""
+      : ` ${namingOverrideFailures.map((failure) => failure.message).join(" ")} No name was generated.`;
+
   const renderingConstraintSummary =
     renderingConstraintFailures.length === 0
       ? ""
@@ -92,7 +102,7 @@ function explain(
           .map(({ message }) => (message.endsWith(".") ? message : `${message}.`))
           .join(" ")}`;
 
-  return `${requiredAttributesSummary}${duplicateNamingReferencesSummary}${invalidReplacementKeysSummary}${renderingConstraintSummary}${placementConstraintSummary}${tagProjectionSummary}`;
+  return `${requiredAttributesSummary}${duplicateNamingReferencesSummary}${invalidReplacementKeysSummary}${namingOverrideSummary}${renderingConstraintSummary}${placementConstraintSummary}${tagProjectionSummary}`;
 }
 
 /**
@@ -143,6 +153,12 @@ function explain(
  * v1.6).** A `character_replacements` key that is not exactly one Unicode code point
  * blocks name generation the same way, and each is reported as its own failure.
  *
+ * **Implemented rule: resource-type naming overrides (Specification v1.7).**
+ * `applyNamingOverride` selects the `naming_overrides` entry whose key equals the
+ * resolved `functional.resource_type`, and every rule below reads the resulting
+ * effective pack. A field an override may not declare blocks name generation and is
+ * reported as its own failure.
+ *
  * **Implemented rule: executable Resource Definition constraints (Specification
  * v1.2).** `validateRenderingConstraints` and `validatePlacementConstraints` (see
  * `./resource-constraints/index.js`) implement every constraint family Specification
@@ -183,11 +199,12 @@ function explain(
  * `ConventionResult`; `input` (and everything it references) is never mutated.
  */
 export function evaluateConvention(input: ConventionEvaluationInput): ConventionResult {
-  const {
-    resolved_context: resolvedContext,
-    convention_pack: conventionPack,
-    resource_definition: resourceDefinition,
-  } = input;
+  const { resolved_context: resolvedContext, resource_definition: resourceDefinition } = input;
+  const resourceType = resolvedContext.resource_identity.functional?.resource_type;
+  const { conventionPack, unsupportedOverrideFields } = applyNamingOverride(
+    input.convention_pack,
+    resourceType,
+  );
   const requiredAttributes = conventionPack.required_attributes ?? [];
   const namingComponentOrder = conventionPack.naming_component_order ?? [];
   const duplicateNamingReferences =
@@ -197,7 +214,9 @@ export function evaluateConvention(input: ConventionEvaluationInput): Convention
   );
 
   const name =
-    duplicateNamingReferences.length === 0 && invalidReplacementKeys.length === 0
+    duplicateNamingReferences.length === 0 &&
+    invalidReplacementKeys.length === 0 &&
+    unsupportedOverrideFields.length === 0
       ? evaluateName(
           projectResource(resolvedContext.resource_identity, conventionPack),
           conventionPack,
@@ -216,6 +235,11 @@ export function evaluateConvention(input: ConventionEvaluationInput): Convention
   );
   const tagProjection = projectTags(resolvedContext, conventionPack, resourceDefinition, name);
   const tagConstraintFailures = validateTagConstraints(tagProjection.tags, resourceDefinition);
+  const namingOverrideFailures = unsupportedOverrideFields.map(
+    (field): ConventionValidationFailure => ({
+      message: `naming_overrides declared by convention pack "${conventionPack.id}" has field "${field}" in its override for resource type "${resourceType}", which an override cannot declare.`,
+    }),
+  );
 
   const failures: ConventionValidationFailure[] = [
     ...missing.map(
@@ -233,6 +257,7 @@ export function evaluateConvention(input: ConventionEvaluationInput): Convention
         message: `character_replacements declared by convention pack "${conventionPack.id}" has key ${JSON.stringify(key)}, which is not exactly one Unicode code point.`,
       }),
     ),
+    ...namingOverrideFailures,
     ...renderingConstraintFailures,
     ...placementConstraintFailures,
     ...tagProjection.failures,
@@ -258,6 +283,7 @@ export function evaluateConvention(input: ConventionEvaluationInput): Convention
       missing,
       duplicateNamingReferences,
       invalidReplacementKeys,
+      namingOverrideFailures,
       renderingConstraintFailures,
       placementConstraintFailures,
       [...tagProjection.failures, ...tagConstraintFailures],

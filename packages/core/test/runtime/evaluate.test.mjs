@@ -374,3 +374,37 @@ test("mergeWarnings concatenates both sources, Context Resolution first, when bo
     { message: "a Convention Evaluation warning" },
   ]);
 });
+
+test("evaluate selects a naming override by the Naming Request's resource_type (Specification v1.7)", () => {
+  const conventionPack = {
+    id: "test-pack",
+    naming_component_order: [
+      "organizational.system",
+      "functional.service",
+      "functional.resource_type",
+    ],
+    separator: "-",
+    naming_overrides: {
+      aws_ssm_parameter: {
+        naming_component_order: ["organizational.system", "functional.service"],
+        separator: "/",
+        prefix: "/",
+      },
+    },
+  };
+  const nameFor = (resourceType) =>
+    evaluate(
+      baseInput({
+        naming_request: {
+          convention: "test-pack",
+          resource_type: resourceType,
+          functional: { service: "ingestion" },
+        },
+        convention_pack: conventionPack,
+        resource_definition: { resource_type: resourceType, platform: "aws" },
+      }),
+    ).outputs.name;
+
+  assert.equal(nameFor("aws_ssm_parameter"), "/telemetry-platform/ingestion");
+  assert.equal(nameFor("aws_s3_bucket"), "telemetry-platform-ingestion-aws_s3_bucket");
+});

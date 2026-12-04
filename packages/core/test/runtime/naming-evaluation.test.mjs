@@ -688,3 +688,235 @@ test("character_replacements: evaluation is deterministic", () => {
 
   assert.deepEqual(evaluateConvention(input), evaluateConvention(input));
 });
+
+// --- naming_overrides (specification/convention-pack.md#resource-type-naming-overrides-specification-v17)
+
+const NORMATIVE_NAMING_OVERRIDES = {
+  aws_s3_bucket: {
+    naming_component_order: [
+      "deployment.deployment_scope",
+      "organizational.system",
+      "functional.service",
+      "deployment.environment",
+      "functional.resource_type",
+    ],
+    additional_required_attributes: ["deployment.deployment_scope"],
+  },
+  aws_ssm_parameter: {
+    naming_component_order: [
+      "organizational.system",
+      "deployment.environment",
+      "functional.service",
+    ],
+    separator: "/",
+    prefix: "/",
+    character_replacements: {},
+  },
+};
+
+const SCOPED_DEPLOYMENT = { deployment_scope: "acme-data", environment: "production" };
+
+function overrideInput(resourceType, packOverrides = {}, deployment = SCOPED_DEPLOYMENT) {
+  return baseInput({
+    resolved_context: {
+      resource_identity: {
+        organizational: { system: "telemetry-platform" },
+        deployment,
+        functional: {
+          service: "data_ingestion",
+          ...(resourceType === undefined ? {} : { resource_type: resourceType }),
+        },
+      },
+      governance_context: {},
+    },
+    resource_definition: { resource_type: resourceType ?? "aws_iam_role", platform: "aws" },
+    convention_pack: {
+      id: "test-pack",
+      required_attributes: ["organizational.system"],
+      naming_component_order: [
+        "organizational.system",
+        "functional.service",
+        "deployment.environment",
+        "functional.resource_type",
+      ],
+      separator: "-",
+      casing: "lower",
+      abbreviations: {
+        "deployment.environment": { production: "prod" },
+        "functional.resource_type": { aws_iam_role: "role", aws_s3_bucket: "s3" },
+      },
+      character_replacements: { _: "-" },
+      naming_overrides: NORMATIVE_NAMING_OVERRIDES,
+      ...packOverrides,
+    },
+  });
+}
+
+const overriddenName = (resourceType, packOverrides, deployment) =>
+  evaluateConvention(overrideInput(resourceType, packOverrides, deployment)).outputs.name;
+
+test("naming_overrides: the normative example names three resource types from one pack", () => {
+  assert.equal(overriddenName("aws_iam_role"), "telemetry-platform-data-ingestion-prod-role");
+  assert.equal(
+    overriddenName("aws_s3_bucket"),
+    "acme-data-telemetry-platform-data-ingestion-prod-s3",
+  );
+  assert.equal(overriddenName("aws_ssm_parameter"), "/telemetry-platform/prod/data_ingestion");
+});
+
+test("naming_overrides: a resource type without an override gets the same result as a pack without overrides", () => {
+  assert.deepEqual(
+    evaluateConvention(overrideInput("aws_iam_role")),
+    evaluateConvention(overrideInput("aws_iam_role", { naming_overrides: undefined })),
+  );
+});
+
+test("naming_overrides: the key matches the exact resolved resource type only", () => {
+  assert.equal(overriddenName(undefined), "telemetry-platform-data-ingestion-prod");
+  assert.equal(
+    overriddenName("AWS_S3_BUCKET"),
+    "telemetry-platform-data-ingestion-prod-aws-s3-bucket",
+  );
+});
+
+test("naming_overrides: a declared field replaces the pack-level field as a whole, and an undeclared one is kept", () => {
+  const withOverride = (override) =>
+    overriddenName("aws_iam_role", { naming_overrides: { aws_iam_role: override } });
+
+  assert.equal(withOverride({ separator: "." }), "telemetry-platform.data-ingestion.prod.role");
+  assert.equal(
+    withOverride({ separator: "", prefix: "x-" }),
+    `x-${["telemetry-platform", "data-ingestion", "prod", "role"].join("")}`,
+  );
+  assert.equal(
+    withOverride({ character_replacements: {} }),
+    "telemetry-platform-data_ingestion-prod-role",
+  );
+  assert.equal(withOverride({ naming_component_order: ["functional.service"] }), "data-ingestion");
+});
+
+test("naming_overrides: an empty naming_component_order generates no name for that resource type", () => {
+  const result = evaluateConvention(
+    overrideInput("aws_iam_role", {
+      naming_overrides: { aws_iam_role: { naming_component_order: [] } },
+    }),
+  );
+
+  assert.equal(result.outputs.name, undefined);
+  assert.equal(result.validation.valid, true);
+});
+
+test("naming_overrides: additional_required_attributes are required for that resource type only", () => {
+  const withoutScope = { environment: "production" };
+  const bucket = evaluateConvention(overrideInput("aws_s3_bucket", {}, withoutScope));
+  const role = evaluateConvention(overrideInput("aws_iam_role", {}, withoutScope));
+
+  assert.equal(bucket.outputs.name, undefined);
+  assert.deepEqual(
+    bucket.validation.failures.map((failure) => failure.message),
+    [
+      'Required attribute "deployment.deployment_scope" declared by convention pack "test-pack" has no resolved value.',
+    ],
+  );
+  assert.equal(role.outputs.name, "telemetry-platform-data-ingestion-prod-role");
+  assert.equal(role.validation.valid, true);
+});
+
+test("naming_overrides: an additional required attribute is counted once", () => {
+  const result = evaluateConvention(
+    overrideInput("aws_iam_role", {
+      naming_overrides: {
+        aws_iam_role: {
+          additional_required_attributes: [
+            "organizational.system",
+            "deployment.deployment_scope",
+            "deployment.deployment_scope",
+          ],
+        },
+      },
+    }),
+  );
+
+  assert.equal(result.validation.valid, true);
+  assert.match(result.explanation, /^All 2 required attribute\(s\) /);
+});
+
+test("naming_overrides: a field an override cannot declare blocks the name, only for the selected override", () => {
+  const packOverrides = {
+    naming_overrides: {
+      aws_s3_bucket: { separator: "/", casing: "upper", abbreviations: {} },
+    },
+  };
+  const bucket = evaluateConvention(overrideInput("aws_s3_bucket", packOverrides));
+  const role = evaluateConvention(overrideInput("aws_iam_role", packOverrides));
+
+  assert.equal(bucket.outputs.name, undefined);
+  assert.deepEqual(
+    bucket.validation.failures.map((failure) => failure.message),
+    [
+      'naming_overrides declared by convention pack "test-pack" has field "casing" in its override for resource type "aws_s3_bucket", which an override cannot declare.',
+      'naming_overrides declared by convention pack "test-pack" has field "abbreviations" in its override for resource type "aws_s3_bucket", which an override cannot declare.',
+    ],
+  );
+  assert.match(bucket.explanation, /which an override cannot declare\. No name was generated\./);
+  assert.equal(role.outputs.name, "telemetry-platform-data-ingestion-prod-role");
+  assert.equal(role.validation.valid, true);
+});
+
+test("naming_overrides: an overriding field is validated by its pack-level rule", () => {
+  const failureMessages = (override) =>
+    evaluateConvention(
+      overrideInput("aws_iam_role", { naming_overrides: { aws_iam_role: override } }),
+    ).validation.failures.map((failure) => failure.message);
+
+  assert.deepEqual(
+    failureMessages({
+      naming_component_order: ["organizational.system", "organizational.system"],
+    }),
+    [
+      'naming_component_order declared by convention pack "test-pack" lists canonical attribute reference "organizational.system" more than once.',
+    ],
+  );
+  assert.deepEqual(failureMessages({ character_replacements: { ab: "-" } }), [
+    'character_replacements declared by convention pack "test-pack" has key "ab", which is not exactly one Unicode code point.',
+  ]);
+});
+
+test("naming_overrides: only the name and a tag projected from it change", () => {
+  const input = overrideInput("aws_s3_bucket", {
+    tag_projections: { Name: "outputs.name", Service: "functional.service" },
+  });
+
+  const result = evaluateConvention(input);
+
+  assert.deepEqual(result.resource_identity, input.resolved_context.resource_identity);
+  assert.deepEqual(result.outputs.metadata.tags, {
+    Name: "acme-data-telemetry-platform-data-ingestion-prod-s3",
+    Service: "data_ingestion",
+  });
+});
+
+test("naming_overrides: the name is still validated against Resource Definition constraints", () => {
+  const input = overrideInput("aws_ssm_parameter");
+  const definition = {
+    resource_type: "aws_ssm_parameter",
+    platform: "aws",
+    rendering_constraints: {
+      character_constraints: { classes: ["ascii_lowercase"], literals: ["-", "_"] },
+    },
+  };
+
+  const result = evaluateConvention({ ...input, resource_definition: definition });
+
+  assert.equal(result.outputs.name, "/telemetry-platform/prod/data_ingestion");
+  assert.deepEqual(
+    result.validation.failures.map((failure) => failure.code),
+    ["character-constraint"],
+  );
+});
+
+test("naming_overrides: evaluation is deterministic", () => {
+  const input = overrideInput("aws_s3_bucket");
+
+  assert.deepEqual(evaluateConvention(input), evaluateConvention(input));
+});
