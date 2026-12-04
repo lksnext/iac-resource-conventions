@@ -74,6 +74,9 @@ Six more followed for a Terraform-managed serverless API: `aws_apigatewayv2_api`
 `aws_lb` covers Application, Network, and Gateway load balancers, whose 32-character
 name limit is the shortest in the AWS slice; see
 [`docs/architecture/resource-definition-catalog.md#load-balancer-aws_lb`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#load-balancer-aws_lb).
+`aws_ecr_repository` accepts namespaced OCI repository paths and is named by the AWS
+workload packs as `<system>/<service>[/<component>]`, for example `cloud/backend`; see
+[`docs/architecture/resource-definition-catalog.md#ecr-repository-aws_ecr_repository`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#ecr-repository-aws_ecr_repository).
 
 ## Intended responsibilities
 

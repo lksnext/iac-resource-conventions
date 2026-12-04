@@ -165,6 +165,14 @@ test("aws-workload-default: character_replacements match the artifact's Naming p
   assert.deepEqual(getConventionPack("aws-workload-default").character_replacements, { _: "-" });
 });
 
+test("aws-workload-default: ECR override matches the artifact's resource-type naming policy", () => {
+  assert.deepEqual(getConventionPack("aws-workload-default").naming_overrides.aws_ecr_repository, {
+    naming_component_order: ["organizational.system", "functional.service", "functional.component"],
+    separator: "/",
+    additional_required_attributes: ["functional.service"],
+  });
+});
+
 test("aws-workload-default: override_policy matches the artifact's Override policy section", () => {
   const pack = getConventionPack("aws-workload-default");
   assert.deepEqual(pack.override_policy, {

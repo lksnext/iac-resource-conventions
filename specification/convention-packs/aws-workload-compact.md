@@ -138,6 +138,12 @@ For example, a `production` `aws_s3_bucket` resource for the `ingestion` service
 generates the valid name `telemetry-platform-ingestion-prod-s3`. Deployed to
 `eu-west-1`, it generates `telemetry-platform-ingestion-prod-euw1-s3`.
 
+For `aws_ecr_repository`, this pack uses the same resource-type naming override as
+[`aws-workload-default`](./aws-workload-default.md#ecr-repository-naming-override):
+`<system>/<service>[/<component>]`. Environment remains required and is projected as a
+tag, but is omitted from the repository name. For example, `cloud` system and
+`backend` service produce `cloud/backend` in both AWS workload packs.
+
 ## Compatibility
 
 Changes to `aws-workload-compact`'s naming component ordering, separator, character

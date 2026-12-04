@@ -86,6 +86,7 @@ test("listResourceTypes returns exactly the expected catalog entries in lexical 
     "aws_cognito_user_pool",
     "aws_cognito_user_pool_client",
     "aws_dynamodb_table",
+    "aws_ecr_repository",
     "aws_iam_openid_connect_provider",
     "aws_iam_role",
     "aws_kms_alias",

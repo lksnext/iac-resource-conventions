@@ -176,6 +176,30 @@ For example, a `production` `aws_s3_bucket` resource for the `ingestion` service
 `telemetry-platform` system, with no `location`, `component`, or `instance` resolved,
 generates the valid name `telemetry-platform-ingestion-prod-aws-s3-bucket`.
 
+### ECR repository naming override
+
+For `aws_ecr_repository`, the pack uses the system as the repository namespace and the
+service (optionally followed by a component) as the repository name. This gives names
+such as `cloud/backend` and `cloud/backend/api`. Environment remains a required
+attribute of the pack and is still projected to the `Environment` tag, but it is not
+part of the ECR repository name so the same repository can serve multiple workload
+environments in the account and Region.
+
+```yaml
+naming_overrides:
+  aws_ecr_repository:
+    naming_component_order:
+      - organizational.system
+      - functional.service
+      - functional.component
+    separator: "/"
+    additional_required_attributes:
+      - functional.service
+```
+
+The system and service form the two path segments; an optional component adds a third.
+The override inherits the pack's lowercase casing and `_` to `-` character replacement.
+
 ## Metadata projection
 
 `aws-workload-default` projects resolved Resource Identity and Governance Context

@@ -201,8 +201,10 @@ whose names must be unique beyond one account; in this catalog that is `aws_s3_b
 the only entry with `uniqueness_scope: "partition"`. It is a separate pack because
 adding the alias to `aws-workload-compact` would change the bucket names that pack
 already generates; a Naming Request selects the pack per resource. A Specification
-v1.7 naming override can give one resource type its own projection inside a pack, but
-no catalog pack declares one yet.
+v1.7 naming override can give one resource type its own projection inside a pack. The
+AWS workload packs use this for `aws_ecr_repository`, whose
+`<system>/<service>[/<component>]` path is independent of the workload environment;
+the shared override is inherited by `aws-workload-scoped` as well.
 The executable value is derived from `aws-workload-compact` rather than restated, and a
 fidelity test asserts that only `id`, `required_attributes`, and
 `naming_component_order` differ.
