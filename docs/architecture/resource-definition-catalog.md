@@ -338,6 +338,31 @@ Findings:
   policies (fixed names, no tags), and resources with neither a name nor tags (routes,
   integrations, Lambda permissions, and S3 bucket sub-resources).
 
+### Load balancer (`aws_lb`)
+
+`aws_lb` covers Application, Network, and Gateway load balancers: one
+`CreateLoadBalancer` operation creates all three, and its name rule does not depend on
+the type. Its constraints are cited in
+[`packages/catalog/src/aws/lb.ts`](../../packages/catalog/src/aws/lb.ts).
+
+| Resource type | Name | Notes |
+| --- | --- | --- |
+| `aws_lb` | Up to 32 characters; letters, digits, `-` | Unique per account and Region; must not begin or end with `-`, or begin with `internal-`. |
+
+Findings:
+
+- **The 32-character limit is the shortest in the AWS slice.** `aws-workload-default`
+  appends `-aws-lb` and `aws-workload-compact` appends `-lb`, which leaves 25 and 29
+  characters for every other component. The shared test fixture (`telemetry-platform`,
+  `ingestion`, `production`) renders `telemetry-platform-ingestion-prod-lb`, 36
+  characters, which is reported invalid with `max-length`. No pack truncates a name; a
+  caller shortens it by leaving out optional attributes, as in
+  `telemetry-platform-prod-euw1-lb` (31 characters).
+- **Tag lengths differ between two AWS documents.** The `Tag` API declares keys of
+  1–128 and values of 0–256 characters; the user guide gives 127 and 255. The API's
+  limits are modeled.
+- **Classic Load Balancers are out of scope.** They use a different API.
+
 ### Tag constraints (AWS)
 
 Specification v1.5 also lets a Resource Definition declare `tag_constraints`. Every
@@ -349,12 +374,13 @@ for values on `aws_iam_role`). The character set is Explicit for ACM, IAM, and S
 Manager, whose `Tag` APIs publish the pattern `[\p{L}\p{Z}\p{N}_.:/=+\-@]`, and
 Derived for S3 and Lambda, which defer to the general AWS tag requirements.
 
-Four services document different limits, declared separately in the same file:
+Five services document different limits, declared separately in the same file:
 
 - **DynamoDB** does not allow `@`, and reserves `aws:` for tag values as well as keys.
 - **Cognito** (user pools and identity pools) allows only ASCII letters, digits,
   spaces, and `_ . : / = + - @`.
 - **SQS** reserves `aws:` for tag values as well as keys, like IAM.
+- **Elastic Load Balancing** reserves `aws:` for tag values as well as keys, like IAM.
 - **API Gateway** (REST, HTTP, and WebSocket APIs) uses the shared character set and
   reserves `aws:` for tag values as well as keys.
 
