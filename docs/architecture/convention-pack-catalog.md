@@ -211,10 +211,11 @@ the only entry with `uniqueness_scope: "partition"`. It was added as a separate 
 because, before Specification v1.7, a pack had one naming projection for every
 resource type, so a Naming Request selected the pack per resource.
 
-It is **deprecated**: `aws-workload-compact` now names an `aws_s3_bucket` exactly as
-this pack does, through a naming override (see
+It is **deprecated**: `aws-workload-compact` now includes the alias in an
+`aws_s3_bucket` name through a naming override (see
 [AWS naming overrides](#aws-naming-overrides) below), without adding the alias to
-every other name. It stays in the catalog until it is removed in a later release, and
+every other name. That bucket name differs from this pack's. It stays in the catalog
+until it is removed in a later release, and
 its names do not change: the executable value is derived from `aws-workload-compact`,
 but keeps only the `aws_ecr_repository` naming override. A fidelity test asserts that
 only `id`, `required_attributes`, `naming_component_order`, and `naming_overrides`
@@ -230,20 +231,18 @@ three:
 | Resource type | Name | Reason |
 | --- | --- | --- |
 | `aws_ecr_repository` | `<system>/<service>[/<component>]`; `functional.service` is required | A repository holds the images every environment deploys, so the name is independent of the workload environment. |
-| `aws_s3_bucket` | The pack's name with `deployment.deployment_scope` (the AWS account alias) first; the alias is required | The only entry with `uniqueness_scope: "partition"`: the same name in two accounts collides. |
+| `aws_s3_bucket` | `<system>[-<service>]-<environment>[-<component>][-<instance>]-<alias>[-<region>]`; `deployment.deployment_scope` (the AWS account alias) is required and the resource type is omitted | The only entry with `uniqueness_scope: "partition"`: the same name in two accounts collides. |
 | `aws_ssm_parameter` | `/<system>/<environment>[/<service>][/<component>][/<instance>]`; `_` is kept | A hierarchical parameter name is a path that must start with `/`. |
 
-Integration tests assert that `aws-workload-compact` generates the same
-`aws_s3_bucket` name, validation result, and tags as `aws-workload-scoped`, and that
-both AWS workload packs generate the same `aws_ssm_parameter` path as
+Integration tests assert the `aws_s3_bucket` name both AWS workload packs generate,
+with and without a Region, and that both generate the same `aws_ssm_parameter` path as
 `aws-ssm-parameter-path`.
 
 ## AWS character replacements
 
 `aws-workload-default` and `aws-workload-compact` declare the Specification v1.6
 `character_replacements: { "_": "-" }`, so their generated names use `-` only: for
-example, `telemetry-platform-ingestion-prod-aws-iam-role`, and the now-valid
-`acme-data-telemetry-platform-ingestion-prod-aws-s3-bucket`. Replacement applies to
+example, `telemetry-platform-ingestion-prod-aws-iam-role`. Replacement applies to
 every naming component, including caller-supplied values, after abbreviation; tags,
 Resource Identity, and Resource Definitions are unchanged. `aws-ssm-parameter-path`
 declares no replacements, and the `aws_ssm_parameter` naming override declares an

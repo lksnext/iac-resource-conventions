@@ -195,7 +195,7 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_kms_key: "telemetry-platform-ingestion-prod-aws-kms-key",
     aws_lambda_function: "telemetry-platform-ingestion-prod-aws-lambda-function",
     aws_lb: "telemetry-platform-ingestion-prod-aws-lb",
-    aws_s3_bucket: "acme-data-telemetry-platform-ingestion-prod-aws-s3-bucket",
+    aws_s3_bucket: "telemetry-platform-ingestion-prod-acme-data",
     aws_secretsmanager_secret: "telemetry-platform-ingestion-prod-aws-secretsmanager-secret",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-aws-sqs-queue",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
@@ -233,7 +233,7 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_kms_key: "telemetry-platform-ingestion-prod-kms",
     aws_lambda_function: "telemetry-platform-ingestion-prod-lambda",
     aws_lb: "telemetry-platform-ingestion-prod-lb",
-    aws_s3_bucket: "acme-data-telemetry-platform-ingestion-prod-s3",
+    aws_s3_bucket: "telemetry-platform-ingestion-prod-acme-data",
     aws_secretsmanager_secret: "telemetry-platform-ingestion-prod-secret",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-sqs",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
@@ -750,16 +750,13 @@ test("integration: aws-workload-default reproduces the artifact's worked tag exa
   });
 });
 
-test("integration: aws-workload-compact shortens an aws_s3_bucket name", () => {
+test("integration: the AWS workload packs leave the resource type out of an aws_s3_bucket name", () => {
   const compact = evaluateCompact("aws_s3_bucket");
   const defaultResult = evaluateDefault("aws_s3_bucket");
 
-  assert.equal(compact.outputs.name, "acme-data-telemetry-platform-ingestion-prod-s3");
+  assert.equal(compact.outputs.name, "telemetry-platform-ingestion-prod-acme-data");
   assert.equal(compact.validation.valid, true);
-  assert.equal(
-    defaultResult.outputs.name,
-    "acme-data-telemetry-platform-ingestion-prod-aws-s3-bucket",
-  );
+  assert.equal(defaultResult.outputs.name, compact.outputs.name);
   assert.equal(defaultResult.validation.valid, true);
 });
 
@@ -839,23 +836,35 @@ test("integration: aws-workload-scoped keeps the alias in every other name, incl
   );
 });
 
-test("integration: aws-workload-compact names an aws_s3_bucket exactly as aws-workload-scoped does", () => {
-  for (const alias of ["acme-data", "acme-analytics", "acme-data-platform-production-account"]) {
-    const compact = evaluateScoped(alias, "aws_s3_bucket", "aws-workload-compact");
-    const scoped = evaluateScoped(alias);
+test("integration: the AWS workload packs end an aws_s3_bucket name with the account alias and Region", () => {
+  const compact = evaluateScoped("acme-data", "aws_s3_bucket", "aws-workload-compact");
+  const defaultResult = evaluateScoped("acme-data", "aws_s3_bucket", "aws-workload-default");
 
-    assert.equal(compact.outputs.name, scoped.outputs.name, alias);
-    assert.deepEqual(compact.validation, scoped.validation, alias);
-    assert.deepEqual(compact.outputs.metadata, scoped.outputs.metadata, alias);
+  assert.equal(compact.outputs.name, "telemetry-platform-ingestion-prod-acme-data-euw1");
+  assert.equal(compact.validation.valid, true);
+  assert.equal(defaultResult.outputs.name, "telemetry-platform-ingestion-prod-acme-data-eu-west-1");
+  assert.equal(defaultResult.validation.valid, true);
+  assert.equal(
+    evaluateScoped("acme-analytics", "aws_s3_bucket", "aws-workload-compact").outputs.name,
+    "telemetry-platform-ingestion-prod-acme-analytics-euw1",
+  );
+  assert.deepEqual(compact.outputs.metadata, evaluateScoped("acme-data").outputs.metadata);
+});
+
+test("integration: the AWS workload packs report an aws_s3_bucket name that a long alias pushes past 63 characters", () => {
+  for (const convention of ["aws-workload-default", "aws-workload-compact"]) {
+    const result = evaluateScoped(
+      "acme-data-platform-production-account",
+      "aws_s3_bucket",
+      convention,
+    );
+
+    assert.deepEqual(
+      result.validation.failures.map((failure) => failure.code),
+      ["max-length"],
+      convention,
+    );
   }
-  assert.equal(
-    evaluateScoped("acme-data", "aws_s3_bucket", "aws-workload-compact").outputs.name,
-    "acme-data-telemetry-platform-ingestion-prod-euw1-s3",
-  );
-  assert.equal(
-    evaluateScoped("acme-data", "aws_s3_bucket", "aws-workload-default").outputs.name,
-    "acme-data-telemetry-platform-ingestion-prod-eu-west-1-aws-s3-bucket",
-  );
 });
 
 test("integration: the AWS workload packs require the account alias for an aws_s3_bucket only", () => {

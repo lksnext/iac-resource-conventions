@@ -116,14 +116,13 @@ export const AWS_WORKLOAD_COMPACT: ConventionPack = deepFreeze({
     },
     aws_s3_bucket: {
       naming_component_order: [
-        "deployment.deployment_scope",
         "organizational.system",
         "functional.service",
         "deployment.environment",
-        "deployment.location",
         "functional.component",
-        "functional.resource_type",
         "deployment.instance",
+        "deployment.deployment_scope",
+        "deployment.location",
       ],
       additional_required_attributes: ["deployment.deployment_scope"],
     },

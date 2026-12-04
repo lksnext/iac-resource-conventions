@@ -11,11 +11,11 @@ convention: aws-workload-scoped
 
 > **Deprecated.** [`aws-workload-compact`](./aws-workload-compact.md) and
 > [`aws-workload-default`](./aws-workload-default.md#s3-bucket-naming-override) now
-> place the account alias first in an `aws_s3_bucket` name through a resource-type
-> naming override. Under `aws-workload-compact`, a bucket gets exactly the name this
-> pack generates, so a Naming Request no longer has to select a pack per resource. This
-> pack remains available and keeps generating the same names; it is planned for removal
-> in a later release.
+> include the account alias in an `aws_s3_bucket` name through a resource-type naming
+> override, so a Naming Request no longer has to select a pack per resource. The
+> bucket name they generate differs from this pack's: it ends with the alias and the
+> Region, and omits the resource type. This pack remains available and keeps
+> generating the same names; it is planned for removal in a later release.
 
 This document describes `aws-workload-scoped`'s policy conceptually. It does not
 define YAML, JSON, or any machine-readable representation (see
@@ -115,7 +115,7 @@ not needed. `deployment.deployment_scope` is still required for it: an override 
 a required attribute but cannot remove one.
 
 It does not take the `aws_s3_bucket` and `aws_ssm_parameter` naming overrides of
-`aws-workload-compact`. Its own naming projection already places the alias first in a
+`aws-workload-compact`. Its own naming projection already includes the alias in a
 bucket name, and an `aws_ssm_parameter` keeps the `-`-separated name this pack has
 always generated, for example
 `acme-data-telemetry-platform-ingestion-prod-euw1-param`.
@@ -140,7 +140,10 @@ also changes the names this pack generates, and is potentially breaking for it i
 same way (see [`aws-workload-compact`](./aws-workload-compact.md#compatibility)).
 Deprecating this pack changes no name it generates: its naming overrides are limited
 to the `aws_ecr_repository` one, so the `aws_s3_bucket` and `aws_ssm_parameter`
-overrides added to `aws-workload-compact` do not apply to it.
+overrides added to `aws-workload-compact` do not apply to it. Moving an existing
+`aws_s3_bucket` from this pack to `aws-workload-compact` renames it, for example from
+`acme-data-telemetry-platform-ingestion-prod-euw1-s3` to
+`telemetry-platform-ingestion-prod-acme-data-euw1`.
 `aws-workload-scoped` follows [Semantic Versioning](https://semver.org/).
 
 ## Relationship with the Specification
