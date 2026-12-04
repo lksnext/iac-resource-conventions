@@ -176,7 +176,15 @@ test("aws-workload-default: ECR override matches the artifact's resource-type na
 test("aws-workload-default: S3 bucket override matches the artifact's resource-type naming policy", () => {
   const pack = getConventionPack("aws-workload-default");
   assert.deepEqual(pack.naming_overrides.aws_s3_bucket, {
-    naming_component_order: ["deployment.deployment_scope", ...pack.naming_component_order],
+    naming_component_order: [
+      "organizational.system",
+      "functional.service",
+      "deployment.environment",
+      "functional.component",
+      "deployment.instance",
+      "deployment.deployment_scope",
+      "deployment.location",
+    ],
     additional_required_attributes: ["deployment.deployment_scope"],
   });
 });
