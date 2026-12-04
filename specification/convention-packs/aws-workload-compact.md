@@ -108,6 +108,7 @@ abbreviations:
     aws_kms_alias: alias
     aws_kms_key: kms
     aws_lambda_function: lambda
+    aws_lb: lb
     aws_s3_bucket: s3
     aws_secretsmanager_secret: secret
     aws_sqs_queue: sqs

@@ -222,6 +222,28 @@ With the account alias `acme-data`, `result.name` is
 See
 [`../../specification/convention-packs/aws-workload-scoped.md`](../../specification/convention-packs/aws-workload-scoped.md).
 
+### Short name limits (load balancers)
+
+A load balancer name (`aws_lb`) is limited to 32 characters, the shortest limit among
+the AWS resource types. Nothing is truncated: a longer generated name is returned with
+`result.valid` set to `"false"` and a `max-length` failure.
+
+`aws-workload-compact` appends `-lb`, which leaves 29 characters for every other
+component. With `system = "telemetry-platform"`, `environment = "production"`, and
+`location = "eu-west-1"`:
+
+- With `functional = { service = "ingestion" }`, `result.name` is
+  `telemetry-platform-ingestion-prod-euw1-lb`, 41 characters, and the result is
+  invalid.
+- With no `functional` attributes, `result.name` is `telemetry-platform-prod-euw1-lb`,
+  31 characters, and the result is valid.
+
+To fit the limit, leave out optional attributes for that request (`service`,
+`component`, `instance`, or `location`) or use shorter values; only `system` and
+`environment` are required. `aws-workload-default` appends `-aws-lb` and keeps the full
+Region code, and `aws-workload-scoped` adds the account alias, so both leave less room.
+A load balancer name must also not begin with `internal-`.
+
 ### Optional attributes and `null`
 
 Terraform's `jsonencode` emits `null` for an unset optional object attribute (for
@@ -271,8 +293,8 @@ becomes `euw1`), so a name such as `lamassu-dev-eu-west-1-cloudfront-acm` become
 - **Resources that take a name** — for these AWS resources the provider treats a name
   change as a replacement: `aws_s3_bucket`, `aws_dynamodb_table`, `aws_sqs_queue`,
   `aws_lambda_function`, `aws_iam_role`, `aws_cloudwatch_log_group`, `aws_kms_alias`,
-  `aws_secretsmanager_secret`, and `aws_ssm_parameter`. Replacing a bucket, table, or
-  queue destroys its data unless it is migrated first. Check the provider
+  `aws_secretsmanager_secret`, `aws_ssm_parameter`, and `aws_lb`. Replacing a bucket,
+  table, or queue destroys its data unless it is migrated first. Check the provider
   documentation for the version you use, since this behavior can change.
 - **Resources that accept no name** (`aws_acm_certificate`, `aws_kms_key`,
   `aws_cloudfront_distribution`, `aws_iam_openid_connect_provider`) carry the generated

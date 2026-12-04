@@ -33,6 +33,7 @@ import { AWS_IAM_ROLE } from "./aws/iam-role.js";
 import { AWS_KMS_ALIAS } from "./aws/kms-alias.js";
 import { AWS_KMS_KEY } from "./aws/kms-key.js";
 import { AWS_LAMBDA_FUNCTION } from "./aws/lambda-function.js";
+import { AWS_LB } from "./aws/lb.js";
 import { AWS_S3_BUCKET } from "./aws/s3-bucket.js";
 import { AWS_SECRETSMANAGER_SECRET } from "./aws/secretsmanager-secret.js";
 import { AWS_SQS_QUEUE } from "./aws/sqs-queue.js";
@@ -83,6 +84,7 @@ const resourceDefinitions: Readonly<Record<ResourceType, ResourceDefinition>> = 
   [AWS_KMS_ALIAS.resource_type]: AWS_KMS_ALIAS,
   [AWS_KMS_KEY.resource_type]: AWS_KMS_KEY,
   [AWS_LAMBDA_FUNCTION.resource_type]: AWS_LAMBDA_FUNCTION,
+  [AWS_LB.resource_type]: AWS_LB,
   [AWS_S3_BUCKET.resource_type]: AWS_S3_BUCKET,
   [AWS_SECRETSMANAGER_SECRET.resource_type]: AWS_SECRETSMANAGER_SECRET,
   [AWS_SQS_QUEUE.resource_type]: AWS_SQS_QUEUE,

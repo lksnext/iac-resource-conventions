@@ -106,6 +106,9 @@ test("integration: a catalog-looked-up ConventionPack and ResourceDefinition can
 
 // --- AWS: all resource types -------------------------------------------------------------
 
+/** Resource types whose 32-character limit the fixture's system and service exceed. */
+const TOO_LONG_FOR_FIXTURE = ["aws_lb"];
+
 function evaluateDefault(resourceType, service = "ingestion") {
   return evaluate({
     naming_request: {
@@ -187,6 +190,7 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_kms_alias: "telemetry-platform-ingestion-prod-aws-kms-alias",
     aws_kms_key: "telemetry-platform-ingestion-prod-aws-kms-key",
     aws_lambda_function: "telemetry-platform-ingestion-prod-aws-lambda-function",
+    aws_lb: "telemetry-platform-ingestion-prod-aws-lb",
     aws_s3_bucket: "telemetry-platform-ingestion-prod-aws-s3-bucket",
     aws_secretsmanager_secret: "telemetry-platform-ingestion-prod-aws-secretsmanager-secret",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-aws-sqs-queue",
@@ -199,7 +203,11 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     const result = evaluateDefault(resourceType);
 
     assert.equal(result.outputs.name, name, resourceType);
-    assert.equal(result.validation.valid, true, resourceType);
+    assert.equal(
+      result.validation.valid,
+      !TOO_LONG_FOR_FIXTURE.includes(resourceType),
+      resourceType,
+    );
   }
 });
 
@@ -219,6 +227,7 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_kms_alias: "telemetry-platform-ingestion-prod-alias",
     aws_kms_key: "telemetry-platform-ingestion-prod-kms",
     aws_lambda_function: "telemetry-platform-ingestion-prod-lambda",
+    aws_lb: "telemetry-platform-ingestion-prod-lb",
     aws_s3_bucket: "telemetry-platform-ingestion-prod-s3",
     aws_secretsmanager_secret: "telemetry-platform-ingestion-prod-secret",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-sqs",
@@ -230,7 +239,11 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
   for (const [resourceType, name] of Object.entries(expected)) {
     const result = evaluateCompact(resourceType);
     assert.equal(result.outputs.name, name, resourceType);
-    assert.equal(result.validation.valid, true, resourceType);
+    assert.equal(
+      result.validation.valid,
+      !TOO_LONG_FOR_FIXTURE.includes(resourceType),
+      resourceType,
+    );
   }
   assert.equal(
     evaluateCompact("aws_acm_certificate").outputs.metadata.tags.Name,
@@ -586,6 +599,46 @@ test("integration: aws_lambda_function rejects a period in its name", () => {
   const result = evaluateDefault("aws_lambda_function", "a.b");
 
   assert.ok(result.validation.failures.some((failure) => failure.code === "character-constraint"));
+});
+
+// --- aws_lb ------------------------------------------------------------------------------
+
+test("integration: aws_lb enforces its 32-character maximum", () => {
+  assertEnforcesMaxLength("aws_lb", 32);
+});
+
+test("integration: aws_lb reports a 36-character compact name as too long, and a 31-character one as valid", () => {
+  const tooLong = evaluateCompact("aws_lb");
+  const withoutService = evaluate({
+    naming_request: { convention: "aws-workload-compact", resource_type: "aws_lb" },
+    convention_pack: getConventionPack("aws-workload-compact"),
+    evaluation_context: {
+      shared_organizational_context: { system: "telemetry-platform" },
+      shared_deployment_context: { environment: "production", location: "eu-west-1" },
+    },
+    resource_definition: getResourceDefinition("aws_lb"),
+  });
+
+  assert.equal(tooLong.outputs.name, "telemetry-platform-ingestion-prod-lb");
+  assert.deepEqual(failureCodes(tooLong), ["max-length"]);
+  assert.equal(withoutService.outputs.name, "telemetry-platform-prod-euw1-lb");
+  assert.equal(withoutService.validation.valid, true);
+});
+
+test("integration: aws_lb rejects other symbols, a leading or trailing hyphen, and the internal- prefix", () => {
+  const codes = (name) => failureCodes(evaluateLiteralName("aws_lb", name));
+
+  assert.deepEqual(codes("api_public"), ["character-constraint"]);
+  assert.deepEqual(codes("-api"), ["starts-with"]);
+  assert.deepEqual(codes("api-"), ["ends-with"]);
+  assert.deepEqual(codes("internal-api"), ["forbidden-prefix"]);
+  assert.equal(evaluateLiteralName("aws_lb", "api-internal").validation.valid, true);
+});
+
+test("integration: aws_lb reserves the aws: prefix for tag values", () => {
+  const result = evaluateTagged("aws_lb", { managed_by: "aws:cloudformation" });
+
+  assert.ok(failureCodes(result).includes("tag-value-forbidden-prefix"));
 });
 
 // --- aws_s3_bucket -----------------------------------------------------------------------

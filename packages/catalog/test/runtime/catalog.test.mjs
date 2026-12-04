@@ -91,6 +91,7 @@ test("listResourceTypes returns exactly the expected catalog entries in lexical 
     "aws_kms_alias",
     "aws_kms_key",
     "aws_lambda_function",
+    "aws_lb",
     "aws_s3_bucket",
     "aws_secretsmanager_secret",
     "aws_sqs_queue",
