@@ -363,6 +363,27 @@ Findings:
   limits are modeled.
 - **Classic Load Balancers are out of scope.** They use a different API.
 
+### ECR repository (`aws_ecr_repository`)
+
+Amazon ECR private repositories store container images and OCI-compatible artifacts.
+The ECR API permits a repository name to include slash-delimited namespaces, such as
+`project-a/nginx-web-app`, and documents a 2–256 character lowercase name grammar.
+The catalog models the executable length, character, and initial-character
+constraints; the API's segment-level separator grammar is more specific than the
+current Resource Definition model can express.
+
+| Resource type | Name | Notes |
+| --- | --- | --- |
+| `aws_ecr_repository` | 2–256 characters; lowercase letters, digits, `. _ - /` | Unique per account and Region; supports namespaces. |
+
+`aws-workload-default` and `aws-workload-compact` use a v1.7 resource-type naming
+override to produce `<organizational.system>/<functional.service>[/<functional.component>]`,
+for example `cloud/backend` or `cloud/backend/api`. Environment remains required by
+the packs and is still tagged, but is not part of the repository name. This keeps the
+same repository path usable across environments in one account and Region. The scope
+is one repository per image repository/purpose; image tags and digests identify image
+versions within that repository.
+
 ### Tag constraints (AWS)
 
 Specification v1.5 also lets a Resource Definition declare `tag_constraints`. Every

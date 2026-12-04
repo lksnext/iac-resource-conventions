@@ -184,6 +184,7 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_cognito_user_pool: "telemetry-platform-ingestion-prod-aws-cognito-user-pool",
     aws_cognito_user_pool_client: "telemetry-platform-ingestion-prod-aws-cognito-user-pool-client",
     aws_dynamodb_table: "telemetry-platform-ingestion-prod-aws-dynamodb-table",
+    aws_ecr_repository: "telemetry-platform/ingestion",
     aws_iam_openid_connect_provider:
       "telemetry-platform-ingestion-prod-aws-iam-openid-connect-provider",
     aws_iam_role: "telemetry-platform-ingestion-prod-aws-iam-role",
@@ -222,6 +223,7 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_cognito_user_pool: "telemetry-platform-ingestion-prod-userpool",
     aws_cognito_user_pool_client: "telemetry-platform-ingestion-prod-client",
     aws_dynamodb_table: "telemetry-platform-ingestion-prod-ddb",
+    aws_ecr_repository: "telemetry-platform/ingestion",
     aws_iam_openid_connect_provider: "telemetry-platform-ingestion-prod-oidc",
     aws_iam_role: "telemetry-platform-ingestion-prod-role",
     aws_kms_alias: "telemetry-platform-ingestion-prod-alias",
@@ -248,6 +250,77 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
   assert.equal(
     evaluateCompact("aws_acm_certificate").outputs.metadata.tags.Name,
     "telemetry-platform-ingestion-prod-acm",
+  );
+});
+
+test("integration: AWS workload packs name ECR repositories by system, service, and optional component", () => {
+  const evaluateEcr = (convention, component) =>
+    evaluate({
+      naming_request: {
+        convention,
+        resource_type: "aws_ecr_repository",
+        functional: {
+          service: "backend",
+          ...(component === undefined ? {} : { component }),
+        },
+      },
+      convention_pack: getConventionPack(convention),
+      evaluation_context: {
+        shared_organizational_context: { system: "cloud" },
+        shared_deployment_context: { environment: "production" },
+      },
+      resource_definition: getResourceDefinition("aws_ecr_repository"),
+    });
+
+  for (const convention of ["aws-workload-default", "aws-workload-compact"]) {
+    const repository = evaluateEcr(convention);
+    const componentRepository = evaluateEcr(convention, "api");
+
+    assert.equal(repository.outputs.name, "cloud/backend");
+    assert.equal(repository.validation.valid, true);
+    assert.equal(componentRepository.outputs.name, "cloud/backend/api");
+    assert.equal(componentRepository.validation.valid, true);
+    assert.equal(componentRepository.resource_identity.deployment.environment, "production");
+    assert.equal(componentRepository.outputs.metadata.tags.Environment, "production");
+  }
+
+  const missingService = evaluate({
+    naming_request: {
+      convention: "aws-workload-default",
+      resource_type: "aws_ecr_repository",
+    },
+    convention_pack: getConventionPack("aws-workload-default"),
+    evaluation_context: {
+      shared_organizational_context: { system: "cloud" },
+      shared_deployment_context: { environment: "production" },
+    },
+    resource_definition: getResourceDefinition("aws_ecr_repository"),
+  });
+  assert.equal(missingService.outputs.name, undefined);
+  assert.ok(
+    missingService.validation.failures.some((failure) =>
+      failure.message.includes("functional.service"),
+    ),
+  );
+});
+
+test("integration: aws_ecr_repository validates the documented name length and alphabet", () => {
+  const result = evaluateDefault("aws_ecr_repository");
+  const definition = getResourceDefinition("aws_ecr_repository");
+
+  assert.equal(definition.rendering_constraints.min_length, 2);
+  assert.equal(definition.rendering_constraints.max_length, 256);
+  assert.equal(result.validation.valid, true);
+  assert.equal(evaluateLiteralName("aws_ecr_repository", "cloud/backend").validation.valid, true);
+  assert.ok(failureCodes(evaluateLiteralName("aws_ecr_repository", "a")).includes("min-length"));
+  assert.deepEqual(failureCodes(evaluateLiteralName("aws_ecr_repository", "Cloud/backend")), [
+    "character-constraint",
+    "starts-with",
+  ]);
+  assert.ok(
+    evaluateLiteralName("aws_ecr_repository", "a".repeat(257)).validation.failures.some(
+      (failure) => failure.code === "max-length",
+    ),
   );
 });
 

@@ -28,6 +28,7 @@ import { AWS_COGNITO_IDENTITY_POOL } from "./aws/cognito-identity-pool.js";
 import { AWS_COGNITO_USER_POOL } from "./aws/cognito-user-pool.js";
 import { AWS_COGNITO_USER_POOL_CLIENT } from "./aws/cognito-user-pool-client.js";
 import { AWS_DYNAMODB_TABLE } from "./aws/dynamodb-table.js";
+import { AWS_ECR_REPOSITORY } from "./aws/ecr-repository.js";
 import { AWS_IAM_OPENID_CONNECT_PROVIDER } from "./aws/iam-openid-connect-provider.js";
 import { AWS_IAM_ROLE } from "./aws/iam-role.js";
 import { AWS_KMS_ALIAS } from "./aws/kms-alias.js";
@@ -79,6 +80,7 @@ const resourceDefinitions: Readonly<Record<ResourceType, ResourceDefinition>> = 
   [AWS_COGNITO_USER_POOL.resource_type]: AWS_COGNITO_USER_POOL,
   [AWS_COGNITO_USER_POOL_CLIENT.resource_type]: AWS_COGNITO_USER_POOL_CLIENT,
   [AWS_DYNAMODB_TABLE.resource_type]: AWS_DYNAMODB_TABLE,
+  [AWS_ECR_REPOSITORY.resource_type]: AWS_ECR_REPOSITORY,
   [AWS_IAM_OPENID_CONNECT_PROVIDER.resource_type]: AWS_IAM_OPENID_CONNECT_PROVIDER,
   [AWS_IAM_ROLE.resource_type]: AWS_IAM_ROLE,
   [AWS_KMS_ALIAS.resource_type]: AWS_KMS_ALIAS,

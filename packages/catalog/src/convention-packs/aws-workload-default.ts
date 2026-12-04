@@ -61,6 +61,17 @@ export const AWS_WORKLOAD_DEFAULT: ConventionPack = deepFreeze({
     },
   },
   character_replacements: { _: "-" },
+  naming_overrides: {
+    aws_ecr_repository: {
+      naming_component_order: [
+        "organizational.system",
+        "functional.service",
+        "functional.component",
+      ],
+      separator: "/",
+      additional_required_attributes: ["functional.service"],
+    },
+  },
   override_policy: {
     protected_attributes: ["organizational.organization", "deployment.deployment_scope"],
     overridable_attributes: ["deployment.location"],
