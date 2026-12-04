@@ -218,30 +218,33 @@ service, and environment generate the same bucket name, and the second deploymen
 fails. For `aws_s3_bucket`, the pack therefore requires `deployment.deployment_scope`,
 the AWS account alias (see
 [AWS Workload Organization Convention](#aws-workload-organization-convention)), and
-places it first in the name:
+ends the name with the alias and the Region:
 
 ```yaml
 naming_overrides:
   aws_s3_bucket:
     naming_component_order:
-      - deployment.deployment_scope
       - organizational.system
       - functional.service
       - deployment.environment
-      - deployment.location
       - functional.component
-      - functional.resource_type
       - deployment.instance
+      - deployment.deployment_scope
+      - deployment.location
     additional_required_attributes:
       - deployment.deployment_scope
 ```
 
-The remaining components keep the pack's order, and the override inherits the pack's
-separator, casing, abbreviations, and character replacement. The alias is rendered as
-supplied (lowercased, with `_` replaced by `-`); no abbreviation applies to it. For
-example, a `production` `aws_s3_bucket` for the `ingestion` service of the
-`telemetry-platform` system, in the account with alias `acme-data`, generates the valid
-name `acme-data-telemetry-platform-ingestion-prod-aws-s3-bucket`.
+The name starts with the system, like every other name the pack generates, and ends
+with the two components that make it unique beyond one account. It omits
+`functional.resource_type`: a bucket name is only ever a bucket name, and the 63
+characters it allows are scarce. The override inherits the pack's separator, casing,
+abbreviations, and character replacement. The alias is rendered as supplied
+(lowercased, with `_` replaced by `-`); no abbreviation applies to it. For example, a
+`production` `aws_s3_bucket` for the `ingestion` service of the `telemetry-platform`
+system, in the account with alias `acme-data`, generates the valid name
+`telemetry-platform-ingestion-prod-acme-data`. Deployed to `eu-west-1`, it generates
+`telemetry-platform-ingestion-prod-acme-data-eu-west-1`.
 
 - **No alias, no name.** With no resolved `deployment_scope`, the result is invalid and
   no bucket name is generated, because a name without the alias would silently lose
@@ -253,7 +256,7 @@ name `acme-data-telemetry-platform-ingestion-prod-aws-s3-bucket`.
 - **Uniqueness is not verified.** The alias makes a collision unlikely; it cannot prove
   a name is unused. Global uniqueness stays outside Convention Evaluation.
 - **Repetition.** An alias that already contains the environment, such as
-  `acme-data-prod`, repeats it in the name (`acme-data-prod-…-prod-…`). That follows
+  `acme-data-prod`, repeats it in the name (`…-prod-acme-data-prod`). That follows
   from the alias chosen for the account, not from this pack.
 
 Every other resource type is unique within one account, or one account and Region, so
@@ -389,9 +392,9 @@ breaking: they may change the generated name, tags, or validation outcome for
 resources that already exist. Adding `character_replacements` (Specification v1.6)
 changed every generated name containing `_`, including the `Name` tag projected from
 it. Adding the `aws_s3_bucket` and `aws_ssm_parameter` naming overrides changed every
-name generated for those two resource types: a bucket name now starts with the account
-alias and is invalid without one, and a parameter name is now a path instead of a
-`-`-separated name. `aws-workload-default` follows
+name generated for those two resource types: a bucket name now includes the account
+alias, is invalid without one, and no longer includes the resource type; a parameter
+name is now a path instead of a `-`-separated name. `aws-workload-default` follows
 [Semantic Versioning](https://semver.org/), consistent
 with how the abstract Convention Pack concept treats versioning (see
 [`convention-pack.md`](../convention-pack.md#versioning)).

@@ -22,7 +22,8 @@ import { AWS_WORKLOAD_COMPACT } from "./aws-workload-compact.js";
  *   taken from that pack rather than restated.
  *
  * @deprecated Use `aws-workload-compact`, whose `aws_s3_bucket` naming override
- * generates the same bucket names.
+ * includes the account alias in a bucket name only. That bucket name differs from
+ * the one this pack generates.
  */
 export const AWS_WORKLOAD_SCOPED: ConventionPack = deepFreeze({
   ...AWS_WORKLOAD_COMPACT,

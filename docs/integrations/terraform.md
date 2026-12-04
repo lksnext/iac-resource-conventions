@@ -179,7 +179,8 @@ it with the pack the rest of the configuration uses.
 An S3 bucket name must be unique across every AWS account, so the same configuration
 applied in two accounts must not generate the same name. `aws-workload-default` and
 `aws-workload-compact` therefore require the AWS account alias, supplied as
-`deployment_scope`, for an `aws_s3_bucket` and place it first in the name.
+`deployment_scope`, for an `aws_s3_bucket`. The name ends with the alias and the
+Region, and leaves out the resource type.
 
 ```hcl
 data "aws_iam_account_alias" "current" {}
@@ -208,10 +209,9 @@ data "external" "bucket" {
 ```
 
 With the account alias `acme-data`, `result.name` is
-`acme-data-telemetry-platform-ingestion-prod-euw1-s3`. `aws-workload-default` keeps the
-full Region code and resource type: for the same request it generates the 67-character
-`acme-data-telemetry-platform-ingestion-prod-eu-west-1-aws-s3-bucket`, which exceeds the
-63-character bucket limit and is reported invalid.
+`telemetry-platform-ingestion-prod-acme-data-euw1`. `aws-workload-default` keeps the
+full Region code: for the same request it generates
+`telemetry-platform-ingestion-prod-acme-data-eu-west-1`.
 
 - Only an `aws_s3_bucket` name includes the alias. Resources that are unique within
   the account, such as Lambda functions, IAM roles, and DynamoDB tables, keep their
@@ -228,9 +228,10 @@ full Region code and resource type: for the same request it generates the 67-cha
 - A bucket named by an earlier version of these packs gets a new name, which replaces
   the bucket (see
   [Name changes and resource replacement](#name-changes-and-resource-replacement)).
-- The `aws-workload-scoped` pack generates the same bucket name as
-  `aws-workload-compact`, adds the alias to every other name as well, and is
-  deprecated.
+- The deprecated `aws-workload-scoped` pack generates another bucket name,
+  `acme-data-telemetry-platform-ingestion-prod-euw1-s3`, and adds the alias to every
+  other name as well. Moving a bucket from that pack to `aws-workload-compact` renames
+  it.
 
 See
 [`../../specification/convention-packs/aws-workload-default.md#s3-bucket-naming-override`](../../specification/convention-packs/aws-workload-default.md#s3-bucket-naming-override).
@@ -301,9 +302,9 @@ A generated name is an input to the resources it names, so a convention change t
 alters a name can make Terraform replace the resource. Upgrading the CLI is the usual
 trigger: for example, `aws-workload-compact` abbreviates AWS Region codes (`eu-west-1`
 becomes `euw1`), so a name such as `lamassu-dev-eu-west-1-cloudfront-acm` becomes
-`lamassu-dev-euw1-cloudfront-acm`. In the same way, the AWS workload packs now put the
-account alias first in an `aws_s3_bucket` name and render an `aws_ssm_parameter` name
-as a path, so both change on upgrade.
+`lamassu-dev-euw1-cloudfront-acm`. In the same way, the AWS workload packs now include
+the account alias in an `aws_s3_bucket` name, leave out its resource type, and render
+an `aws_ssm_parameter` name as a path, so both change on upgrade.
 
 - **Resources that take a name** — for these AWS resources the provider treats a name
   change as a replacement: `aws_s3_bucket`, `aws_dynamodb_table`, `aws_sqs_queue`,
