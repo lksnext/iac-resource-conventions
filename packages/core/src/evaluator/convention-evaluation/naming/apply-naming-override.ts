@@ -4,6 +4,8 @@ const OVERRIDE_FIELDS: ReadonlySet<string> = new Set<keyof ConventionPackNamingO
   "naming_component_order",
   "separator",
   "prefix",
+  "suffix",
+  "abbreviations",
   "character_replacements",
   "additional_required_attributes",
 ]);
@@ -18,7 +20,7 @@ export interface EffectiveConventionPack {
 
 /**
  * Applies the `naming_overrides` entry whose key equals `resourceType` (Specification
- * v1.7; see
+ * v1.7, with the v1.8 `suffix` and `abbreviations` fields; see
  * `specification/convention-pack.md#resource-type-naming-overrides-specification-v17`).
  */
 export function applyNamingOverride(
@@ -36,7 +38,14 @@ export function applyNamingOverride(
     return { conventionPack, unsupportedOverrideFields: [] };
   }
 
-  const { naming_component_order, separator, prefix, character_replacements } = override;
+  const {
+    naming_component_order,
+    separator,
+    prefix,
+    suffix,
+    abbreviations,
+    character_replacements,
+  } = override;
   const required = conventionPack.required_attributes ?? [];
   const additional = (override.additional_required_attributes ?? []).filter(
     (attribute, index, all) => !required.includes(attribute) && all.indexOf(attribute) === index,
@@ -48,6 +57,8 @@ export function applyNamingOverride(
       ...(naming_component_order === undefined ? {} : { naming_component_order }),
       ...(separator === undefined ? {} : { separator }),
       ...(prefix === undefined ? {} : { prefix }),
+      ...(suffix === undefined ? {} : { suffix }),
+      ...(abbreviations === undefined ? {} : { abbreviations }),
       ...(character_replacements === undefined ? {} : { character_replacements }),
       required_attributes: [...required, ...additional],
     },

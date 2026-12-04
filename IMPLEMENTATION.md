@@ -104,6 +104,11 @@ This is the **implementation foundation** only. As of this writing:
   resource type) is applied in the same directory; `aws-workload-default` and
   `aws-workload-compact` declare one each for `aws_ecr_repository`, `aws_s3_bucket`,
   and `aws_ssm_parameter`.
+  Specification v1.8's `suffix`, `runtime.provider_scope_id` naming component, and
+  override-level `abbreviations` are implemented there and in
+  [`packages/core/src/evaluator/resource-projection/`](packages/core/src/evaluator/resource-projection/);
+  both packs use them to name an `aws_s3_bucket` in the Amazon S3 account regional
+  namespace.
   Label and annotation projection, general normalization, truncation-by-the-evaluator,
   hashing, and global
   uniqueness remain unimplemented. Adapter integration is no longer purely future: `packages/cli`

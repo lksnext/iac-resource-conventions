@@ -121,10 +121,18 @@ export const AWS_WORKLOAD_COMPACT: ConventionPack = deepFreeze({
         "deployment.environment",
         "functional.component",
         "deployment.instance",
-        "deployment.deployment_scope",
+        "runtime.provider_scope_id",
         "deployment.location",
       ],
-      additional_required_attributes: ["deployment.deployment_scope"],
+      suffix: "-an",
+      abbreviations: {
+        "deployment.environment": {
+          production: "prod",
+          staging: "stg",
+          development: "dev",
+        },
+      },
+      additional_required_attributes: ["runtime.provider_scope_id", "deployment.location"],
     },
     aws_ssm_parameter: {
       naming_component_order: [

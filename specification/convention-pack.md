@@ -255,7 +255,10 @@ attributes under different Convention Packs.
 
 Specification v1.7 lets a Convention Pack require further attributes for a specific
 resource type only (see [Resource-type naming
-overrides](#resource-type-naming-overrides-specification-v17)).
+overrides](#resource-type-naming-overrides-specification-v17)). Specification v1.8
+lets it also require `runtime.provider_scope_id`, which is neither a Resource Identity
+nor a Governance Context attribute (see [Provider Scope ID naming
+component](#provider-scope-id-naming-component-specification-v18)).
 
 ## Naming projections
 
@@ -279,13 +282,18 @@ Governance Context attributes are not part of this vocabulary: Governance Contex
 participates only in [Metadata projections](#metadata-projections), never in naming, so
 a naming rule that references a Governance Context attribute is invalid.
 
+Specification v1.8 adds one naming reference that is not a canonical attribute
+reference: `runtime.provider_scope_id` (see [Provider Scope ID naming
+component](#provider-scope-id-naming-component-specification-v18)).
+
 ### Component ordering
 
 `naming_component_order` declares, as an ordered list of canonical attribute
 references, exactly which Resource Identity attributes appear in a generated name, and
 in what order. Rendering order always matches declaration order.
 
-- A reference outside the closed canonical attribute vocabulary is invalid.
+- A reference outside the closed canonical attribute vocabulary is invalid, with one
+  exception since Specification v1.8: `runtime.provider_scope_id`.
 - A reference listed more than once is invalid.
 - An absent optional component (one not listed in [Required
   attributes](#required-attributes)) is omitted from the generated name entirely,
@@ -302,6 +310,8 @@ in what order. Rendering order always matches declaration order.
   evolution principle (see [`README.md#future-evolution`](./README.md#future-evolution)).
   Specification v1.4 adds only a leading literal, [`prefix`](#prefix-specification-v14),
   demonstrated necessary by hierarchical AWS Systems Manager parameter names.
+  Specification v1.8 adds a trailing literal, [`suffix`](#suffix-specification-v18),
+  demonstrated necessary by Amazon S3 account regional bucket names.
 
 ### Separator
 
@@ -421,7 +431,8 @@ before the first naming component. When omitted, its value is the empty string.
 - `prefix` is prepended only to a generated name. When no name is generated (no
   naming components are declared, or a required naming component is absent), there is
   no name to prefix.
-- No other literal is defined: there is no suffix and no literal between components.
+- Specification v1.4 defined no other literal. Specification v1.8 adds
+  [`suffix`](#suffix-specification-v18); there is still no literal between components.
 
 Evidence: an AWS Systems Manager parameter in a hierarchy "must include a leading
 forward slash character (/)" (see `packages/catalog/src/aws/ssm-parameter.ts`). With
@@ -454,7 +465,7 @@ character_replacements:
   abbreviation. It runs after abbreviation, so abbreviation entries keep matching the
   original resolved value, and before casing, so casing also applies to replacement
   output (see [Naming rule execution order](#naming-rule-execution-order)).
-- Replacement never applies to `separator` or `prefix`, which stay verbatim. It never
+- Replacement never applies to `separator`, `prefix`, or `suffix`, which stay verbatim. It never
   changes the resolved Resource Identity, Governance Context, Evaluation Context, or tag
   values (see [Tag projections](#tag-projections)): only the generated name is affected.
 - A component whose value becomes empty is still present: it is not omitted, and its
@@ -512,7 +523,8 @@ naming_overrides:
   attribute.
 - Each value is an **override**. It may declare only these fields:
   `naming_component_order`, `separator`, `prefix`, `character_replacements`, and
-  `additional_required_attributes`. Any other field is invalid.
+  `additional_required_attributes`, and, since Specification v1.8, `suffix` and
+  `abbreviations`. Any other field is invalid.
 - At most one override is selected for a resource: the one whose key equals its
   resolved `functional.resource_type`. When `functional.resource_type` is not resolved,
   or no key equals it, no override is selected and the pack-level fields apply
@@ -520,8 +532,9 @@ naming_overrides:
 - An overriding field replaces the pack-level field of the same name as a whole; the
   two are never merged. An override's `naming_component_order` is the complete order
   for that resource type, and its `character_replacements` is the complete mapping, so
-  `character_replacements: {}` means no replacement. A field the override does not
-  declare keeps its pack-level value.
+  `character_replacements: {}` means no replacement. Its `abbreviations` is likewise the
+  complete mapping, so an attribute it leaves out is not abbreviated for that resource
+  type. A field the override does not declare keeps its pack-level value.
 - An override's `naming_component_order` may be the empty list, in which case no name
   is generated for that resource type (see [Component ordering](#component-ordering)).
 - `additional_required_attributes` lists attributes that are required for that
@@ -537,10 +550,13 @@ naming_overrides:
 - Only the selected override affects a result. An override for another resource type,
   valid or not, never changes it. A key that no evaluated resource uses has no effect,
   so a Convention Pack does not need to know which Resource Definitions exist.
-- `casing`, `abbreviations`, tag projections, identity and governance defaults,
-  override policy, and context authority rules cannot be overridden: they stay
-  pack-wide. `abbreviations` is already keyed by resolved value, so it needs no
-  override.
+- `casing`, tag projections, identity and governance defaults, override policy, and
+  context authority rules cannot be overridden: they stay pack-wide. Specification
+  v1.7 also kept `abbreviations` pack-wide, because it is already keyed by resolved
+  value. Specification v1.8 lets an override declare it, because one resource type may
+  need a value in full that the rest of the pack abbreviates (see the evidence under
+  [Provider Scope ID naming
+  component](#provider-scope-id-naming-component-specification-v18)).
 - An override changes only the generated name, and a tag projected from
   `outputs.name`. It never changes the resolved Resource Identity, Governance Context,
   or any other tag value.
@@ -564,6 +580,68 @@ has to select a pack per resource:
 Those are the fields an override may declare, with `required_attributes` in its
 additive form, `additional_required_attributes`.
 
+### Suffix (Specification v1.8)
+
+`suffix` is a new, optional string a Convention Pack declares to place literal text
+after the last naming component. When omitted, its value is the empty string.
+
+- `suffix` is inserted verbatim: casing, abbreviations, and character replacements
+  never apply to it, the same way they never apply to `separator` or `prefix`.
+- `separator` is not inserted before `suffix`. A pack that wants one includes it in
+  the literal, for example `suffix: "-an"`.
+- `suffix` is appended only to a generated name. When no name is generated (no naming
+  components are declared, or a required naming component is absent), there is no
+  name to append it to.
+- A [resource-type naming
+  override](#resource-type-naming-overrides-specification-v17) may declare `suffix`.
+- There is still no literal between components.
+
+The evidence is the same as for the Provider Scope ID naming component below.
+
+### Provider Scope ID naming component (Specification v1.8)
+
+`runtime.provider_scope_id` is a new naming component reference. It resolves to the
+Provider Scope ID: the provider-generated technical identifier of the deployment
+scope, such as an AWS Account ID, supplied by Runtime Context or Provisioning Context
+(see
+[`context-resolution.md`](./context-resolution.md#deployment-scope-versus-provider-scope-id)).
+
+- It is the only naming component reference outside Resource Identity. It may be
+  listed in `naming_component_order`, in `required_attributes`, and in an override's
+  `additional_required_attributes`. It is invalid anywhere else: it is not a
+  [metadata source reference](#metadata-source-references) or an `abbreviations` key.
+- Only Runtime Context, or its Provisioning Context specialization, supplies it. A
+  Naming Request, an `overrides` block, a Convention Pack default, and the shared
+  contexts cannot, so there is no precedence to resolve.
+- It is classified like any other naming component: an absent optional one is
+  omitted with its separator, and an absent required one prevents a name from being
+  generated and is reported as an unresolved required attribute.
+- No abbreviation applies to it, because `abbreviations` is keyed by canonical
+  attribute references. Character replacement and casing apply to its value as to any
+  other component.
+- The Provider Scope ID is still not part of Resource Identity. It appears in a
+  Convention Result only inside the generated name, and a tag projected from
+  `outputs.name`.
+
+A Provider Scope ID should still not normally be part of a generated name: it is
+opaque and provider-specific, and a logical `deployment.deployment_scope` remains the
+right component for a name a person chooses. A Convention Pack lists
+`runtime.provider_scope_id` only when the platform itself requires that identifier in
+the name.
+
+Evidence: Amazon S3 recommends creating general purpose buckets in the account
+regional namespace, where only the owning account can create a name. AWS fixes the
+structure of such a name: "a bucket name prefix that you create, and a suffix that
+contains your 12-digit AWS account ID, the AWS Region code, and ends with `-an`", and
+"you must specify the full AWS Region code" (see
+[General purpose bucket naming rules](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html)
+and
+[Namespaces for general purpose buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/gpbucketnamespaces.html)).
+No Convention Pack could render it: the Account ID is not a Resource Identity
+attribute; a name could not end with the literal `-an`; and `aws-workload-compact`
+abbreviates Region codes for the whole pack, which a naming override could not undo
+for `aws_s3_bucket` alone.
+
 ### Naming rule execution order
 
 Every step below uses the resource's **effective** naming fields: the pack-level
@@ -578,7 +656,9 @@ sequence, in this exact order, for every reference declared by
 `naming_component_order`:
 
 1. **Resolve** each canonical attribute reference against the resolved Resource
-   Identity.
+   Identity, and `runtime.provider_scope_id` against the Provider Scope ID (see
+   [Provider Scope ID naming
+   component](#provider-scope-id-naming-component-specification-v18)).
 2. **Classify** each resolved reference: present; absent and optional (omit it and its
    surrounding separator in step 6); or absent and required (see [Required
    attributes](#required-attributes)) — in which case name generation fails for this
@@ -594,8 +674,8 @@ sequence, in this exact order, for every reference declared by
    value (see [Casing](#casing)).
 6. **Omit** every absent-and-optional component from the sequence.
 7. **Join** the remaining, ordered per-component values using `separator` (see
-   [Separator](#separator)), then prepend `prefix`, if declared (see
-   [Prefix](#prefix-specification-v14)).
+   [Separator](#separator)), then prepend `prefix` and append `suffix`, if declared
+   (see [Prefix](#prefix-specification-v14) and [Suffix](#suffix-specification-v18)).
 8. The joined string is the resource's generated name, validated against the resource's
    Resource Definition constraints exactly as already described in
    [`convention-result.md`](./convention-result.md#convention-evaluation-pipeline).
@@ -608,19 +688,21 @@ Specification v1.1 does not change the validation step in point 8, and does not 
 every Resource Definition constraint in it executable — see [Specification v1.1
 Non-Goals](./README.md#specification-v11-non-goals). Specification v1.6 adds step 4
 without reordering any other step. Specification v1.7 changes no step: it only selects
-the effective fields the steps use.
+the effective fields the steps use. Specification v1.8 adds one reference to step 1
+and the suffix to step 7, without adding or reordering a step.
 
 ### Naming fields
 
 | Field | Required | Default | Invalid values |
 | --- | --- | --- | --- |
-| `naming_component_order` | No | No naming components declared; no name is generated | A reference outside the canonical attribute vocabulary; a duplicate reference |
+| `naming_component_order` | No | No naming components declared; no name is generated | A reference that is neither a canonical attribute reference nor `runtime.provider_scope_id`; a duplicate reference |
 | `separator` | No | `""` (components are concatenated directly) | None beyond being a string |
 | `casing` | No | `preserve` | Any value other than `preserve`, `lower`, or `upper` |
 | `abbreviations` | No | No abbreviation applies to any component | An outer key outside the canonical attribute vocabulary |
 | `prefix` | No | `""` (nothing is prepended) | None beyond being a string |
+| `suffix` | No | `""` (nothing is appended) | None beyond being a string |
 | `character_replacements` | No | No replacement applies | A key that is not exactly one Unicode code point; a value that is not a string |
-| `naming_overrides` | No | No override applies to any resource type | An override field other than `naming_component_order`, `separator`, `prefix`, `character_replacements`, or `additional_required_attributes`; an overriding field that is invalid by its pack-level rule |
+| `naming_overrides` | No | No override applies to any resource type | An override field other than `naming_component_order`, `separator`, `prefix`, `suffix`, `abbreviations`, `character_replacements`, or `additional_required_attributes`; an overriding field that is invalid by its pack-level rule |
 
 ### Naming rule examples
 
@@ -855,6 +937,65 @@ No override is declared for `aws_iam_role`, so the pack-level fields apply. If
 `deployment.deployment_scope` were not resolved, the `aws_s3_bucket` resource would
 get no name, and `deployment.deployment_scope` would be reported as an unresolved
 required attribute; the other two names would be unchanged.
+
+**Provider-mandated suffix** — an override ends one resource type's name with the
+Provider Scope ID, the full location, and a literal. Its own `abbreviations` replaces
+the pack-level mapping, so the location is not abbreviated in that name:
+
+```yaml
+naming_component_order:
+  - organizational.system
+  - functional.service
+  - deployment.environment
+  - deployment.location
+  - functional.resource_type
+separator: "-"
+casing: lower
+abbreviations:
+  deployment.environment:
+    production: prod
+  deployment.location:
+    eu-west-1: euw1
+  functional.resource_type:
+    aws_iam_role: role
+character_replacements:
+  "_": "-"
+naming_overrides:
+  aws_s3_bucket:
+    naming_component_order:
+      - organizational.system
+      - functional.service
+      - deployment.environment
+      - runtime.provider_scope_id
+      - deployment.location
+    suffix: "-an"
+    abbreviations:
+      deployment.environment:
+        production: prod
+    additional_required_attributes:
+      - runtime.provider_scope_id
+      - deployment.location
+
+organizational:
+  system: telemetry-platform
+deployment:
+  environment: production
+  location: eu-west-1
+functional:
+  service: data_ingestion
+
+# Runtime Context
+provider_scope_id: "123456789012"
+```
+
+| Resolved `functional.resource_type` | Generated name |
+| --- | --- |
+| `aws_iam_role` | `telemetry-platform-data-ingestion-prod-euw1-role` |
+| `aws_s3_bucket` | `telemetry-platform-data-ingestion-prod-123456789012-eu-west-1-an` |
+
+If Runtime Context supplied no Provider Scope ID, the `aws_s3_bucket` resource would
+get no name, and `runtime.provider_scope_id` would be reported as an unresolved
+required attribute; the `aws_iam_role` name would be unchanged.
 
 ## Metadata projections
 

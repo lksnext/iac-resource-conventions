@@ -176,14 +176,15 @@ it with the pack the rest of the configuration uses.
 
 ### Globally unique names (S3 buckets)
 
-An S3 bucket name must be unique across every AWS account, so the same configuration
-applied in two accounts must not generate the same name. `aws-workload-default` and
-`aws-workload-compact` therefore require the AWS account alias, supplied as
-`deployment_scope`, for an `aws_s3_bucket`. The name ends with the alias and the
-Region, and leaves out the resource type.
+An S3 bucket name must be unique across every AWS account. AWS recommends creating
+buckets in the account regional namespace, where only your account can create a name,
+and fixes the end of such a name: `-<account ID>-<Region>-an`. `aws-workload-default`
+and `aws-workload-compact` generate that name for an `aws_s3_bucket`. They need the
+AWS Account ID, supplied as `runtime_context.provider_scope_id`, and the Region,
+supplied as `location`.
 
 ```hcl
-data "aws_iam_account_alias" "current" {}
+data "aws_caller_identity" "current" {}
 
 data "external" "bucket" {
   program = ["iac-conventions", "terraform-external"]
@@ -198,40 +199,52 @@ data "external" "bucket" {
       evaluation_context = {
         shared_organizational_context = { system = "telemetry-platform" }
         shared_deployment_context = {
-          environment      = "production"
-          location         = "eu-west-1"
-          deployment_scope = data.aws_iam_account_alias.current.account_alias
+          environment = "production"
+          location    = "eu-west-1"
+        }
+        runtime_context = {
+          provider_scope_id = data.aws_caller_identity.current.account_id
         }
       }
     })
   }
 }
+
+resource "aws_s3_bucket" "ingestion" {
+  bucket           = data.external.bucket.result.name
+  bucket_namespace = "account-regional"
+}
 ```
 
-With the account alias `acme-data`, `result.name` is
-`telemetry-platform-ingestion-prod-acme-data-euw1`. `aws-workload-default` keeps the
-full Region code: for the same request it generates
-`telemetry-platform-ingestion-prod-acme-data-eu-west-1`.
+In account `123456789012`, `result.name` is
+`telemetry-platform-ingestion-prod-123456789012-eu-west-1-an`. Both packs generate the
+same name: AWS requires the full Region code, so `aws-workload-compact` does not
+abbreviate it in a bucket name.
 
-- Only an `aws_s3_bucket` name includes the alias. Resources that are unique within
-  the account, such as Lambda functions, IAM roles, and DynamoDB tables, keep their
-  names, and the same `deployment_scope` can stay in the shared context for all of
-  them.
-- Without a `deployment_scope`, the result is invalid (`result.valid` is `"false"`)
-  and `result.name` is empty, rather than falling back to a name without the alias.
-- A bucket name is limited to 63 characters and an alias may itself be that long, so a
-  long alias makes the result invalid with a `max-length` failure. Nothing is truncated.
-- The alias makes a collision unlikely; the library cannot check that a bucket name is
-  unused.
-- The data source needs an account alias to exist. If the account has none, pass a
-  stable logical name for the account from a variable instead.
-- A bucket named by an earlier version of these packs gets a new name, which replaces
-  the bucket (see
+- Set `bucket_namespace = "account-regional"` on the bucket; it needs an AWS provider
+  version that supports that argument. AWS rejects a name ending in `-an` for a bucket
+  in the shared global namespace, and the library only generates the name.
+- `location` must be the Region the bucket is created in, and `provider_scope_id` the
+  ID of the account that creates it. The library renders both as supplied and cannot
+  check them.
+- Only an `aws_s3_bucket` name includes the account ID. Resources that are unique
+  within the account, such as Lambda functions, IAM roles, and DynamoDB tables, keep
+  their names, and the same `runtime_context` can be sent for all of them.
+- Without a `provider_scope_id` or a `location`, the result is invalid
+  (`result.valid` is `"false"`) and `result.name` is empty.
+- A bucket name is limited to 63 characters. In `eu-west-1` the suffix uses 26 of
+  them, which leaves 37 for the system, service, environment, component, and
+  instance; a longer Region code such as `ap-southeast-2` leaves 32. A longer name
+  makes the result invalid with a `max-length` failure. Nothing is truncated.
+- AWS does not offer the account regional namespace in Middle East (Bahrain) and
+  Middle East (UAE), so these packs cannot name a bucket there.
+- A bucket named by an earlier version of these packs gets a new name and moves to
+  another namespace, which replaces the bucket (see
   [Name changes and resource replacement](#name-changes-and-resource-replacement)).
-- The deprecated `aws-workload-scoped` pack generates another bucket name,
-  `acme-data-telemetry-platform-ingestion-prod-euw1-s3`, and adds the alias to every
-  other name as well. Moving a bucket from that pack to `aws-workload-compact` renames
-  it.
+- The deprecated `aws-workload-scoped` pack generates another bucket name, in the
+  shared global namespace: `acme-data-telemetry-platform-ingestion-prod-euw1-s3`,
+  with the account alias first. It adds the alias to every other name as well. Moving
+  a bucket from that pack to `aws-workload-compact` renames it.
 
 See
 [`../../specification/convention-packs/aws-workload-default.md#s3-bucket-naming-override`](../../specification/convention-packs/aws-workload-default.md#s3-bucket-naming-override).
@@ -302,9 +315,9 @@ A generated name is an input to the resources it names, so a convention change t
 alters a name can make Terraform replace the resource. Upgrading the CLI is the usual
 trigger: for example, `aws-workload-compact` abbreviates AWS Region codes (`eu-west-1`
 becomes `euw1`), so a name such as `lamassu-dev-eu-west-1-cloudfront-acm` becomes
-`lamassu-dev-euw1-cloudfront-acm`. In the same way, the AWS workload packs now include
-the account alias in an `aws_s3_bucket` name, leave out its resource type, and render
-an `aws_ssm_parameter` name as a path, so both change on upgrade.
+`lamassu-dev-euw1-cloudfront-acm`. In the same way, the AWS workload packs now name an
+`aws_s3_bucket` in the account regional namespace and render an `aws_ssm_parameter`
+name as a path, so both change on upgrade.
 
 - **Resources that take a name** — for these AWS resources the provider treats a name
   change as a replacement: `aws_s3_bucket`, `aws_dynamodb_table`, `aws_sqs_queue`,

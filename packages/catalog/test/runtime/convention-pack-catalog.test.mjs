@@ -182,10 +182,14 @@ test("aws-workload-default: S3 bucket override matches the artifact's resource-t
       "deployment.environment",
       "functional.component",
       "deployment.instance",
-      "deployment.deployment_scope",
+      "runtime.provider_scope_id",
       "deployment.location",
     ],
-    additional_required_attributes: ["deployment.deployment_scope"],
+    suffix: "-an",
+    abbreviations: {
+      "deployment.environment": { production: "prod", staging: "stg", development: "dev" },
+    },
+    additional_required_attributes: ["runtime.provider_scope_id", "deployment.location"],
   });
 });
 

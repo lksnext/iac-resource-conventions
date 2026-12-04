@@ -45,6 +45,7 @@ export type {
   Location,
   MetadataSourceReference,
   NamingCasing,
+  NamingComponentReference,
   NamingRequest,
   NamingRequestDeployment,
   NamingRequestFunctional,

@@ -37,6 +37,12 @@ export const CANONICAL_RESOURCE_IDENTITY_ATTRIBUTES: ReadonlySet<CanonicalResour
   ]);
 
 /**
+ * The one naming component reference outside Resource Identity (Specification v1.8; see
+ * specification/convention-pack.md#provider-scope-id-naming-component-specification-v18).
+ */
+export const PROVIDER_SCOPE_ID_REFERENCE = "runtime.provider_scope_id";
+
+/**
  * The closed metadata source reference vocabulary (Specification v1.3; see
  * specification/convention-pack.md#metadata-source-references).
  */

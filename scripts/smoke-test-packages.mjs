@@ -223,7 +223,8 @@ console.log("core+catalog smoke OK:", result.outputs.name);
     },
     evaluation_context: {
       shared_organizational_context: { system: "telemetry-platform" },
-      shared_deployment_context: { environment: "production", deployment_scope: "acme-data" },
+      shared_deployment_context: { environment: "production", location: "eu-west-1" },
+      runtime_context: { provider_scope_id: "123456789012" },
     },
   });
   const invalidResult = runCli(

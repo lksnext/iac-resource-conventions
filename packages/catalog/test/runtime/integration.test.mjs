@@ -109,8 +109,22 @@ test("integration: a catalog-looked-up ConventionPack and ResourceDefinition can
 /** Resource types whose 32-character limit the fixture's system and service exceed. */
 const TOO_LONG_FOR_FIXTURE = ["aws_lb"];
 
-/** The account alias is named only by aws_s3_bucket, which requires it. */
-const FIXTURE_DEPLOYMENT_CONTEXT = { environment: "production", deployment_scope: "acme-data" };
+const ACCOUNT_ID = "123456789012";
+const FIXTURE_BUCKET_NAME = "telemetry-platform-ingestion-prod-123456789012-eu-west-1-an";
+
+/** Only an aws_s3_bucket name needs the account ID and a Region; the other fixture names omit a Region. */
+function fixtureContext(resourceType) {
+  const isBucket = resourceType === "aws_s3_bucket";
+
+  return {
+    shared_organizational_context: { system: "telemetry-platform" },
+    shared_deployment_context: {
+      environment: "production",
+      ...(isBucket ? { location: "eu-west-1" } : {}),
+    },
+    ...(isBucket ? { runtime_context: { provider_scope_id: ACCOUNT_ID } } : {}),
+  };
+}
 
 function evaluateDefault(resourceType, service = "ingestion") {
   return evaluate({
@@ -120,10 +134,7 @@ function evaluateDefault(resourceType, service = "ingestion") {
       functional: { service },
     },
     convention_pack: getConventionPack("aws-workload-default"),
-    evaluation_context: {
-      shared_organizational_context: { system: "telemetry-platform" },
-      shared_deployment_context: FIXTURE_DEPLOYMENT_CONTEXT,
-    },
+    evaluation_context: fixtureContext(resourceType),
     resource_definition: getResourceDefinition(resourceType),
   });
 }
@@ -136,10 +147,7 @@ function evaluateCompact(resourceType, service = "ingestion") {
       functional: { service },
     },
     convention_pack: getConventionPack("aws-workload-compact"),
-    evaluation_context: {
-      shared_organizational_context: { system: "telemetry-platform" },
-      shared_deployment_context: FIXTURE_DEPLOYMENT_CONTEXT,
-    },
+    evaluation_context: fixtureContext(resourceType),
     resource_definition: getResourceDefinition(resourceType),
   });
 }
@@ -153,10 +161,7 @@ function evaluateTagged(resourceType, governance) {
       governance,
     },
     convention_pack: getConventionPack("aws-workload-compact"),
-    evaluation_context: {
-      shared_organizational_context: { system: "telemetry-platform" },
-      shared_deployment_context: FIXTURE_DEPLOYMENT_CONTEXT,
-    },
+    evaluation_context: fixtureContext(resourceType),
     resource_definition: getResourceDefinition(resourceType),
   });
 }
@@ -195,7 +200,7 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_kms_key: "telemetry-platform-ingestion-prod-aws-kms-key",
     aws_lambda_function: "telemetry-platform-ingestion-prod-aws-lambda-function",
     aws_lb: "telemetry-platform-ingestion-prod-aws-lb",
-    aws_s3_bucket: "telemetry-platform-ingestion-prod-acme-data",
+    aws_s3_bucket: FIXTURE_BUCKET_NAME,
     aws_secretsmanager_secret: "telemetry-platform-ingestion-prod-aws-secretsmanager-secret",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-aws-sqs-queue",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
@@ -233,7 +238,7 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_kms_key: "telemetry-platform-ingestion-prod-kms",
     aws_lambda_function: "telemetry-platform-ingestion-prod-lambda",
     aws_lb: "telemetry-platform-ingestion-prod-lb",
-    aws_s3_bucket: "telemetry-platform-ingestion-prod-acme-data",
+    aws_s3_bucket: FIXTURE_BUCKET_NAME,
     aws_secretsmanager_secret: "telemetry-platform-ingestion-prod-secret",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-sqs",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
@@ -750,14 +755,16 @@ test("integration: aws-workload-default reproduces the artifact's worked tag exa
   });
 });
 
-test("integration: the AWS workload packs leave the resource type out of an aws_s3_bucket name", () => {
+test("integration: both AWS workload packs name an aws_s3_bucket in the account regional namespace", () => {
   const compact = evaluateCompact("aws_s3_bucket");
   const defaultResult = evaluateDefault("aws_s3_bucket");
 
-  assert.equal(compact.outputs.name, "telemetry-platform-ingestion-prod-acme-data");
+  assert.equal(compact.outputs.name, FIXTURE_BUCKET_NAME);
   assert.equal(compact.validation.valid, true);
-  assert.equal(defaultResult.outputs.name, compact.outputs.name);
+  assert.equal(defaultResult.outputs.name, FIXTURE_BUCKET_NAME);
   assert.equal(defaultResult.validation.valid, true);
+  assert.equal(JSON.stringify(compact.resource_identity).includes(ACCOUNT_ID), false);
+  assert.equal(JSON.stringify(compact.outputs.metadata).includes(ACCOUNT_ID), false);
 });
 
 function evaluateScoped(
@@ -836,29 +843,53 @@ test("integration: aws-workload-scoped keeps the alias in every other name, incl
   );
 });
 
-test("integration: the AWS workload packs end an aws_s3_bucket name with the account alias and Region", () => {
-  const compact = evaluateScoped("acme-data", "aws_s3_bucket", "aws-workload-compact");
-  const defaultResult = evaluateScoped("acme-data", "aws_s3_bucket", "aws-workload-default");
+function evaluateBucket(
+  convention,
+  { accountId = ACCOUNT_ID, location = "eu-west-1", service = "ingestion" } = {},
+) {
+  return evaluate({
+    naming_request: {
+      convention,
+      resource_type: "aws_s3_bucket",
+      functional: { service },
+    },
+    convention_pack: getConventionPack(convention),
+    evaluation_context: {
+      shared_organizational_context: { system: "telemetry-platform" },
+      shared_deployment_context: {
+        environment: "production",
+        deployment_scope: "acme-data",
+        ...(location === null ? {} : { location }),
+      },
+      ...(accountId === null ? {} : { runtime_context: { provider_scope_id: accountId } }),
+    },
+    resource_definition: getResourceDefinition("aws_s3_bucket"),
+  });
+}
 
-  assert.equal(compact.outputs.name, "telemetry-platform-ingestion-prod-acme-data-euw1");
-  assert.equal(compact.validation.valid, true);
-  assert.equal(defaultResult.outputs.name, "telemetry-platform-ingestion-prod-acme-data-eu-west-1");
-  assert.equal(defaultResult.validation.valid, true);
-  assert.equal(
-    evaluateScoped("acme-analytics", "aws_s3_bucket", "aws-workload-compact").outputs.name,
-    "telemetry-platform-ingestion-prod-acme-analytics-euw1",
-  );
-  assert.deepEqual(compact.outputs.metadata, evaluateScoped("acme-data").outputs.metadata);
-});
+const BASE_AWS_PACKS = ["aws-workload-default", "aws-workload-compact"];
 
-test("integration: the AWS workload packs report an aws_s3_bucket name that a long alias pushes past 63 characters", () => {
-  for (const convention of ["aws-workload-default", "aws-workload-compact"]) {
-    const result = evaluateScoped(
-      "acme-data-platform-production-account",
-      "aws_s3_bucket",
+test("integration: the AWS workload packs end an aws_s3_bucket name with the account ID, the full Region code, and -an", () => {
+  for (const convention of BASE_AWS_PACKS) {
+    assert.equal(evaluateBucket(convention).outputs.name, FIXTURE_BUCKET_NAME, convention);
+    assert.equal(
+      evaluateBucket(convention, { accountId: "210987654321", location: "us-gov-west-1" }).outputs
+        .name,
+      "telemetry-platform-ingestion-prod-210987654321-us-gov-west-1-an",
       convention,
     );
+  }
+  assert.deepEqual(
+    evaluateBucket("aws-workload-compact").outputs.metadata,
+    evaluateScoped("acme-data").outputs.metadata,
+  );
+});
 
+test("integration: the AWS workload packs report an aws_s3_bucket name longer than 63 characters", () => {
+  for (const convention of BASE_AWS_PACKS) {
+    const result = evaluateBucket(convention, { service: "ingestion-pipeline" });
+
+    assert.equal(result.outputs.name.length, 68, convention);
     assert.deepEqual(
       result.validation.failures.map((failure) => failure.code),
       ["max-length"],
@@ -867,17 +898,18 @@ test("integration: the AWS workload packs report an aws_s3_bucket name that a lo
   }
 });
 
-test("integration: the AWS workload packs require the account alias for an aws_s3_bucket only", () => {
-  for (const convention of ["aws-workload-default", "aws-workload-compact"]) {
-    const bucket = evaluateScoped(undefined, "aws_s3_bucket", convention);
+test("integration: the AWS workload packs require the account ID and a Region for an aws_s3_bucket only", () => {
+  const unresolved = (result) =>
+    result.validation.failures.map((failure) => failure.message.match(/"([^"]+)"/)[1]);
 
-    assert.equal(bucket.outputs.name, undefined, convention);
-    assert.ok(
-      bucket.validation.failures.some((failure) =>
-        failure.message.includes("deployment.deployment_scope"),
-      ),
-      JSON.stringify(bucket.validation.failures),
-    );
+  for (const convention of BASE_AWS_PACKS) {
+    const noAccount = evaluateBucket(convention, { accountId: null });
+    const noRegion = evaluateBucket(convention, { location: null });
+
+    assert.equal(noAccount.outputs.name, undefined, convention);
+    assert.deepEqual(unresolved(noAccount), ["runtime.provider_scope_id"], convention);
+    assert.equal(noRegion.outputs.name, undefined, convention);
+    assert.deepEqual(unresolved(noRegion), ["deployment.location"], convention);
     assert.equal(evaluateScoped(undefined, "aws_iam_role", convention).validation.valid, true);
   }
   assert.equal(

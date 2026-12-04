@@ -11,11 +11,12 @@ convention: aws-workload-scoped
 
 > **Deprecated.** [`aws-workload-compact`](./aws-workload-compact.md) and
 > [`aws-workload-default`](./aws-workload-default.md#s3-bucket-naming-override) now
-> include the account alias in an `aws_s3_bucket` name through a resource-type naming
-> override, so a Naming Request no longer has to select a pack per resource. The
-> bucket name they generate differs from this pack's: it ends with the alias and the
-> Region, and omits the resource type. This pack remains available and keeps
-> generating the same names; it is planned for removal in a later release.
+> name an `aws_s3_bucket` in the Amazon S3 account regional namespace through a
+> resource-type naming override, so a Naming Request no longer has to select a pack
+> per resource. The bucket name they generate differs from this pack's: it ends with
+> the AWS Account ID, the full Region code, and `-an`, and has no account alias. This
+> pack remains available and keeps generating the same names; it is planned for
+> removal in a later release.
 
 This document describes `aws-workload-scoped`'s policy conceptually. It does not
 define YAML, JSON, or any machine-readable representation (see
@@ -25,10 +26,10 @@ define YAML, JSON, or any machine-readable representation (see
 
 Most AWS resource names only need to be unique within one account, or one account and
 Region, so the account itself already separates them. A few do not: a general purpose
-`aws_s3_bucket` name must be unique across every AWS account in a partition. Under
-[`aws-workload-compact`](./aws-workload-compact.md), two accounts that deploy the same
-system, service, and environment generate the same bucket name, and the second
-deployment fails.
+`aws_s3_bucket` name must be unique across every AWS account in a partition. When this
+pack was added, [`aws-workload-compact`](./aws-workload-compact.md) generated the same
+bucket name for two accounts that deployed the same system, service, and environment,
+and the second deployment failed.
 
 `aws-workload-scoped` adds `deployment.deployment_scope` to the name. For this pack's
 Organization Convention, `deployment_scope` is the AWS account alias (see
@@ -43,9 +44,10 @@ It is a separate pack, not a change to an existing one, for two reasons:
   every resource type it names, so it could not include the account alias for some
   resource types only. Specification v1.7 allows that (see
   [`convention-pack.md#resource-type-naming-overrides-specification-v17`](../convention-pack.md#resource-type-naming-overrides-specification-v17)),
-  and `aws-workload-compact` and `aws-workload-default` now declare such an override
-  for `aws_s3_bucket`. That is why this pack is deprecated: including the alias in
-  every name repeats what the account already provides and uses up scarce name length.
+  and `aws-workload-compact` and `aws-workload-default` now declare an override for
+  `aws_s3_bucket` that makes its name unique beyond one account. That is why this
+  pack is deprecated: including the alias in every name repeats what the account
+  already provides and uses up scarce name length.
 
 It composes the same AWS Platform Convention, AWS Workload Organization Convention, and
 Internal Workload Deployment Convention as `aws-workload-default`.
@@ -143,7 +145,8 @@ to the `aws_ecr_repository` one, so the `aws_s3_bucket` and `aws_ssm_parameter`
 overrides added to `aws-workload-compact` do not apply to it. Moving an existing
 `aws_s3_bucket` from this pack to `aws-workload-compact` renames it, for example from
 `acme-data-telemetry-platform-ingestion-prod-euw1-s3` to
-`telemetry-platform-ingestion-prod-acme-data-euw1`.
+`telemetry-platform-ingestion-prod-123456789012-eu-west-1-an`, and moves it from the
+shared global namespace to the account regional namespace.
 `aws-workload-scoped` follows [Semantic Versioning](https://semver.org/).
 
 ## Relationship with the Specification
