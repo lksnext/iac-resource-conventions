@@ -365,24 +365,29 @@ Findings:
 
 ### ECR repository (`aws_ecr_repository`)
 
-Amazon ECR private repositories store container images and OCI-compatible artifacts.
-The ECR API permits a repository name to include slash-delimited namespaces, such as
-`project-a/nginx-web-app`, and documents a 2–256 character lowercase name grammar.
-The catalog models the executable length, character, and initial-character
-constraints; the API's segment-level separator grammar is more specific than the
-current Resource Definition model can express.
+An Amazon ECR private repository stores container images and OCI-compatible artifacts.
+Its name may include slash-delimited namespaces, such as `project-a/nginx-web-app`.
+Its constraints are cited in
+[`packages/catalog/src/aws/ecr-repository.ts`](../../packages/catalog/src/aws/ecr-repository.ts).
 
 | Resource type | Name | Notes |
 | --- | --- | --- |
-| `aws_ecr_repository` | 2–256 characters; lowercase letters, digits, `. _ - /` | Unique per account and Region; supports namespaces. |
+| `aws_ecr_repository` | 2–256 characters; lowercase letters, digits, `. _ - /` | Unique per account and Region; must begin and end with a letter or digit. |
 
-`aws-workload-default` and `aws-workload-compact` use a v1.7 resource-type naming
-override to produce `<organizational.system>/<functional.service>[/<functional.component>]`,
-for example `cloud/backend` or `cloud/backend/api`. Environment remains required by
-the packs and is still tagged, but is not part of the repository name. This keeps the
-same repository path usable across environments in one account and Region. The scope
-is one repository per image repository/purpose; image tags and digests identify image
-versions within that repository.
+Findings:
+
+- **Separator grammar (gap).** The published pattern also forbids an empty path
+  segment, a segment that begins or ends with a separator, and separator runs other
+  than `__` and repeated `-`. No constraint represents a rule between adjacent
+  characters, so `a//b` and `a..b` are not reported.
+- **Leading digit.** The API reference says a name "must start with a letter", while
+  its pattern allows a digit. The pattern is modeled.
+- **Naming.** `aws-workload-default` and `aws-workload-compact` declare a
+  Specification v1.7 naming override for this resource type:
+  `<organizational.system>/<functional.service>[/<functional.component>]`, for example
+  `cloud/backend` or `cloud/backend/api`. `deployment.environment` stays required and
+  tagged, but is not part of the name, so one repository can hold the images that
+  every environment deploys.
 
 ### Tag constraints (AWS)
 
@@ -408,6 +413,8 @@ Five services document different limits, declared separately in the same file:
 CloudFront and CloudWatch Logs publish the shared pattern, so their entries use the
 shared constraints. KMS and Secrets Manager publish only the key and value lengths and
 otherwise defer to the general AWS tag requirements, so their character set is Derived.
+ECR publishes only the maximum key and value lengths and the 50-tag limit, so its
+character set is Derived too.
 `aws_iam_openid_connect_provider` uses the IAM constraints. `aws_cognito_user_pool_client`
 and `aws_kms_alias` cannot be tagged and declare no `tag_constraints`.
 

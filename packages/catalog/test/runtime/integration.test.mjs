@@ -304,7 +304,7 @@ test("integration: AWS workload packs name ECR repositories by system, service, 
   );
 });
 
-test("integration: aws_ecr_repository validates the documented name length and alphabet", () => {
+test("integration: aws_ecr_repository validates its name length, alphabet, and first and last characters", () => {
   const result = evaluateDefault("aws_ecr_repository");
   const definition = getResourceDefinition("aws_ecr_repository");
 
@@ -317,6 +317,9 @@ test("integration: aws_ecr_repository validates the documented name length and a
     "character-constraint",
     "starts-with",
   ]);
+  for (const name of ["cloud/backend-", "cloud/backend/"]) {
+    assert.deepEqual(failureCodes(evaluateLiteralName("aws_ecr_repository", name)), ["ends-with"]);
+  }
   assert.ok(
     evaluateLiteralName("aws_ecr_repository", "a".repeat(257)).validation.failures.some(
       (failure) => failure.code === "max-length",
@@ -793,6 +796,14 @@ test("integration: aws-workload-scoped is invalid without a deployment_scope", (
     ),
     JSON.stringify(result.validation.failures),
   );
+});
+
+test("integration: aws-workload-scoped names an aws_ecr_repository without the account alias, which it still requires", () => {
+  const result = evaluateScoped("acme-data", "aws_ecr_repository");
+
+  assert.equal(result.outputs.name, "telemetry-platform/ingestion");
+  assert.equal(result.validation.valid, true);
+  assert.equal(evaluateScoped(undefined, "aws_ecr_repository").validation.valid, false);
 });
 
 test("integration: aws-workload-scoped reports an aws_s3_bucket name that a long alias pushes past 63 characters", () => {

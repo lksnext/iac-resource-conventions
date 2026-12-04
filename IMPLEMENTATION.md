@@ -101,8 +101,8 @@ This is the **implementation foundation** only. As of this writing:
   [`packages/core/src/evaluator/convention-evaluation/naming/`](packages/core/src/evaluator/convention-evaluation/naming/),
   and `aws-workload-default` and `aws-workload-compact` declare `{ "_": "-" }`.
   Specification v1.7's `naming_overrides` (a different naming projection for one
-  resource type) is applied in the same directory; no catalog Convention Pack declares
-  one yet.
+  resource type) is applied in the same directory; `aws-workload-default` and
+  `aws-workload-compact` declare one for `aws_ecr_repository`.
   Label and annotation projection, general normalization, truncation-by-the-evaluator,
   hashing, and global
   uniqueness remain unimplemented. Adapter integration is no longer purely future: `packages/cli`
