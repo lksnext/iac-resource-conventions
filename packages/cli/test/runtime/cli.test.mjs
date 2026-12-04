@@ -162,7 +162,7 @@ test("evaluate: a v1.2 max_length violation still completes with exit 0 and a do
     },
     evaluation_context: {
       shared_organizational_context: { system: "telemetry-platform" },
-      shared_deployment_context: { environment: "production" },
+      shared_deployment_context: { environment: "production", deployment_scope: "acme-data" },
     },
   });
 

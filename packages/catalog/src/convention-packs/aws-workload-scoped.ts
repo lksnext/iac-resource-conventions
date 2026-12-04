@@ -15,12 +15,29 @@ import { AWS_WORKLOAD_COMPACT } from "./aws-workload-compact.js";
  *   plus `deployment.deployment_scope`.
  * - `naming_component_order` — "Naming projection": that of `aws-workload-compact`,
  *   preceded by `deployment.deployment_scope`.
+ * - `naming_overrides` — "ECR repository naming override" only, so the pack keeps
+ *   generating the names it generated before `aws-workload-compact` gained its
+ *   `aws_s3_bucket` and `aws_ssm_parameter` overrides.
  * - every other field except `id` — identical to `aws-workload-compact`, so it is
  *   taken from that pack rather than restated.
+ *
+ * @deprecated Use `aws-workload-compact`, whose `aws_s3_bucket` naming override
+ * generates the same bucket names.
  */
 export const AWS_WORKLOAD_SCOPED: ConventionPack = deepFreeze({
   ...AWS_WORKLOAD_COMPACT,
   id: "aws-workload-scoped",
+  naming_overrides: {
+    aws_ecr_repository: {
+      naming_component_order: [
+        "organizational.system",
+        "functional.service",
+        "functional.component",
+      ],
+      separator: "/",
+      additional_required_attributes: ["functional.service"],
+    },
+  },
   required_attributes: [
     ...(AWS_WORKLOAD_COMPACT.required_attributes ?? []),
     "deployment.deployment_scope",

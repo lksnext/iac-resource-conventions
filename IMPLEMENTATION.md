@@ -44,10 +44,10 @@ This is the **implementation foundation** only. As of this writing:
   `azure_log_analytics_workspace`, `azure_compute_gallery`) — and an executable
   Convention Pack Catalog (Milestone 4.2, extended by the Azure portability
   slice) — a `getConventionPack` / `listConventionPackIds` lookup API over seven packs,
-  `aws-workload-default`, `aws-workload-compact`, `aws-workload-scoped`,
-  `aws-ssm-parameter-path`,
-  `azure-workload-default`, `azure-workload-compact`, and
-  `azure-workload-underscore`. See [Milestones](#milestones) below,
+  `aws-workload-default`, `aws-workload-compact`,
+  `azure-workload-default`, `azure-workload-compact`,
+  `azure-workload-underscore`, and the deprecated `aws-workload-scoped` and
+  `aws-ssm-parameter-path`. See [Milestones](#milestones) below,
   [`docs/architecture/resource-definition-catalog.md`](docs/architecture/resource-definition-catalog.md),
   and
   [`docs/architecture/convention-pack-catalog.md`](docs/architecture/convention-pack-catalog.md).
@@ -102,7 +102,8 @@ This is the **implementation foundation** only. As of this writing:
   and `aws-workload-default` and `aws-workload-compact` declare `{ "_": "-" }`.
   Specification v1.7's `naming_overrides` (a different naming projection for one
   resource type) is applied in the same directory; `aws-workload-default` and
-  `aws-workload-compact` declare one for `aws_ecr_repository`.
+  `aws-workload-compact` declare one each for `aws_ecr_repository`, `aws_s3_bucket`,
+  and `aws_ssm_parameter`.
   Label and annotation projection, general normalization, truncation-by-the-evaluator,
   hashing, and global
   uniqueness remain unimplemented. Adapter integration is no longer purely future: `packages/cli`

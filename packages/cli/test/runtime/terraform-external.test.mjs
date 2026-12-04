@@ -159,12 +159,13 @@ test("terraform-external: a tag that violates AWS tag constraints makes the resu
 
 // --- aws_ssm_parameter ------------------------------------------------------------------
 
-test("terraform-external: aws_ssm_parameter is a known resource_type with a valid flat name", async () => {
+test("terraform-external: aws-workload-default renders an aws_ssm_parameter name as a path", async () => {
   const requestJson = JSON.stringify({
     naming_request: {
       convention: "aws-workload-default",
       resource_type: "aws_ssm_parameter",
       functional: { component: "dns-validation" },
+      deployment: { instance: "example-com" },
     },
     evaluation_context: {
       shared_organizational_context: { system: "lamassu" },
@@ -181,11 +182,11 @@ test("terraform-external: aws_ssm_parameter is a known resource_type with a vali
   assert.equal(stderr, "");
 
   const output = JSON.parse(stdout);
-  assert.equal(output.name, "lamassu-dev-dns-validation-aws-ssm-parameter");
+  assert.equal(output.name, "/lamassu/dev/dns-validation/example-com");
   assert.equal(output.valid, "true");
 });
 
-test("terraform-external: aws-ssm-parameter-path renders a hierarchical aws_ssm_parameter name", async () => {
+test("terraform-external: the deprecated aws-ssm-parameter-path still renders a hierarchical aws_ssm_parameter name", async () => {
   const requestJson = JSON.stringify({
     naming_request: {
       convention: "aws-ssm-parameter-path",
@@ -221,7 +222,7 @@ test("terraform-external: a domain-invalid ConventionResult still completes with
     },
     evaluation_context: {
       shared_organizational_context: { system: "telemetry-platform" },
-      shared_deployment_context: { environment: "production" },
+      shared_deployment_context: { environment: "production", deployment_scope: "acme-data" },
     },
   });
 

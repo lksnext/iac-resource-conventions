@@ -9,6 +9,14 @@ whose names must be unique beyond a single AWS account. It is selected explicitl
 convention: aws-workload-scoped
 ```
 
+> **Deprecated.** [`aws-workload-compact`](./aws-workload-compact.md) and
+> [`aws-workload-default`](./aws-workload-default.md#s3-bucket-naming-override) now
+> place the account alias first in an `aws_s3_bucket` name through a resource-type
+> naming override. Under `aws-workload-compact`, a bucket gets exactly the name this
+> pack generates, so a Naming Request no longer has to select a pack per resource. This
+> pack remains available and keeps generating the same names; it is planned for removal
+> in a later release.
+
 This document describes `aws-workload-scoped`'s policy conceptually. It does not
 define YAML, JSON, or any machine-readable representation (see
 [`README.md`](./README.md#scope-of-this-iteration)).
@@ -35,11 +43,9 @@ It is a separate pack, not a change to an existing one, for two reasons:
   every resource type it names, so it could not include the account alias for some
   resource types only. Specification v1.7 allows that (see
   [`convention-pack.md#resource-type-naming-overrides-specification-v17`](../convention-pack.md#resource-type-naming-overrides-specification-v17)),
-  but `aws-workload-compact` declares no naming override for `aws_s3_bucket`, so a
-  Naming Request still selects its pack per resource: use `aws-workload-scoped` for the
-  resource types that need it, and `aws-workload-compact` for the rest. Including the
-  alias in every name would repeat what the account already provides and use up
-  scarce name length.
+  and `aws-workload-compact` and `aws-workload-default` now declare such an override
+  for `aws_s3_bucket`. That is why this pack is deprecated: including the alias in
+  every name repeats what the account already provides and uses up scarce name length.
 
 It composes the same AWS Platform Convention, AWS Workload Organization Convention, and
 Internal Workload Deployment Convention as `aws-workload-default`.
@@ -99,13 +105,20 @@ For example, a `production` `aws_s3_bucket` for the `ingestion` service of the
 
 ### ECR repository naming override
 
-This pack takes the `naming_overrides` of `aws-workload-compact` unchanged, so an
+This pack declares the same `aws_ecr_repository` naming override as
+`aws-workload-compact`, so an
 `aws_ecr_repository` is named `<system>/<service>[/<component>]`, without the account
 alias (see
 [`aws-workload-default`](./aws-workload-default.md#ecr-repository-naming-override)). A
 repository name only has to be unique within one account and Region, so the alias is
 not needed. `deployment.deployment_scope` is still required for it: an override can add
 a required attribute but cannot remove one.
+
+It does not take the `aws_s3_bucket` and `aws_ssm_parameter` naming overrides of
+`aws-workload-compact`. Its own naming projection already places the alias first in a
+bucket name, and an `aws_ssm_parameter` keeps the `-`-separated name this pack has
+always generated, for example
+`acme-data-telemetry-platform-ingestion-prod-euw1-param`.
 
 ## Limits
 
@@ -125,6 +138,9 @@ a required attribute but cannot remove one.
 Every later change to `aws-workload-compact`'s abbreviations or character replacements
 also changes the names this pack generates, and is potentially breaking for it in the
 same way (see [`aws-workload-compact`](./aws-workload-compact.md#compatibility)).
+Deprecating this pack changes no name it generates: its naming overrides are limited
+to the `aws_ecr_repository` one, so the `aws_s3_bucket` and `aws_ssm_parameter`
+overrides added to `aws-workload-compact` do not apply to it.
 `aws-workload-scoped` follows [Semantic Versioning](https://semver.org/).
 
 ## Relationship with the Specification

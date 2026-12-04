@@ -305,10 +305,10 @@ for the full API contract, design rationale, and current capability scope.
 - ✓ Executable Convention Packs (Milestone 4.2 — complete; a first pack,
   `aws-workload-default`, is implemented, and the Azure portability slice added
   three Azure packs (`azure-workload-default`, `azure-workload-compact`,
-  `azure-workload-underscore`), `aws-ssm-parameter-path` renders hierarchical SSM
-  parameter names, `aws-workload-compact` abbreviates AWS resource types and Region
-  codes, and `aws-workload-scoped` adds the AWS account alias for globally unique
-  names, see
+  `azure-workload-underscore`), `aws-workload-compact` abbreviates AWS resource types
+  and Region codes, and both AWS workload packs use naming overrides for ECR
+  repositories, globally unique S3 bucket names, and hierarchical SSM parameter names;
+  `aws-ssm-parameter-path` and `aws-workload-scoped` are deprecated, see
   [`docs/architecture/convention-pack-catalog.md`](docs/architecture/convention-pack-catalog.md)).
 - Contract Tests
 - ✓ CLI (Milestone 4 — complete for its planned scope; `evaluate` and `terraform-external`

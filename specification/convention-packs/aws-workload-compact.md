@@ -133,16 +133,31 @@ China Regions. A Region without an entry, such as a newly launched one, keeps it
 code until an entry is added. Abbreviation applies only to the generated name: the
 resolved `deployment.location` and projected tags keep the full Region code.
 
-For example, a `production` `aws_s3_bucket` resource for the `ingestion` service of the
+For example, a `production` `aws_sqs_queue` resource for the `ingestion` service of the
 `telemetry-platform` system, with no `location`, `component`, or `instance` resolved,
-generates the valid name `telemetry-platform-ingestion-prod-s3`. Deployed to
-`eu-west-1`, it generates `telemetry-platform-ingestion-prod-euw1-s3`.
+generates the valid name `telemetry-platform-ingestion-prod-sqs`. Deployed to
+`eu-west-1`, it generates `telemetry-platform-ingestion-prod-euw1-sqs`.
 
-For `aws_ecr_repository`, this pack uses the same resource-type naming override as
-[`aws-workload-default`](./aws-workload-default.md#ecr-repository-naming-override):
-`<system>/<service>[/<component>]`. Environment remains required and is projected as a
-tag, but is omitted from the repository name. For example, `cloud` system and
-`backend` service produce `cloud/backend` in both AWS workload packs.
+This pack declares the same three resource-type naming overrides as
+`aws-workload-default`:
+
+- **`aws_ecr_repository`** (see
+  [ECR repository naming override](./aws-workload-default.md#ecr-repository-naming-override))
+  — `<system>/<service>[/<component>]`. Environment remains required and is projected
+  as a tag, but is omitted from the repository name. For example, `cloud` system and
+  `backend` service produce `cloud/backend` in both AWS workload packs.
+- **`aws_s3_bucket`** (see
+  [S3 bucket naming override](./aws-workload-default.md#s3-bucket-naming-override)) —
+  the AWS account alias (`deployment.deployment_scope`) is required and placed first,
+  because a bucket name must be unique across every AWS account. For example, the
+  `ingestion` service of the `telemetry-platform` system, deployed to `eu-west-1` in
+  the account with alias `acme-data`, generates
+  `acme-data-telemetry-platform-ingestion-prod-euw1-s3`.
+- **`aws_ssm_parameter`** (see
+  [SSM parameter naming override](./aws-workload-default.md#ssm-parameter-naming-override))
+  — a path starting with `/`, for example `/lamassu/dev/dns-validation/example-com`.
+  The path has no resource type or location level, so it is the same in both AWS
+  workload packs.
 
 ## Compatibility
 
@@ -157,6 +172,12 @@ Adding the `deployment.location` abbreviations changed every generated name that
 includes a listed Region code (for example, `-us-east-1-` became `-use1-`), which is a
 breaking change for names with a location; names without a location are unchanged.
 Adding an entry for a Region that had none changes that Region's names in the same way.
+Adding the `aws_s3_bucket` and `aws_ssm_parameter` naming overrides changed every name
+generated for those two resource types: a bucket name now starts with the account alias
+and is invalid without one, and a parameter name is now a path instead of a
+`-`-separated name. The new names are the ones the deprecated
+[`aws-workload-scoped`](./aws-workload-scoped.md) and
+[`aws-ssm-parameter-path`](./aws-ssm-parameter-path.md) packs generate.
 `aws-workload-compact` follows
 [Semantic Versioning](https://semver.org/).
 
@@ -169,6 +190,9 @@ Identical to
 
 - **Shorter S3 bucket name** — a Naming Request selects `aws-workload-compact` for an
   `aws_s3_bucket`; the name ends in `-s3` instead of `-aws-s3-bucket`.
+- **Bucket in two accounts** — the same Naming Request for an `aws_s3_bucket` is
+  evaluated with `deployment_scope` resolved to two different account aliases; the two
+  names differ. With no `deployment_scope`, the result is invalid.
 - **Abbreviated Region** — a Naming Request selects `aws-workload-compact` with
   `deployment.location` resolved to `eu-west-1`; the name contains `euw1`, and the
   resolved Resource Identity still carries `eu-west-1`.

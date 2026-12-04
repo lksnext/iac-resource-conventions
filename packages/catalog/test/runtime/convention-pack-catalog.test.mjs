@@ -173,6 +173,35 @@ test("aws-workload-default: ECR override matches the artifact's resource-type na
   });
 });
 
+test("aws-workload-default: S3 bucket override matches the artifact's resource-type naming policy", () => {
+  const pack = getConventionPack("aws-workload-default");
+  assert.deepEqual(pack.naming_overrides.aws_s3_bucket, {
+    naming_component_order: ["deployment.deployment_scope", ...pack.naming_component_order],
+    additional_required_attributes: ["deployment.deployment_scope"],
+  });
+});
+
+test("aws-workload-default: SSM parameter override matches the artifact's resource-type naming policy", () => {
+  const pack = getConventionPack("aws-workload-default");
+  assert.deepEqual(pack.naming_overrides.aws_ssm_parameter, {
+    naming_component_order: [
+      "organizational.system",
+      "deployment.environment",
+      "functional.service",
+      "functional.component",
+      "deployment.instance",
+    ],
+    separator: "/",
+    prefix: "/",
+    character_replacements: {},
+  });
+  assert.deepEqual(Object.keys(pack.naming_overrides), [
+    "aws_ecr_repository",
+    "aws_s3_bucket",
+    "aws_ssm_parameter",
+  ]);
+});
+
 test("aws-workload-default: override_policy matches the artifact's Override policy section", () => {
   const pack = getConventionPack("aws-workload-default");
   assert.deepEqual(pack.override_policy, {
@@ -195,11 +224,11 @@ test("aws-workload-default: tag_projections match the artifact's Metadata projec
   ]);
 });
 
-test("aws-workload-default: the artifact's worked naming example reproduces telemetry-platform-ingestion-prod-aws-s3-bucket", () => {
-  // Reproduces the artifact's own worked example: "a production aws_s3_bucket resource
+test("aws-workload-default: the artifact's worked naming example reproduces telemetry-platform-ingestion-prod-aws-sqs-queue", () => {
+  // Reproduces the artifact's own worked example: "a production aws_sqs_queue resource
   // for the ingestion service of the telemetry-platform system, with no location,
   // component, or instance resolved, generates the valid name
-  // telemetry-platform-ingestion-prod-aws-s3-bucket." Exercised end-to-end (through
+  // telemetry-platform-ingestion-prod-aws-sqs-queue." Exercised end-to-end (through
   // evaluate()) by test/runtime/integration.test.mjs; this test only
   // pins the pack's own declared fields that make that example possible.
   const pack = getConventionPack("aws-workload-default");
@@ -363,16 +392,18 @@ test("aws-workload-scoped: requires deployment_scope and names it first", () => 
   ]);
 });
 
-test("aws-workload-scoped: every other field except id is identical to aws-workload-compact", () => {
-  const { id, required_attributes, naming_component_order, ...pack } =
+test("aws-workload-scoped: keeps only the ECR override, and every other field except id is identical to aws-workload-compact", () => {
+  const { id, required_attributes, naming_component_order, naming_overrides, ...pack } =
     getConventionPack("aws-workload-scoped");
   const {
     id: baseId,
     required_attributes: baseRequired,
     naming_component_order: baseOrder,
+    naming_overrides: baseOverrides,
     ...base
   } = getConventionPack("aws-workload-compact");
   assert.deepEqual(pack, base);
+  assert.deepEqual(naming_overrides, { aws_ecr_repository: baseOverrides.aws_ecr_repository });
 });
 
 // --- Fidelity: aws-ssm-parameter-path matches
