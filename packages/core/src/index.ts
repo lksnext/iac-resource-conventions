@@ -26,6 +26,7 @@ export type {
   ConventionPack,
   ConventionPackId,
   ConventionPackIdentityDefaults,
+  ConventionPackNamingOverride,
   ConventionPackOverridePolicy,
   ConventionResult,
   ConventionValidation,

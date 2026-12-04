@@ -32,6 +32,7 @@ export type {
   ConditionalTagProjection,
   ConventionPack,
   ConventionPackIdentityDefaults,
+  ConventionPackNamingOverride,
   ConventionPackOverridePolicy,
   NamingCasing,
   TagProjection,

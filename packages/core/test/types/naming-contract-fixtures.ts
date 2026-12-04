@@ -27,6 +27,23 @@ export const conventionPackWithNaming: ConventionPack = {
     },
   },
   character_replacements: { _: "-" },
+  naming_overrides: {
+    aws_ssm_parameter: {
+      naming_component_order: ["organizational.system", "functional.service"],
+      separator: "/",
+      prefix: "/",
+      character_replacements: {},
+      additional_required_attributes: ["functional.service"],
+    },
+  },
+};
+
+export const invalidNamingOverrideField: ConventionPack = {
+  id: "test-pack",
+  naming_overrides: {
+    // @ts-expect-error -- casing stays pack-wide; an override cannot declare it.
+    aws_s3_bucket: { casing: "upper" },
+  },
 };
 
 // @ts-expect-error -- governance attributes are not valid naming references.

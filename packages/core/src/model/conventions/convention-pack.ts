@@ -2,6 +2,7 @@ import type {
   CanonicalResourceIdentityAttribute,
   ConventionPackId,
   MetadataSourceReference,
+  ResourceType,
 } from "../common/identifiers.js";
 import type { EvaluationContextSource } from "../contexts/evaluation-context-source.js";
 import type { GovernanceContext } from "../governance/governance-context.js";
@@ -78,6 +79,13 @@ export interface ConventionPack {
   readonly character_replacements?: Readonly<Record<string, string>>;
 
   /**
+   * Naming fields that replace the pack-level ones for one resource type, keyed by the
+   * resolved `functional.resource_type` (Specification v1.7; see
+   * `specification/convention-pack.md#resource-type-naming-overrides-specification-v17`).
+   */
+  readonly naming_overrides?: Readonly<Record<ResourceType, ConventionPackNamingOverride>>;
+
+  /**
    * Tag keys mapped to the metadata source whose resolved value each tag carries
    * verbatim, in output order (Specification v1.3; see
    * `specification/convention-pack.md#tag-projections`).
@@ -93,6 +101,20 @@ export interface ConventionPack {
 
   /** Which attributes may be overridden on a Naming Request, and which are protected. */
   readonly override_policy?: ConventionPackOverridePolicy;
+}
+
+/**
+ * One `naming_overrides` entry (Specification v1.7). Each declared field replaces its
+ * pack-level counterpart as a whole; an undeclared field keeps its pack-level value.
+ */
+export interface ConventionPackNamingOverride {
+  readonly naming_component_order?: ReadonlyArray<CanonicalResourceIdentityAttribute>;
+  readonly separator?: string;
+  readonly prefix?: string;
+  readonly character_replacements?: Readonly<Record<string, string>>;
+
+  /** Attributes required for this resource type in addition to `required_attributes`. */
+  readonly additional_required_attributes?: ReadonlyArray<string>;
 }
 
 /**
