@@ -187,6 +187,9 @@ Specification v1.4 naming `prefix: "/"`. Every non-naming field matches
 `aws-workload-default`, which a fidelity test asserts. Like the Azure variants, it is
 scoped to the one Resource Type that needs it (see
 [`docs/architecture/resource-definition-catalog.md#hierarchical-names-aws_ssm_parameter`](resource-definition-catalog.md#hierarchical-names-aws_ssm_parameter)).
+It is **deprecated**: the AWS workload packs now render the same path through a
+naming override (see [AWS naming overrides](#aws-naming-overrides) below). It stays in
+the catalog, generating the same names, until it is removed in a later release.
 
 ## AWS compact pack
 
@@ -204,26 +207,47 @@ other field matches `aws-workload-default`.
 AWS account alias) required and placed first in the name, for example
 `acme-data-telemetry-platform-ingestion-prod-euw1-s3`. It is meant for resource types
 whose names must be unique beyond one account; in this catalog that is `aws_s3_bucket`,
-the only entry with `uniqueness_scope: "partition"`. It is a separate pack because
-adding the alias to `aws-workload-compact` would change the bucket names that pack
-already generates; a Naming Request selects the pack per resource. A Specification
-v1.7 naming override can give one resource type its own projection inside a pack. The
-AWS workload packs use this for `aws_ecr_repository`, whose
-`<system>/<service>[/<component>]` path is independent of the workload environment;
-the shared override is inherited by `aws-workload-scoped` as well.
-The executable value is derived from `aws-workload-compact` rather than restated, and a
-fidelity test asserts that only `id`, `required_attributes`, and
-`naming_component_order` differ.
+the only entry with `uniqueness_scope: "partition"`. It was added as a separate pack
+because, before Specification v1.7, a pack had one naming projection for every
+resource type, so a Naming Request selected the pack per resource.
+
+It is **deprecated**: `aws-workload-compact` now names an `aws_s3_bucket` exactly as
+this pack does, through a naming override (see
+[AWS naming overrides](#aws-naming-overrides) below), without adding the alias to
+every other name. It stays in the catalog until it is removed in a later release, and
+its names do not change: the executable value is derived from `aws-workload-compact`,
+but keeps only the `aws_ecr_repository` naming override. A fidelity test asserts that
+only `id`, `required_attributes`, `naming_component_order`, and `naming_overrides`
+differ.
+
+## AWS naming overrides
+
+A Specification v1.7 naming override gives one resource type its own naming projection
+inside a pack, so a caller selects one Convention Pack for a whole deployment instead
+of one per resource. `aws-workload-default` and `aws-workload-compact` declare the same
+three:
+
+| Resource type | Name | Reason |
+| --- | --- | --- |
+| `aws_ecr_repository` | `<system>/<service>[/<component>]`; `functional.service` is required | A repository holds the images every environment deploys, so the name is independent of the workload environment. |
+| `aws_s3_bucket` | The pack's name with `deployment.deployment_scope` (the AWS account alias) first; the alias is required | The only entry with `uniqueness_scope: "partition"`: the same name in two accounts collides. |
+| `aws_ssm_parameter` | `/<system>/<environment>[/<service>][/<component>][/<instance>]`; `_` is kept | A hierarchical parameter name is a path that must start with `/`. |
+
+Integration tests assert that `aws-workload-compact` generates the same
+`aws_s3_bucket` name, validation result, and tags as `aws-workload-scoped`, and that
+both AWS workload packs generate the same `aws_ssm_parameter` path as
+`aws-ssm-parameter-path`.
 
 ## AWS character replacements
 
 `aws-workload-default` and `aws-workload-compact` declare the Specification v1.6
 `character_replacements: { "_": "-" }`, so their generated names use `-` only: for
 example, `telemetry-platform-ingestion-prod-aws-iam-role`, and the now-valid
-`telemetry-platform-ingestion-prod-aws-s3-bucket`. Replacement applies to every naming
-component, including caller-supplied values, after abbreviation; tags, Resource
-Identity, and Resource Definitions are unchanged. `aws-ssm-parameter-path` declares no
-replacements. See
+`acme-data-telemetry-platform-ingestion-prod-aws-s3-bucket`. Replacement applies to
+every naming component, including caller-supplied values, after abbreviation; tags,
+Resource Identity, and Resource Definitions are unchanged. `aws-ssm-parameter-path`
+declares no replacements, and the `aws_ssm_parameter` naming override declares an
+empty mapping, so a parameter path keeps `_`. See
 [`specification/convention-pack.md#character-replacements-specification-v16`](../../specification/convention-pack.md#character-replacements-specification-v16).
 
 ## CLI relationship

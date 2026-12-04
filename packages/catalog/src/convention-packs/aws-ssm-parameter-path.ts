@@ -14,6 +14,9 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  *   identical to `aws-workload-default`.
  * - `naming_component_order`, `separator`, `prefix`, `casing`, `abbreviations` —
  *   "Naming projection", reproduced verbatim from the artifact's own YAML example.
+ *
+ * @deprecated Use `aws-workload-default` or `aws-workload-compact`, whose
+ * `aws_ssm_parameter` naming override generates the same paths.
  */
 export const AWS_SSM_PARAMETER_PATH: ConventionPack = deepFreeze({
   id: "aws-ssm-parameter-path",

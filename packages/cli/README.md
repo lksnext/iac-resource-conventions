@@ -59,7 +59,7 @@ npm, via `npm run build --workspace=@lksnext/iac-conventions-cli` and
 echo '{
   "naming_request": {
     "convention": "aws-workload-default",
-    "resource_type": "aws_s3_bucket",
+    "resource_type": "aws_iam_role",
     "functional": { "service": "ingestion" }
   },
   "evaluation_context": {

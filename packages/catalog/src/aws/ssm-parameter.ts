@@ -80,9 +80,9 @@ const RESERVED_PREFIX_WORDS = ["aws", "ssm"] as const;
  *   hierarchy, you must include a leading forward slash character (/)"
  *   (`MyParameter3/L1` is "not fully qualified"). The rule is conditional (a leading
  *   `/` is required only when the name contains another `/`), which no constraint
- *   represents. A flat name such as `lamassu-dev-dns-validation-aws-ssm-parameter` is
- *   fully valid, and the `aws-ssm-parameter-path` Convention Pack always emits the
- *   leading `/` (see
+ *   represents. A flat name such as `lamassu-dev-dns-validation` is fully valid, and
+ *   the `aws_ssm_parameter` naming override of the AWS workload Convention Packs always
+ *   emits the leading `/` (see
  *   `docs/architecture/resource-definition-catalog.md#hierarchical-names-aws_ssm_parameter`).
  * - **Tags** — {@link AWS_TAG_CONSTRAINTS} (see `./tag-constraints.ts`); the
  *   Systems Manager `Tag` API publishes the same lengths and pattern. Evidence:

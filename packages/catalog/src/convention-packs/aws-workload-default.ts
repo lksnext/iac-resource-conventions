@@ -21,8 +21,9 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  * - `naming_component_order`, `separator`, `casing`, `abbreviations`,
  *   `character_replacements` — "Naming projection", reproduced verbatim from the
  *   artifact's own YAML example (`character_replacements`: Specification v1.6).
- * - `naming_overrides` — "ECR repository naming override", reproduced verbatim from
- *   the artifact's own YAML example (Specification v1.7).
+ * - `naming_overrides` — "ECR repository naming override", "S3 bucket naming
+ *   override", and "SSM parameter naming override", reproduced verbatim from the
+ *   artifact's own YAML examples (Specification v1.7).
  * - `override_policy.protected_attributes` — "Override policy": `organization` and
  *   `deployment_scope` must not normally be overridden.
  * - `override_policy.overridable_attributes` — "Override policy": `location` may be
@@ -72,6 +73,31 @@ export const AWS_WORKLOAD_DEFAULT: ConventionPack = deepFreeze({
       ],
       separator: "/",
       additional_required_attributes: ["functional.service"],
+    },
+    aws_s3_bucket: {
+      naming_component_order: [
+        "deployment.deployment_scope",
+        "organizational.system",
+        "functional.service",
+        "deployment.environment",
+        "deployment.location",
+        "functional.component",
+        "functional.resource_type",
+        "deployment.instance",
+      ],
+      additional_required_attributes: ["deployment.deployment_scope"],
+    },
+    aws_ssm_parameter: {
+      naming_component_order: [
+        "organizational.system",
+        "deployment.environment",
+        "functional.service",
+        "functional.component",
+        "deployment.instance",
+      ],
+      separator: "/",
+      prefix: "/",
+      character_replacements: {},
     },
   },
   override_policy: {

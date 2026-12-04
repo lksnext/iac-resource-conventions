@@ -107,6 +107,11 @@ from shared deployment context, consistent with the pre- and post-provisioning
 distinction described in
 [`context-resolution.md`](../context-resolution.md#provisioning-lifecycle).
 
+One resource type is an exception: an `aws_s3_bucket` name includes
+`deployment_scope`, so that resource type requires it (see
+[S3 bucket naming override](#s3-bucket-naming-override) below). A bucket name cannot be
+proposed before the account alias is known.
+
 ## Required attributes
 
 Before Convention Evaluation proceeds, `aws-workload-default` requires the following
@@ -122,6 +127,11 @@ attributes to be available on the resolved Resource Identity:
   the resource's [Resource Definition](../resource-definition.md) and apply its
   technical constraints; without it, no platform-specific output can be generated at
   all.
+
+Two resource types require one more attribute each, through a resource-type naming
+override (see [Naming projection](#naming-projection) below): `aws_ecr_repository`
+requires `functional.service`, and `aws_s3_bucket` requires
+`deployment.deployment_scope`.
 
 As described in [`convention-pack.md`](../convention-pack.md#required-attributes), this
 is organizational convention, not a JSON Schema constraint: the same canonical Resource
@@ -172,9 +182,9 @@ and caller-supplied values, so generated names use `-` only. This is naming poli
 Resource Definitions still declare `_` wherever AWS allows it, and tags keep resolved
 values unchanged.
 
-For example, a `production` `aws_s3_bucket` resource for the `ingestion` service of the
+For example, a `production` `aws_sqs_queue` resource for the `ingestion` service of the
 `telemetry-platform` system, with no `location`, `component`, or `instance` resolved,
-generates the valid name `telemetry-platform-ingestion-prod-aws-s3-bucket`.
+generates the valid name `telemetry-platform-ingestion-prod-aws-sqs-queue`.
 
 ### ECR repository naming override
 
@@ -199,6 +209,94 @@ naming_overrides:
 
 The system and service form the two path segments; an optional component adds a third.
 The override inherits the pack's lowercase casing and `_` to `-` character replacement.
+
+### S3 bucket naming override
+
+A general purpose `aws_s3_bucket` name must be unique across every AWS account in a
+partition. Without the account in the name, two accounts that deploy the same system,
+service, and environment generate the same bucket name, and the second deployment
+fails. For `aws_s3_bucket`, the pack therefore requires `deployment.deployment_scope`,
+the AWS account alias (see
+[AWS Workload Organization Convention](#aws-workload-organization-convention)), and
+places it first in the name:
+
+```yaml
+naming_overrides:
+  aws_s3_bucket:
+    naming_component_order:
+      - deployment.deployment_scope
+      - organizational.system
+      - functional.service
+      - deployment.environment
+      - deployment.location
+      - functional.component
+      - functional.resource_type
+      - deployment.instance
+    additional_required_attributes:
+      - deployment.deployment_scope
+```
+
+The remaining components keep the pack's order, and the override inherits the pack's
+separator, casing, abbreviations, and character replacement. The alias is rendered as
+supplied (lowercased, with `_` replaced by `-`); no abbreviation applies to it. For
+example, a `production` `aws_s3_bucket` for the `ingestion` service of the
+`telemetry-platform` system, in the account with alias `acme-data`, generates the valid
+name `acme-data-telemetry-platform-ingestion-prod-aws-s3-bucket`.
+
+- **No alias, no name.** With no resolved `deployment_scope`, the result is invalid and
+  no bucket name is generated, because a name without the alias would silently lose
+  the uniqueness the override exists to provide.
+- **Length.** An AWS account alias may be up to 63 characters, and an `aws_s3_bucket`
+  name may be at most 63 characters in total. A long alias, system, or service produces
+  a name that the `aws_s3_bucket` Resource Definition reports as too long; the pack
+  does not truncate.
+- **Uniqueness is not verified.** The alias makes a collision unlikely; it cannot prove
+  a name is unused. Global uniqueness stays outside Convention Evaluation.
+- **Repetition.** An alias that already contains the environment, such as
+  `acme-data-prod`, repeats it in the name (`acme-data-prod-…-prod-…`). That follows
+  from the alias chosen for the account, not from this pack.
+
+Every other resource type is unique within one account, or one account and Region, so
+its name does not include the alias.
+
+### SSM parameter naming override
+
+A hierarchical `aws_ssm_parameter` name is a path that must start with `/`. For
+`aws_ssm_parameter`, the pack renders a path instead of a `-`-separated name, using
+the Specification v1.4 `prefix` (see
+[`convention-pack.md#prefix-specification-v14`](../convention-pack.md#prefix-specification-v14)):
+
+```yaml
+naming_overrides:
+  aws_ssm_parameter:
+    naming_component_order:
+      - organizational.system
+      - deployment.environment
+      - functional.service
+      - functional.component
+      - deployment.instance
+    separator: "/"
+    prefix: "/"
+    character_replacements: {}
+```
+
+The order runs from the broadest path level to the most specific, so parameters of one
+system and environment share a common path for `GetParametersByPath`. A caller
+supplies the parameter's own leaf name as `deployment.instance`.
+`functional.resource_type` and `deployment.location` are not path levels. An absent
+optional component is omitted together with its `/`, so the path never contains an
+empty level. The override inherits the pack's lowercase casing and environment
+abbreviations; `character_replacements: {}` keeps `_` in path values, which Systems
+Manager allows.
+
+For example, a `development` parameter of the `lamassu` system for the
+`dns-validation` component, with instance `example-com` and no service, generates
+`/lamassu/dev/dns-validation/example-com`.
+
+At most five path levels are generated, well within Systems Manager's fifteen-level
+limit, unless a resolved value itself contains `/`. A system whose name starts with
+`aws` or `ssm` renders a path starting with `/aws` or `/ssm`, which the
+`aws_ssm_parameter` Resource Definition reports as invalid.
 
 ## Metadata projection
 
@@ -250,7 +348,7 @@ as resolved: unlike the generated name, they are not abbreviated or lowercased (
 example, `deployment.environment: production` produces `Environment: production`, not
 `prod`). A tag whose attribute has no resolved value is omitted.
 
-For example, a `production` `aws_s3_bucket` resource for the `ingestion` service of the
+For example, a `production` `aws_sqs_queue` resource for the `ingestion` service of the
 `telemetry-platform` system, owned by `platform-team`, generates these tags:
 
 ```yaml
@@ -290,7 +388,11 @@ abbreviations, character replacements, or metadata projection rules are potentia
 breaking: they may change the generated name, tags, or validation outcome for
 resources that already exist. Adding `character_replacements` (Specification v1.6)
 changed every generated name containing `_`, including the `Name` tag projected from
-it. `aws-workload-default` follows [Semantic Versioning](https://semver.org/), consistent
+it. Adding the `aws_s3_bucket` and `aws_ssm_parameter` naming overrides changed every
+name generated for those two resource types: a bucket name now starts with the account
+alias and is invalid without one, and a parameter name is now a path instead of a
+`-`-separated name. `aws-workload-default` follows
+[Semantic Versioning](https://semver.org/), consistent
 with how the abstract Convention Pack concept treats versioning (see
 [`convention-pack.md`](../convention-pack.md#versioning)).
 
@@ -345,3 +447,12 @@ them.
   multiple components omits `functional.component`, since `component` is optional under
   Resource Identity and is not one of this pack's required attributes. The request
   still resolves successfully using only the attributes this pack requires.
+- **Bucket in two accounts** — the same Naming Request for an `aws_s3_bucket` is
+  evaluated with `deployment_scope` resolved to two different account aliases; the two
+  names differ.
+- **Bucket without an account alias** — a Naming Request for an `aws_s3_bucket` resolves
+  no `deployment_scope`; the result is invalid and reports the unresolved required
+  attribute, while the same request for any other resource type stays valid.
+- **Parameter path** — a Naming Request for an `aws_ssm_parameter` supplies
+  `functional.component` and `deployment.instance`; Convention Evaluation produces a
+  valid path starting with `/`.

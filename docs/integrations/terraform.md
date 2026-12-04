@@ -153,12 +153,12 @@ The same tags are also available at `local.convention_result.outputs.metadata.ta
 
 ### Hierarchical SSM parameter names
 
-Select `aws-ssm-parameter-path` to generate an `aws_ssm_parameter` name as a path,
-supplying the leaf name as `deployment.instance`:
+`aws-workload-default` and `aws-workload-compact` generate an `aws_ssm_parameter` name
+as a path. Supply the leaf name as `deployment.instance`:
 
 ```hcl
 naming_request = {
-  convention    = "aws-ssm-parameter-path"
+  convention    = "aws-workload-compact"
   resource_type = "aws_ssm_parameter"
   functional    = { component = "dns-validation" }
   deployment    = { instance = "example-com" }
@@ -166,16 +166,20 @@ naming_request = {
 ```
 
 With `system = "lamassu"` and `environment = "dev"`, `result.name` is
-`/lamassu/dev/dns-validation/example-com`. See
-[`../../specification/convention-packs/aws-ssm-parameter-path.md`](../../specification/convention-packs/aws-ssm-parameter-path.md).
+`/lamassu/dev/dns-validation/example-com`. The path is
+`/<system>/<environment>[/<service>][/<component>][/<instance>]`; it has no resource
+type or Region level, and keeps `_` in the values. See
+[`../../specification/convention-packs/aws-workload-default.md#ssm-parameter-naming-override`](../../specification/convention-packs/aws-workload-default.md#ssm-parameter-naming-override).
+
+The `aws-ssm-parameter-path` pack generates the same path and is deprecated; replace
+it with the pack the rest of the configuration uses.
 
 ### Globally unique names (S3 buckets)
 
 An S3 bucket name must be unique across every AWS account, so the same configuration
-applied in two accounts generates the same name under `aws-workload-compact` and the
-second apply fails. Select `aws-workload-scoped` for those resources: it is
-`aws-workload-compact` with the AWS account alias, supplied as `deployment_scope`,
-required and placed first in the name.
+applied in two accounts must not generate the same name. `aws-workload-default` and
+`aws-workload-compact` therefore require the AWS account alias, supplied as
+`deployment_scope`, for an `aws_s3_bucket` and place it first in the name.
 
 ```hcl
 data "aws_iam_account_alias" "current" {}
@@ -186,7 +190,7 @@ data "external" "bucket" {
   query = {
     request_json = jsonencode({
       naming_request = {
-        convention    = "aws-workload-scoped"
+        convention    = "aws-workload-compact"
         resource_type = "aws_s3_bucket"
         functional    = { service = "ingestion" }
       }
@@ -204,23 +208,32 @@ data "external" "bucket" {
 ```
 
 With the account alias `acme-data`, `result.name` is
-`acme-data-telemetry-platform-ingestion-prod-euw1-s3`.
+`acme-data-telemetry-platform-ingestion-prod-euw1-s3`. `aws-workload-default` keeps the
+full Region code and resource type: for the same request it generates the 67-character
+`acme-data-telemetry-platform-ingestion-prod-eu-west-1-aws-s3-bucket`, which exceeds the
+63-character bucket limit and is reported invalid.
 
-- Keep `aws-workload-compact` for resources that are unique within the account, such as
-  Lambda functions, IAM roles, and DynamoDB tables; choose the pack per resource.
+- Only an `aws_s3_bucket` name includes the alias. Resources that are unique within
+  the account, such as Lambda functions, IAM roles, and DynamoDB tables, keep their
+  names, and the same `deployment_scope` can stay in the shared context for all of
+  them.
 - Without a `deployment_scope`, the result is invalid (`result.valid` is `"false"`)
-  rather than falling back to a name without the alias.
+  and `result.name` is empty, rather than falling back to a name without the alias.
 - A bucket name is limited to 63 characters and an alias may itself be that long, so a
   long alias makes the result invalid with a `max-length` failure. Nothing is truncated.
 - The alias makes a collision unlikely; the library cannot check that a bucket name is
   unused.
 - The data source needs an account alias to exist. If the account has none, pass a
   stable logical name for the account from a variable instead.
-- Moving an existing bucket to this pack changes its name, which replaces the bucket
-  (see [Name changes and resource replacement](#name-changes-and-resource-replacement)).
+- A bucket named by an earlier version of these packs gets a new name, which replaces
+  the bucket (see
+  [Name changes and resource replacement](#name-changes-and-resource-replacement)).
+- The `aws-workload-scoped` pack generates the same bucket name as
+  `aws-workload-compact`, adds the alias to every other name as well, and is
+  deprecated.
 
 See
-[`../../specification/convention-packs/aws-workload-scoped.md`](../../specification/convention-packs/aws-workload-scoped.md).
+[`../../specification/convention-packs/aws-workload-default.md#s3-bucket-naming-override`](../../specification/convention-packs/aws-workload-default.md#s3-bucket-naming-override).
 
 ### Short name limits (load balancers)
 
@@ -241,7 +254,7 @@ component. With `system = "telemetry-platform"`, `environment = "production"`, a
 To fit the limit, leave out optional attributes for that request (`service`,
 `component`, `instance`, or `location`) or use shorter values; only `system` and
 `environment` are required. `aws-workload-default` appends `-aws-lb` and keeps the full
-Region code, and `aws-workload-scoped` adds the account alias, so both leave less room.
+Region code, so it leaves less room.
 A load balancer name must also not begin with `internal-`.
 
 ### Optional attributes and `null`
@@ -288,7 +301,9 @@ A generated name is an input to the resources it names, so a convention change t
 alters a name can make Terraform replace the resource. Upgrading the CLI is the usual
 trigger: for example, `aws-workload-compact` abbreviates AWS Region codes (`eu-west-1`
 becomes `euw1`), so a name such as `lamassu-dev-eu-west-1-cloudfront-acm` becomes
-`lamassu-dev-euw1-cloudfront-acm`.
+`lamassu-dev-euw1-cloudfront-acm`. In the same way, the AWS workload packs now put the
+account alias first in an `aws_s3_bucket` name and render an `aws_ssm_parameter` name
+as a path, so both change on upgrade.
 
 - **Resources that take a name** — for these AWS resources the provider treats a name
   change as a replacement: `aws_s3_bucket`, `aws_dynamodb_table`, `aws_sqs_queue`,

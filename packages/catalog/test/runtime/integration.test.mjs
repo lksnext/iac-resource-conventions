@@ -109,6 +109,9 @@ test("integration: a catalog-looked-up ConventionPack and ResourceDefinition can
 /** Resource types whose 32-character limit the fixture's system and service exceed. */
 const TOO_LONG_FOR_FIXTURE = ["aws_lb"];
 
+/** The account alias is named only by aws_s3_bucket, which requires it. */
+const FIXTURE_DEPLOYMENT_CONTEXT = { environment: "production", deployment_scope: "acme-data" };
+
 function evaluateDefault(resourceType, service = "ingestion") {
   return evaluate({
     naming_request: {
@@ -119,7 +122,7 @@ function evaluateDefault(resourceType, service = "ingestion") {
     convention_pack: getConventionPack("aws-workload-default"),
     evaluation_context: {
       shared_organizational_context: { system: "telemetry-platform" },
-      shared_deployment_context: { environment: "production" },
+      shared_deployment_context: FIXTURE_DEPLOYMENT_CONTEXT,
     },
     resource_definition: getResourceDefinition(resourceType),
   });
@@ -135,7 +138,7 @@ function evaluateCompact(resourceType, service = "ingestion") {
     convention_pack: getConventionPack("aws-workload-compact"),
     evaluation_context: {
       shared_organizational_context: { system: "telemetry-platform" },
-      shared_deployment_context: { environment: "production" },
+      shared_deployment_context: FIXTURE_DEPLOYMENT_CONTEXT,
     },
     resource_definition: getResourceDefinition(resourceType),
   });
@@ -152,7 +155,7 @@ function evaluateTagged(resourceType, governance) {
     convention_pack: getConventionPack("aws-workload-compact"),
     evaluation_context: {
       shared_organizational_context: { system: "telemetry-platform" },
-      shared_deployment_context: { environment: "production" },
+      shared_deployment_context: FIXTURE_DEPLOYMENT_CONTEXT,
     },
     resource_definition: getResourceDefinition(resourceType),
   });
@@ -192,10 +195,10 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_kms_key: "telemetry-platform-ingestion-prod-aws-kms-key",
     aws_lambda_function: "telemetry-platform-ingestion-prod-aws-lambda-function",
     aws_lb: "telemetry-platform-ingestion-prod-aws-lb",
-    aws_s3_bucket: "telemetry-platform-ingestion-prod-aws-s3-bucket",
+    aws_s3_bucket: "acme-data-telemetry-platform-ingestion-prod-aws-s3-bucket",
     aws_secretsmanager_secret: "telemetry-platform-ingestion-prod-aws-secretsmanager-secret",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-aws-sqs-queue",
-    aws_ssm_parameter: "telemetry-platform-ingestion-prod-aws-ssm-parameter",
+    aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
   };
   const awsTypes = listResourceTypes().filter((type) => type.startsWith("aws_"));
   assert.deepEqual(awsTypes, Object.keys(expected), "update this table for new AWS types");
@@ -230,10 +233,10 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_kms_key: "telemetry-platform-ingestion-prod-kms",
     aws_lambda_function: "telemetry-platform-ingestion-prod-lambda",
     aws_lb: "telemetry-platform-ingestion-prod-lb",
-    aws_s3_bucket: "telemetry-platform-ingestion-prod-s3",
+    aws_s3_bucket: "acme-data-telemetry-platform-ingestion-prod-s3",
     aws_secretsmanager_secret: "telemetry-platform-ingestion-prod-secret",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-sqs",
-    aws_ssm_parameter: "telemetry-platform-ingestion-prod-param",
+    aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
   };
   const awsTypes = listResourceTypes().filter((type) => type.startsWith("aws_"));
   assert.deepEqual(awsTypes, Object.keys(expected), "update this table for new AWS types");
@@ -723,7 +726,7 @@ test("integration: aws-workload-default reproduces the artifact's worked tag exa
   const result = evaluate({
     naming_request: {
       convention: "aws-workload-default",
-      resource_type: "aws_s3_bucket",
+      resource_type: "aws_sqs_queue",
       functional: { service: "ingestion" },
       governance: { owner: "platform-team" },
     },
@@ -732,9 +735,11 @@ test("integration: aws-workload-default reproduces the artifact's worked tag exa
       shared_organizational_context: { system: "telemetry-platform" },
       shared_deployment_context: { environment: "production" },
     },
-    resource_definition: getResourceDefinition("aws_s3_bucket"),
+    resource_definition: getResourceDefinition("aws_sqs_queue"),
   });
 
+  assert.equal(result.outputs.name, "telemetry-platform-ingestion-prod-aws-sqs-queue");
+  assert.equal(result.validation.valid, true);
   assert.deepEqual(result.outputs.metadata, {
     tags: {
       Project: "telemetry-platform",
@@ -749,20 +754,27 @@ test("integration: aws-workload-compact shortens an aws_s3_bucket name", () => {
   const compact = evaluateCompact("aws_s3_bucket");
   const defaultResult = evaluateDefault("aws_s3_bucket");
 
-  assert.equal(compact.outputs.name, "telemetry-platform-ingestion-prod-s3");
+  assert.equal(compact.outputs.name, "acme-data-telemetry-platform-ingestion-prod-s3");
   assert.equal(compact.validation.valid, true);
-  assert.equal(defaultResult.outputs.name, "telemetry-platform-ingestion-prod-aws-s3-bucket");
+  assert.equal(
+    defaultResult.outputs.name,
+    "acme-data-telemetry-platform-ingestion-prod-aws-s3-bucket",
+  );
   assert.equal(defaultResult.validation.valid, true);
 });
 
-function evaluateScoped(deploymentScope, resourceType = "aws_s3_bucket") {
+function evaluateScoped(
+  deploymentScope,
+  resourceType = "aws_s3_bucket",
+  convention = "aws-workload-scoped",
+) {
   return evaluate({
     naming_request: {
-      convention: "aws-workload-scoped",
+      convention,
       resource_type: resourceType,
       functional: { service: "ingestion" },
     },
-    convention_pack: getConventionPack("aws-workload-scoped"),
+    convention_pack: getConventionPack(convention),
     evaluation_context: {
       shared_organizational_context: { system: "telemetry-platform" },
       shared_deployment_context: {
@@ -816,30 +828,53 @@ test("integration: aws-workload-scoped reports an aws_s3_bucket name that a long
   );
 });
 
-test("integration: aws-workload-scoped names other resource types, and leaves aws-workload-compact unchanged", () => {
+test("integration: aws-workload-scoped keeps the alias in every other name, including a flat aws_ssm_parameter name", () => {
   assert.equal(
     evaluateScoped("acme-data", "aws_iam_role").outputs.name,
     "acme-data-telemetry-platform-ingestion-prod-euw1-role",
   );
+  assert.equal(
+    evaluateScoped("acme-data", "aws_ssm_parameter").outputs.name,
+    "acme-data-telemetry-platform-ingestion-prod-euw1-param",
+  );
+});
 
-  const compact = evaluate({
-    naming_request: {
-      convention: "aws-workload-compact",
-      resource_type: "aws_s3_bucket",
-      functional: { service: "ingestion" },
-    },
-    convention_pack: getConventionPack("aws-workload-compact"),
-    evaluation_context: {
-      shared_organizational_context: { system: "telemetry-platform" },
-      shared_deployment_context: {
-        environment: "production",
-        location: "eu-west-1",
-        deployment_scope: "acme-data",
-      },
-    },
-    resource_definition: getResourceDefinition("aws_s3_bucket"),
-  });
-  assert.equal(compact.outputs.name, "telemetry-platform-ingestion-prod-euw1-s3");
+test("integration: aws-workload-compact names an aws_s3_bucket exactly as aws-workload-scoped does", () => {
+  for (const alias of ["acme-data", "acme-analytics", "acme-data-platform-production-account"]) {
+    const compact = evaluateScoped(alias, "aws_s3_bucket", "aws-workload-compact");
+    const scoped = evaluateScoped(alias);
+
+    assert.equal(compact.outputs.name, scoped.outputs.name, alias);
+    assert.deepEqual(compact.validation, scoped.validation, alias);
+    assert.deepEqual(compact.outputs.metadata, scoped.outputs.metadata, alias);
+  }
+  assert.equal(
+    evaluateScoped("acme-data", "aws_s3_bucket", "aws-workload-compact").outputs.name,
+    "acme-data-telemetry-platform-ingestion-prod-euw1-s3",
+  );
+  assert.equal(
+    evaluateScoped("acme-data", "aws_s3_bucket", "aws-workload-default").outputs.name,
+    "acme-data-telemetry-platform-ingestion-prod-eu-west-1-aws-s3-bucket",
+  );
+});
+
+test("integration: the AWS workload packs require the account alias for an aws_s3_bucket only", () => {
+  for (const convention of ["aws-workload-default", "aws-workload-compact"]) {
+    const bucket = evaluateScoped(undefined, "aws_s3_bucket", convention);
+
+    assert.equal(bucket.outputs.name, undefined, convention);
+    assert.ok(
+      bucket.validation.failures.some((failure) =>
+        failure.message.includes("deployment.deployment_scope"),
+      ),
+      JSON.stringify(bucket.validation.failures),
+    );
+    assert.equal(evaluateScoped(undefined, "aws_iam_role", convention).validation.valid, true);
+  }
+  assert.equal(
+    evaluateScoped("acme-data", "aws_iam_role", "aws-workload-compact").outputs.name,
+    "telemetry-platform-ingestion-prod-euw1-role",
+  );
 });
 
 test("integration: AWS tag constraints accept non-ASCII values and report invalid characters and lengths", () => {
@@ -902,15 +937,22 @@ function evaluateSsmParameter(system, component) {
   });
 }
 
-function evaluateSsmParameterPath(system, instance) {
+/** The deprecated path pack, and the packs whose aws_ssm_parameter override replaces it. */
+const SSM_PATH_CONVENTIONS = [
+  "aws-ssm-parameter-path",
+  "aws-workload-default",
+  "aws-workload-compact",
+];
+
+function evaluateSsmParameterPath(system, instance, convention = "aws-ssm-parameter-path") {
   return evaluate({
     naming_request: {
-      convention: "aws-ssm-parameter-path",
+      convention,
       resource_type: "aws_ssm_parameter",
       functional: { component: "dns-validation" },
       deployment: { instance },
     },
-    convention_pack: getConventionPack("aws-ssm-parameter-path"),
+    convention_pack: getConventionPack(convention),
     evaluation_context: {
       shared_organizational_context: { system },
       shared_deployment_context: { environment: "development" },
@@ -919,10 +961,10 @@ function evaluateSsmParameterPath(system, instance) {
   });
 }
 
-test("integration: aws-workload-default renders a valid flat aws_ssm_parameter name", () => {
+test("integration: aws-workload-default renders an aws_ssm_parameter name as a path", () => {
   const result = evaluateSsmParameter("lamassu", "dns-validation");
 
-  assert.equal(result.outputs.name, "lamassu-dev-dns-validation-aws-ssm-parameter");
+  assert.equal(result.outputs.name, "/lamassu/dev/dns-validation");
   assert.equal(result.validation.valid, true);
 });
 
@@ -955,30 +997,39 @@ test("integration: aws_ssm_parameter forbids every letter-case spelling of aws a
   }
 });
 
-test("integration: aws-ssm-parameter-path reproduces the consumer's hierarchical parameter name", () => {
-  const result = evaluateSsmParameterPath("lamassu", "example-com");
+test("integration: aws-ssm-parameter-path and the AWS workload packs reproduce the consumer's hierarchical parameter name", () => {
+  for (const convention of SSM_PATH_CONVENTIONS) {
+    const result = evaluateSsmParameterPath("lamassu", "example-com", convention);
 
-  assert.equal(result.outputs.name, "/lamassu/dev/dns-validation/example-com");
-  assert.equal(result.validation.valid, true);
-  assert.deepEqual(result.outputs.metadata.tags, {
-    Project: "lamassu",
-    Environment: "development",
-    Component: "dns-validation",
-  });
+    assert.equal(result.outputs.name, "/lamassu/dev/dns-validation/example-com", convention);
+    assert.equal(result.validation.valid, true, convention);
+    assert.deepEqual(
+      result.outputs.metadata.tags,
+      { Project: "lamassu", Environment: "development", Component: "dns-validation" },
+      convention,
+    );
+  }
 });
 
-test("integration: aws-ssm-parameter-path reports a reserved /aws path prefix", () => {
-  const result = evaluateSsmParameterPath("aws-tools", "example-com");
+test("integration: aws-ssm-parameter-path and the AWS workload packs report a reserved /aws path prefix", () => {
+  for (const convention of SSM_PATH_CONVENTIONS) {
+    const result = evaluateSsmParameterPath("aws-tools", "example-com", convention);
 
-  assert.equal(result.outputs.name, "/aws-tools/dev/dns-validation/example-com");
-  assert.ok(result.validation.failures.some((failure) => failure.code === "forbidden-prefix"));
+    assert.equal(result.outputs.name, "/aws-tools/dev/dns-validation/example-com", convention);
+    assert.ok(
+      result.validation.failures.some((failure) => failure.code === "forbidden-prefix"),
+      convention,
+    );
+  }
 });
 
-test("integration: aws-ssm-parameter-path keeps _ in caller-supplied values", () => {
-  const result = evaluateSsmParameterPath("lamassu", "example_com");
+test("integration: aws-ssm-parameter-path and the AWS workload packs keep _ in caller-supplied path values", () => {
+  for (const convention of SSM_PATH_CONVENTIONS) {
+    const result = evaluateSsmParameterPath("lamassu", "example_com", convention);
 
-  assert.equal(result.outputs.name, "/lamassu/dev/dns-validation/example_com");
-  assert.equal(result.validation.valid, true);
+    assert.equal(result.outputs.name, "/lamassu/dev/dns-validation/example_com", convention);
+    assert.equal(result.validation.valid, true, convention);
+  }
 });
 
 test("integration: aws_ssm_parameter reports a path deeper than fifteen levels", () => {

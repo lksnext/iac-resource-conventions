@@ -9,6 +9,13 @@ Manager parameters organized in a hierarchy. It is selected explicitly by a
 convention: aws-ssm-parameter-path
 ```
 
+> **Deprecated.** [`aws-workload-default`](./aws-workload-default.md#ssm-parameter-naming-override)
+> and [`aws-workload-compact`](./aws-workload-compact.md) now render an
+> `aws_ssm_parameter` name as the same path through a resource-type naming override, so
+> a Naming Request no longer has to select a separate pack for parameters. This pack
+> remains available and keeps generating the same names; it is planned for removal in a
+> later release.
+
 This document describes `aws-ssm-parameter-path`'s policy conceptually. It does not
 define YAML, JSON, or any machine-readable representation (see
 [`README.md`](./README.md#scope-of-this-iteration)).
@@ -16,9 +23,9 @@ define YAML, JSON, or any machine-readable representation (see
 ## Purpose
 
 `aws-ssm-parameter-path` exists because a hierarchical `aws_ssm_parameter` name is a
-path that must start with `/` (see `packages/catalog/src/aws/ssm-parameter.ts`).
-[`aws-workload-default`](./aws-workload-default.md) renders a valid but flat
-parameter name, joined with `-`; this pack renders a path instead, using
+path that must start with `/` (see `packages/catalog/src/aws/ssm-parameter.ts`). When
+this pack was added, [`aws-workload-default`](./aws-workload-default.md) rendered a
+valid but flat parameter name, joined with `-`; this pack renders a path instead, using
 `separator: "/"` and the Specification v1.4 `prefix` (see
 [`convention-pack.md#prefix-specification-v14`](../convention-pack.md#prefix-specification-v14)).
 It composes the same AWS Platform Convention, AWS Workload Organization Convention,
@@ -80,7 +87,8 @@ Identical to
 ## Compatibility
 
 Changes to `aws-ssm-parameter-path`'s naming component ordering, separator, prefix,
-or abbreviations are potentially breaking. `aws-ssm-parameter-path` follows
+or abbreviations are potentially breaking. Deprecating this pack changes no name it
+generates. `aws-ssm-parameter-path` follows
 [Semantic Versioning](https://semver.org/).
 
 ## Relationship with the Specification

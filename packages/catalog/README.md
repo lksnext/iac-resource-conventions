@@ -49,17 +49,20 @@ slice, this is a deliberately small, evidence-backed set — not broad Azure cov
 
 `aws_ssm_parameter` (under `src/aws/`) was added for the first Terraform consumer of
 the `terraform-external` bridge, with every constraint cited from the Systems Manager
-`PutParameter` API reference and Parameter Store user guide, together with the
-`aws-ssm-parameter-path` Convention Pack, which renders hierarchical parameter paths
-(`/a/b/c`) using the Specification v1.4 naming `prefix`; see
+`PutParameter` API reference and Parameter Store user guide; see
 [`docs/architecture/resource-definition-catalog.md#hierarchical-names-aws_ssm_parameter`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#hierarchical-names-aws_ssm_parameter).
 `aws-workload-compact` is `aws-workload-default` with abbreviated resource types
 (for example `acm`, `role`, `lambda`, `s3`, `param`) and AWS Region codes (for example
 `eu-west-1` to `euw1`). Both replace `_` with `-` in
 generated names (Specification v1.6 `character_replacements`).
-`aws-workload-scoped` is `aws-workload-compact` with the AWS account alias
-(`deployment_scope`) required and placed first, for names that must be unique beyond
-one account, such as S3 bucket names.
+Both also declare Specification v1.7 naming overrides for three resource types:
+`aws_ecr_repository` is named `<system>/<service>[/<component>]`, an `aws_s3_bucket`
+name starts with the required AWS account alias (`deployment_scope`) because it must be
+unique beyond one account, and an `aws_ssm_parameter` name is a hierarchical path
+(`/a/b/c`) using the Specification v1.4 naming `prefix`.
+`aws-ssm-parameter-path` and `aws-workload-scoped` are deprecated: they predate those
+overrides, keep generating the same names, and are planned for removal in a later
+release.
 
 Seven more AWS resource types were added for a consumer migrating a serverless control
 plane to Terraform: `aws_dynamodb_table`, `aws_cognito_user_pool`,
@@ -130,7 +133,7 @@ import { getConventionPack, getResourceDefinition } from "@lksnext/iac-conventio
 import { evaluate } from "@lksnext/iac-conventions-core";
 
 const conventionPack = getConventionPack("aws-workload-default");
-const resourceDefinition = getResourceDefinition("aws_s3_bucket");
+const resourceDefinition = getResourceDefinition("aws_iam_role");
 if (conventionPack === undefined || resourceDefinition === undefined) {
   throw new Error("unknown convention pack or resource type");
 }
@@ -138,7 +141,7 @@ if (conventionPack === undefined || resourceDefinition === undefined) {
 const result = evaluate({
   naming_request: {
     convention: "aws-workload-default",
-    resource_type: "aws_s3_bucket",
+    resource_type: "aws_iam_role",
     functional: { service: "ingestion" },
   },
   convention_pack: conventionPack,

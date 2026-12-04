@@ -247,9 +247,8 @@ need for a resource type whose valid characters are not single-byte ASCII.
 `/lamassu/<env>/dns-validation/<name>` and `/lamassu/<env>/certificates/<name>`. Its
 constraints are cited in
 [`packages/catalog/src/aws/ssm-parameter.ts`](../../packages/catalog/src/aws/ssm-parameter.ts).
-The catalog entry validates any name AWS documents as valid character-wise, and every
-current Convention Pack can render a **flat** parameter name, for example
-`lamassu-dev-dns-validation-aws-ssm-parameter` under `aws-workload-default`.
+The catalog entry validates any name AWS documents as valid character-wise, including
+a **flat** parameter name such as `lamassu-dev-dns-validation`.
 
 The Specification v1.3 naming model **could not render a hierarchical path**:
 
@@ -260,8 +259,8 @@ The Specification v1.3 naming model **could not render a hierarchical path**:
   components (see
   [`specification/convention-pack.md#component-ordering`](../../specification/convention-pack.md#component-ordering)),
   so no Convention Pack could emit the leading `/`.
-- `separator` applies to the whole Convention Pack. `aws-workload-default` uses `-`, so
-  a path needs a separate pack with `separator: "/"`, the same per-grammar precedent
+- `separator` applied to the whole Convention Pack. `aws-workload-default` uses `-`, so
+  a path needed a separate pack with `separator: "/"`, the same per-grammar precedent
   `azure-workload-underscore` set for `azure_compute_gallery`. Without the leading `/`,
   such a pack would render `lamassu/dev/dns-validation/...`, which AWS treats as not
   fully qualified.
@@ -279,7 +278,13 @@ fifteen-level depth limit (`max_segments: { delimiter: "/", max: 15 }`), and a D
 `max_length: 955`: AWS's 1011-character limit includes the ARN that precedes the name,
 and the longest documented ARN prefix (`aws-us-gov` partition, `us-gov-*` Region) is 56
 characters. Only the conditional leading-`/` rule remains unvalidated, because no
-constraint represents it; `aws-ssm-parameter-path` always emits the leading `/`.
+constraint represents it; the path projection always emits the leading `/`.
+
+Specification v1.7 lets a pack give one resource type its own naming projection, so
+`aws-workload-default` and `aws-workload-compact` now render the same path for
+`aws_ssm_parameter` through a naming override (see
+[`aws-workload-default`](../../specification/convention-packs/aws-workload-default.md#ssm-parameter-naming-override)),
+and `aws-ssm-parameter-path` is deprecated.
 
 ### Serverless control plane slice
 
