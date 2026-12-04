@@ -210,6 +210,32 @@ naming_overrides:
 The system and service form the two path segments; an optional component adds a third.
 The override inherits the pack's lowercase casing and `_` to `-` character replacement.
 
+### KMS alias naming override
+
+AWS KMS requires an alias name to begin with `alias/`. For `aws_kms_alias`, the pack
+adds it with the Specification v1.4 `prefix` (see
+[`convention-pack.md#prefix-specification-v14`](../convention-pack.md#prefix-specification-v14)):
+
+```yaml
+naming_overrides:
+  aws_kms_alias:
+    naming_component_order:
+      - organizational.system
+      - functional.service
+      - deployment.environment
+      - deployment.location
+      - functional.component
+      - deployment.instance
+    prefix: "alias/"
+```
+
+The order is the pack's own without `functional.resource_type`, since `alias/` already
+says what the name is. The override inherits the pack's separator, casing,
+abbreviations, and character replacement. For example, a `production` `aws_kms_alias`
+for the `ingestion` service of the `telemetry-platform` system generates the valid
+name `alias/telemetry-platform-ingestion-prod`. The prefix counts toward the 256
+characters an alias name allows. A consumer must not add `alias/` again.
+
 ### S3 bucket naming override
 
 A general purpose `aws_s3_bucket` name must be unique across every AWS account in a
@@ -276,6 +302,46 @@ account `123456789012` and Region `eu-west-1`, generates the valid name
 
 Every other resource type is unique within one account, or one account and Region, so
 its name includes neither the account ID nor the account alias.
+
+### Secrets Manager secret naming override
+
+Secrets Manager appends a hyphen and six random characters to a secret name to form
+its ARN, and AWS warns against a name that itself ends with a hyphen followed by six
+characters (see
+[`CreateSecret`](https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_CreateSecret.html)).
+A `-`-separated name ends that way whenever its last component is six characters long,
+such as `secret` or `worker`. For `aws_secretsmanager_secret`, the pack therefore
+renders a `/`-separated name with the levels of an `aws_ssm_parameter` path (see
+[SSM parameter naming override](#ssm-parameter-naming-override) below) and no leading
+`/`:
+
+```yaml
+naming_overrides:
+  aws_secretsmanager_secret:
+    naming_component_order:
+      - organizational.system
+      - deployment.environment
+      - functional.service
+      - functional.component
+      - deployment.instance
+    separator: "/"
+    character_replacements: {}
+```
+
+A caller supplies the secret's own leaf name as `deployment.instance`.
+`functional.resource_type` and `deployment.location` are not levels. An absent
+optional component is omitted together with its `/`. The override inherits the pack's
+lowercase casing and environment abbreviations; `character_replacements: {}` keeps `_`
+in values, which Secrets Manager allows.
+
+For example, a `production` secret for the `worker` component of the `ingestion`
+service of the `telemetry-platform` system generates
+`telemetry-platform/prod/ingestion/worker`.
+
+The pack cannot rule the pattern out. A resolved value that itself ends with a hyphen
+and six characters, such as an instance `api-tokens`, still produces such a name when
+it is the last level, and the `aws_secretsmanager_secret` Resource Definition does not
+report it.
 
 ### SSM parameter naming override
 
@@ -410,7 +476,11 @@ it. Adding the `aws_s3_bucket` and `aws_ssm_parameter` naming overrides changed 
 name generated for those two resource types: a bucket name is now an account regional
 namespace name, which ends with the AWS Account ID, the full Region code, and `-an`,
 no longer includes the resource type, and is invalid without the account ID or a
-Region; a parameter name is now a path instead of a `-`-separated name.
+Region; a parameter name is now a path instead of a `-`-separated name. Adding the
+`aws_kms_alias` and `aws_secretsmanager_secret` naming overrides changed every name
+generated for those two resource types as well: an alias name now starts with `alias/`
+and no longer includes the resource type, and a secret name is now a `/`-separated
+name with no resource type or location.
 `aws-workload-default` follows
 [Semantic Versioning](https://semver.org/), consistent
 with how the abstract Convention Pack concept treats versioning (see
@@ -476,3 +546,8 @@ them.
 - **Parameter path** — a Naming Request for an `aws_ssm_parameter` supplies
   `functional.component` and `deployment.instance`; Convention Evaluation produces a
   valid path starting with `/`.
+- **Alias prefix** — a Naming Request for an `aws_kms_alias` produces a valid name
+  that starts with `alias/` and does not include the resource type.
+- **Secret name** — a Naming Request for an `aws_secretsmanager_secret` whose last
+  resolved component is six characters long produces a valid `/`-separated name that
+  does not end with a hyphen followed by six characters.

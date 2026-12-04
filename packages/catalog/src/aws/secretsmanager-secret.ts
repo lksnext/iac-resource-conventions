@@ -28,7 +28,9 @@ import { AWS_TAG_CONSTRAINTS } from "./tag-constraints.js";
  * - **Random-suffix lookalike (gap, not modeled)** — "Do not end your secret name with
  *   a hyphen followed by six characters", because Secrets Manager appends such a
  *   suffix to the ARN. This is a documented warning, not an enforced rule, and no
- *   constraint represents a pattern-based suffix.
+ *   constraint represents a pattern-based suffix. The AWS workload Convention Packs
+ *   avoid it by generating a `/`-separated name (see
+ *   `specification/convention-packs/aws-workload-default.md#secrets-manager-secret-naming-override`).
  * - **Tags** — {@link AWS_TAG_CONSTRAINTS} (see `./tag-constraints.ts`). The `Tag`
  *   type documents key length 1–128 and value length 0–256 (Explicit); for the other
  *   limits `CreateSecret` defers to the general AWS tag requirements (**Derived**).

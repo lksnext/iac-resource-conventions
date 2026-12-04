@@ -141,3 +141,6 @@ usge
 usgw
 cnnw
 
+# Amazon S3 reserved bucket name suffix `.mrap` (packages/catalog/src/aws/s3-bucket.ts)
+mrap
+

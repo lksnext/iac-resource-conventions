@@ -332,13 +332,15 @@ deployment role).
 Findings:
 
 - **Required `alias/` prefix (gap).** A KMS alias name must begin with `alias/`, and no
-  constraint represents a required multi-character prefix. A consumer prepends
-  `alias/` itself, or uses a Convention Pack with `prefix: "alias/"`.
+  constraint represents a required multi-character prefix. The AWS workload Convention
+  Packs generate it through a naming override with `prefix: "alias/"`; a consumer of
+  another pack prepends `alias/` itself.
 - **Service-owned log group names.** `/aws/lambda/<function>` does not start with
   `aws/`, so it is valid; only `aws/` without a leading slash is forbidden.
 - **Secrets Manager's random suffix (gap).** AWS warns against a name that ends with a
   hyphen and six characters. It is a warning, not an enforced rule, and no constraint
-  represents it.
+  represents it. The AWS workload Convention Packs avoid it by generating a
+  `/`-separated secret name through a naming override.
 - **Not added:** an HTTP API stage (the consumer names it `$default`), inline role
   policies (fixed names, no tags), and resources with neither a name nor tags (routes,
   integrations, Lambda permissions, and S3 bucket sub-resources).

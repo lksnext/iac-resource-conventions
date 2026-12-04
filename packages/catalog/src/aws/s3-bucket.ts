@@ -58,8 +58,9 @@ import { AWS_TAG_CONSTRAINTS } from "./tag-constraints.js";
  *   `docs/architecture/resource-definition-catalog-conformance.md#allowed-character-model-gap`).
  *   Evidence: Explicit.
  * - **Reserved prefixes/suffixes** — "Bucket names must not start with the prefix
- *   `xn--`", "must not start with the prefix `sthree-`", and "must not end with the
- *   suffix `-s3alias`." Modeled executably as `forbidden_prefixes`/
+ *   `xn--`", `sthree-`, or `amzn-s3-demo-`, and "must not end with the suffix
+ *   `-s3alias`", `--ol-s3`, `.mrap`, `--x-s3`, or `--table-s3` (re-verified 2026-12).
+ *   Modeled executably as `forbidden_prefixes`/
  *   `forbidden_suffixes`. Specification v1.2 closes the previously documented
  *   reserved-pattern gap (see
  *   `docs/architecture/resource-definition-catalog-conformance.md#reserved-pattern-gap`).
@@ -96,8 +97,8 @@ export const AWS_S3_BUCKET: ResourceDefinition = deepFreeze({
     },
     starts_with: { classes: ["ascii_lowercase", "ascii_digits"] },
     ends_with: { classes: ["ascii_lowercase", "ascii_digits"] },
-    forbidden_prefixes: ["xn--", "sthree-"],
-    forbidden_suffixes: ["-s3alias"],
+    forbidden_prefixes: ["xn--", "sthree-", "amzn-s3-demo-"],
+    forbidden_suffixes: ["-s3alias", "--ol-s3", ".mrap", "--x-s3", "--table-s3"],
   },
   placement_constraints: [{ statement: "regional; location chosen by the deployment" }],
   tag_constraints: AWS_TAG_CONSTRAINTS,

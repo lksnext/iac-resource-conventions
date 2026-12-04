@@ -116,11 +116,13 @@ repository name only has to be unique within one account and Region, so the alia
 not needed. `deployment.deployment_scope` is still required for it: an override can add
 a required attribute but cannot remove one.
 
-It does not take the `aws_s3_bucket` and `aws_ssm_parameter` naming overrides of
-`aws-workload-compact`. Its own naming projection already includes the alias in a
-bucket name, and an `aws_ssm_parameter` keeps the `-`-separated name this pack has
-always generated, for example
-`acme-data-telemetry-platform-ingestion-prod-euw1-param`.
+It does not take the other naming overrides of `aws-workload-compact`, for
+`aws_kms_alias`, `aws_s3_bucket`, `aws_secretsmanager_secret`, and
+`aws_ssm_parameter`. Its own naming projection already includes the alias in a bucket
+name, and the other three keep the `-`-separated names this pack has always
+generated, for example `acme-data-telemetry-platform-ingestion-prod-euw1-param`. A
+KMS alias name it generates therefore has no `alias/` prefix, and a secret name ends
+in `-secret`, a hyphen followed by six characters, which AWS warns against.
 
 ## Limits
 
@@ -141,8 +143,9 @@ Every later change to `aws-workload-compact`'s abbreviations or character replac
 also changes the names this pack generates, and is potentially breaking for it in the
 same way (see [`aws-workload-compact`](./aws-workload-compact.md#compatibility)).
 Deprecating this pack changes no name it generates: its naming overrides are limited
-to the `aws_ecr_repository` one, so the `aws_s3_bucket` and `aws_ssm_parameter`
-overrides added to `aws-workload-compact` do not apply to it. Moving an existing
+to the `aws_ecr_repository` one, so the `aws_kms_alias`, `aws_s3_bucket`,
+`aws_secretsmanager_secret`, and `aws_ssm_parameter` overrides added to
+`aws-workload-compact` do not apply to it. Moving an existing
 `aws_s3_bucket` from this pack to `aws-workload-compact` renames it, for example from
 `acme-data-telemetry-platform-ingestion-prod-euw1-s3` to
 `telemetry-platform-ingestion-prod-123456789012-eu-west-1-an`, and moves it from the

@@ -229,12 +229,14 @@ differ.
 A Specification v1.7 naming override gives one resource type its own naming projection
 inside a pack, so a caller selects one Convention Pack for a whole deployment instead
 of one per resource. `aws-workload-default` and `aws-workload-compact` declare the same
-three:
+five:
 
 | Resource type | Name | Reason |
 | --- | --- | --- |
 | `aws_ecr_repository` | `<system>/<service>[/<component>]`; `functional.service` is required | A repository holds the images every environment deploys, so the name is independent of the workload environment. |
+| `aws_kms_alias` | `alias/<system>[-<service>]-<environment>[-<region>][-<component>][-<instance>]`; the resource type is omitted | AWS KMS requires an alias name to begin with `alias/`. |
 | `aws_s3_bucket` | `<system>[-<service>]-<environment>[-<component>][-<instance>]-<account ID>-<region>-an`; `runtime.provider_scope_id` (the AWS Account ID) and `deployment.location` are required, the Region is not abbreviated, and the resource type is omitted | The only entry with `uniqueness_scope: "partition"`. This is the name structure AWS fixes for the account regional namespace, where only the owning account can create a name. |
+| `aws_secretsmanager_secret` | `<system>/<environment>[/<service>][/<component>][/<instance>]`; `_` is kept | AWS warns against a secret name ending with a hyphen and six characters, which a `-`-separated name does whenever its last component is six characters long. |
 | `aws_ssm_parameter` | `/<system>/<environment>[/<service>][/<component>][/<instance>]`; `_` is kept | A hierarchical parameter name is a path that must start with `/`. |
 
 The `aws_s3_bucket` override uses the three Specification v1.8 additions: the
@@ -243,8 +245,10 @@ The `aws_s3_bucket` override uses the three Specification v1.8 additions: the
 override is identical in both packs, so both generate the same bucket name.
 
 Integration tests assert the `aws_s3_bucket` name both AWS workload packs generate,
-that it needs the account ID and a Region, and that both generate the same
-`aws_ssm_parameter` path as `aws-ssm-parameter-path`.
+that it needs the account ID and a Region, that both generate the same
+`aws_ssm_parameter` path as `aws-ssm-parameter-path`, that an `aws_kms_alias` name
+starts with `alias/`, and that an `aws_secretsmanager_secret` name whose last
+component is six characters long does not end with a hyphen and six characters.
 
 ## AWS character replacements
 
@@ -253,8 +257,9 @@ that it needs the account ID and a Region, and that both generate the same
 example, `telemetry-platform-ingestion-prod-aws-iam-role`. Replacement applies to
 every naming component, including caller-supplied values, after abbreviation; tags,
 Resource Identity, and Resource Definitions are unchanged. `aws-ssm-parameter-path`
-declares no replacements, and the `aws_ssm_parameter` naming override declares an
-empty mapping, so a parameter path keeps `_`. See
+declares no replacements, and the `aws_secretsmanager_secret` and `aws_ssm_parameter`
+naming overrides declare an empty mapping, so a secret name and a parameter path keep
+`_`. See
 [`specification/convention-pack.md#character-replacements-specification-v16`](../../specification/convention-pack.md#character-replacements-specification-v16).
 
 ## CLI relationship

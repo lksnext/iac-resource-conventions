@@ -28,9 +28,10 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  *   Modeled as `forbidden_prefixes: ["alias/aws/"]`. Evidence: Explicit.
  * - **Required `alias/` prefix (gap, not modeled)** — "This value must begin with
  *   `alias/` followed by a name". No constraint represents a required multi-character
- *   prefix, so a generated name without it is still reported valid. A consumer must
- *   prepend `alias/` itself (leaving 250 characters for the generated part) or use a
- *   Convention Pack with `prefix: "alias/"`.
+ *   prefix, so a generated name without it is still reported valid. The AWS workload
+ *   Convention Packs generate it with `prefix: "alias/"` (see
+ *   `specification/convention-packs/aws-workload-default.md#kms-alias-naming-override`);
+ *   a consumer of another pack must prepend `alias/` itself.
  * - **Tags (none)** — "You cannot tag aliases". No `tag_constraints` is declared and
  *   projected tags must not be applied to an alias.
  */

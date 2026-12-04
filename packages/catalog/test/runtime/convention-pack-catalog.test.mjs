@@ -193,6 +193,35 @@ test("aws-workload-default: S3 bucket override matches the artifact's resource-t
   });
 });
 
+test("aws-workload-default: KMS alias override matches the artifact's resource-type naming policy", () => {
+  assert.deepEqual(getConventionPack("aws-workload-default").naming_overrides.aws_kms_alias, {
+    naming_component_order: [
+      "organizational.system",
+      "functional.service",
+      "deployment.environment",
+      "deployment.location",
+      "functional.component",
+      "deployment.instance",
+    ],
+    prefix: "alias/",
+  });
+});
+
+test("aws-workload-default: Secrets Manager secret override matches the artifact's resource-type naming policy", () => {
+  const pack = getConventionPack("aws-workload-default");
+  assert.deepEqual(pack.naming_overrides.aws_secretsmanager_secret, {
+    naming_component_order: [
+      "organizational.system",
+      "deployment.environment",
+      "functional.service",
+      "functional.component",
+      "deployment.instance",
+    ],
+    separator: "/",
+    character_replacements: {},
+  });
+});
+
 test("aws-workload-default: SSM parameter override matches the artifact's resource-type naming policy", () => {
   const pack = getConventionPack("aws-workload-default");
   assert.deepEqual(pack.naming_overrides.aws_ssm_parameter, {
@@ -209,7 +238,9 @@ test("aws-workload-default: SSM parameter override matches the artifact's resour
   });
   assert.deepEqual(Object.keys(pack.naming_overrides), [
     "aws_ecr_repository",
+    "aws_kms_alias",
     "aws_s3_bucket",
+    "aws_secretsmanager_secret",
     "aws_ssm_parameter",
   ]);
 });

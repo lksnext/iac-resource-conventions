@@ -138,7 +138,7 @@ For example, a `production` `aws_sqs_queue` resource for the `ingestion` service
 generates the valid name `telemetry-platform-ingestion-prod-sqs`. Deployed to
 `eu-west-1`, it generates `telemetry-platform-ingestion-prod-euw1-sqs`.
 
-This pack declares the same three resource-type naming overrides as
+This pack declares the same five resource-type naming overrides as
 `aws-workload-default`:
 
 - **`aws_ecr_repository`** (see
@@ -146,6 +146,11 @@ This pack declares the same three resource-type naming overrides as
   — `<system>/<service>[/<component>]`. Environment remains required and is projected
   as a tag, but is omitted from the repository name. For example, `cloud` system and
   `backend` service produce `cloud/backend` in both AWS workload packs.
+- **`aws_kms_alias`** (see
+  [KMS alias naming override](./aws-workload-default.md#kms-alias-naming-override)) —
+  the `alias/` prefix AWS KMS requires, followed by the name without the resource
+  type. The Region is still abbreviated, for example
+  `alias/telemetry-platform-ingestion-prod-euw1`.
 - **`aws_s3_bucket`** (see
   [S3 bucket naming override](./aws-workload-default.md#s3-bucket-naming-override)) —
   a name in the Amazon S3 account regional namespace, which ends with the AWS Account
@@ -155,11 +160,21 @@ This pack declares the same three resource-type naming overrides as
   `eu-west-1` in account `123456789012`, generates
   `telemetry-platform-ingestion-prod-123456789012-eu-west-1-an` in both AWS workload
   packs.
+- **`aws_secretsmanager_secret`** (see
+  [Secrets Manager secret naming override](./aws-workload-default.md#secrets-manager-secret-naming-override))
+  — a `/`-separated name, for example `telemetry-platform/prod/ingestion/worker`, so
+  that it does not end with a hyphen followed by six characters. It has no resource
+  type or location level, so it is the same in both AWS workload packs.
 - **`aws_ssm_parameter`** (see
   [SSM parameter naming override](./aws-workload-default.md#ssm-parameter-naming-override))
   — a path starting with `/`, for example `/lamassu/dev/dns-validation/example-com`.
   The path has no resource type or location level, so it is the same in both AWS
   workload packs.
+
+The `alias`, `s3`, `secret`, and `param` abbreviations therefore no longer appear in a
+name this pack generates. They stay in the table for the deprecated
+[`aws-workload-scoped`](./aws-workload-scoped.md) pack, which takes its abbreviations
+from this pack and declares none of those four overrides.
 
 ## Compatibility
 
@@ -182,7 +197,11 @@ Region; a parameter name is now a path instead of a `-`-separated name. The new
 parameter path is the one the deprecated
 [`aws-ssm-parameter-path`](./aws-ssm-parameter-path.md) pack generates. The new bucket
 name is not the one the deprecated [`aws-workload-scoped`](./aws-workload-scoped.md)
-pack generates, which starts with the account alias and ends in `-s3`.
+pack generates, which starts with the account alias and ends in `-s3`. Adding the
+`aws_kms_alias` and `aws_secretsmanager_secret` naming overrides changed every name
+generated for those two resource types as well: an alias name now starts with `alias/`
+and no longer ends in `-alias`, and a secret name is now a `/`-separated name with no
+location, which no longer ends in `-secret`.
 `aws-workload-compact` follows
 [Semantic Versioning](https://semver.org/).
 
