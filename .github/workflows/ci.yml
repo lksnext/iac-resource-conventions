@@ -238,6 +238,12 @@ jobs:
       - name: Test the provider
         run: npm run provider:test
 
+      # Fails when the provider's code reaches a known vulnerability in a Go module or in
+      # the Go standard library it is built with. The govulncheck version is pinned in
+      # packages/adapters/terraform/package.json.
+      - name: Check for Go vulnerabilities
+        run: npm run provider:vulncheck
+
       - name: Build the provider
         run: npm run provider:build
 

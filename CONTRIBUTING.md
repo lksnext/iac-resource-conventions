@@ -105,6 +105,7 @@ npm run licenses:check
 npm run licenses:production
 npm run licenses:report
 npm run provider:test
+npm run provider:vulncheck
 npm run provider:build
 npm run provider:smoke-test
 ```
@@ -125,6 +126,8 @@ command run in CI (see [Continuous Integration](#continuous-integration) below):
 `typecheck`, `check`, `docs:lint`, `docs:spell`, `test`, `build`, and Specification JSON
 validation. `provider:test`, `provider:build`, and `provider:smoke-test` test and build the
 experimental Terraform provider; they need Go and Terraform and are not part of `validate`.
+`provider:vulncheck` checks the provider's Go code for known reachable vulnerabilities; it
+needs Go.
 
 ## Project Architecture
 
@@ -350,8 +353,9 @@ workflow](.github/workflows/ci.yml):
   it is not part of the `validate` OS matrix.
 - A `package-smoke-test` job installs the packed `core`, `catalog`, and `cli` tarballs into a
   disposable project and runs the installed CLI.
-- A `terraform-provider` job runs `npm run provider:test`, `provider:build`, and
-  `provider:smoke-test` once, on Linux only, with Go and Terraform installed.
+- A `terraform-provider` job runs `npm run provider:test`, `provider:vulncheck`,
+  `provider:build`, and `provider:smoke-test` once, on Linux only, with Go and Terraform
+  installed.
 
 A pull request is expected to pass CI before it can be merged; see [Repository
 Governance](#repository-governance) below.

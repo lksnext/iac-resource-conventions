@@ -149,3 +149,7 @@ mrap
 goja
 tfrc
 
+# Go vulnerability scanner run by `npm run provider:vulncheck` (golang.org/x/vuln)
+govulncheck
+vulncheck
+
