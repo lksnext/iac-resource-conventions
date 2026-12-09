@@ -8,6 +8,10 @@
   "features": {
     "ghcr.io/devcontainers/features/git:1": {},
     "ghcr.io/devcontainers/features/github-cli:1": {},
+    // "latest" satisfies the Go floor in packages/adapters/terraform/go.mod.
+    "ghcr.io/devcontainers/features/go:1": {
+      "version": "latest"
+    },
     // "lts" always resolves to the current Node.js LTS release, which satisfies the
     // root package.json engines.node floor (>=22) without a manual version bump.
     "ghcr.io/devcontainers/features/node:1": {
