@@ -392,6 +392,8 @@ Recommended roadmap (see `IMPLEMENTATION.md`'s Milestone 4 entry):
 
 A `catalog` subcommand (for example, to list known `ResourceType`s or
 `ConventionPackId`s) remains a plausible future addition, but is not implemented in
-this milestone. A native Terraform provider (replacing the `hashicorp/external`
-bridge entirely) also remains a plausible future addition, contingent on real usage
-evidence from this bridge.
+this milestone. An experimental native Terraform provider now exists as a separate
+package (see
+[`packages/adapters/terraform/`](../../packages/adapters/terraform/README.md)); it embeds
+`core` and `catalog` directly and does not use this CLI. The `hashicorp/external`
+bridge remains the supported Terraform integration.

@@ -113,11 +113,14 @@ This is the **implementation foundation** only. As of this writing:
   hashing, and global
   uniqueness remain unimplemented. Adapter integration is no longer purely future: `packages/cli`
   (Milestone 4) is an implemented adapter, including a Terraform integration via the
-  `terraform-external` command (Milestone 4.4); a native Terraform/CDK/Ansible provider/adapter
-  remains unimplemented.
-- `packages/adapters/*` do not exist yet — they are planned (see
-  [Planned packages](#planned-packages)) and must only be created when a concrete task
-  needs them, per the repository's incremental-evolution principle (see
+  `terraform-external` command (Milestone 4.4); a CDK or Ansible adapter remains
+  unimplemented.
+- `packages/adapters/terraform` (`@lksnext/iac-conventions-terraform`, private) exists: an
+  experimental native Terraform provider written in Go that embeds `core` and `catalog` (see
+  [Terraform native provider (experimental)](#terraform-native-provider-experimental)). It is
+  not published. `packages/adapters/cdk` and `packages/adapters/ansible` do not exist yet —
+  they are planned (see [Planned packages](#planned-packages)) and must only be created when
+  a concrete task needs them, per the repository's incremental-evolution principle (see
   [`AGENTS.md`](AGENTS.md#repository-evolution)).
 
 ## Milestones
@@ -770,6 +773,19 @@ is outside this document's current record and should be verified directly agains
   data lives entirely in catalog `ResourceDefinition`/`ConventionPack` values), and no
   new runtime dependency was added.
 
+- **Milestone 6 — Experimental native Terraform provider** (adds
+  `packages/adapters/terraform`: the `conventions` provider, whose provider block is the
+  Evaluation Context and whose `conventions_name` data source is one Naming Request. The
+  provider is written in Go and embeds `core` and `catalog`, bundled into one script and run
+  in an embedded ECMAScript interpreter, so it implements no convention rule and needs no
+  Node.js at run time. A generated conformance corpus proves the embedded interpreter returns
+  the same results as Node.js. Also documents, for the existing bridge, how to set the
+  Evaluation Context once, with a new example, `examples/terraform/shared-context/`. Adds
+  the `terraform-provider` CI job, the `esbuild` devDependency, and the first Go module in
+  the repository. No Specification file changed, no Reference Evaluator behavior changed,
+  and the provider is not published. See
+  [Terraform native provider (experimental)](#terraform-native-provider-experimental).)
+
 ## Package Naming Policy
 
 The GitHub repository name, npm scope, package family, and package suffix are four
@@ -857,6 +873,10 @@ packages/
         └── errors.ts
 ```
 
+`packages/adapters/terraform/` (`@lksnext/iac-conventions-terraform`, private, never
+published to npm) also exists; its layout is described in
+[`packages/adapters/terraform/README.md`](packages/adapters/terraform/README.md#layout).
+
 ### Planned packages
 
 These do not exist yet. Do not create them speculatively — only when a concrete task
@@ -865,7 +885,6 @@ requires them:
 ```text
 packages/
 └── adapters/
-    ├── terraform/       # @lksnext/iac-conventions-terraform (planned)
     ├── cdk/             # @lksnext/iac-conventions-cdk (planned)
     └── ansible/          # ansible adapter (language TBD; likely not an npm package)
 ```
@@ -1120,7 +1139,8 @@ the "Linter" item that was previously listed under
 ## Root workspace commands
 
 The root [`package.json`](package.json) remains the standard task entry point and now
-declares an npm workspace (`"workspaces": ["packages/*"]`). Package-specific scripts
+declares an npm workspace (`"workspaces": ["packages/*", "packages/adapters/*"]`).
+Package-specific scripts
 (`build`, `typecheck`, `test`) delegate to per-package scripts instead of duplicating
 their implementation; formatting/linting scripts invoke Biome directly across the whole
 repository:
@@ -1152,6 +1172,9 @@ npm run licenses:production -> node scripts/check-licenses.mjs --production
 npm run licenses:report -> node scripts/check-licenses.mjs --report
 npm run fmt             -> terraform fmt -recursive              (unchanged)
 npm run prepare         -> husky                                  (git hook install)
+npm run provider:test   -> go vet and go test for the Terraform provider
+npm run provider:build  -> go build of the Terraform provider binary
+npm run provider:smoke-test -> node scripts/smoke-test-terraform-provider.mjs
 ```
 
 `--if-present` means a package that has not yet defined a given script (for example a
@@ -1172,7 +1195,9 @@ binaries), so the exact set of licensed packages is not always identical across 
 OS `validate` runs on — see [Dependency license
 validation](#dependency-license-validation) below. `prepare` runs automatically after
 `npm install`/`npm ci` (the standard npm lifecycle hook) and only installs Husky's git
-hooks — see [Git hooks and commit linting](#git-hooks-and-commit-linting) below.
+hooks — see [Git hooks and commit linting](#git-hooks-and-commit-linting) below. The three
+`provider:*` scripts need Go and Terraform, so they are excluded from `validate` too — see
+[Terraform native provider (experimental)](#terraform-native-provider-experimental).
 
 ## Git hooks and commit linting
 
@@ -1768,7 +1793,7 @@ Terraform
                executeEvaluationRequest functions `evaluate` uses)
 ```
 
-A possible future strategy, once Terraform's provider-defined functions/data sources or
+A later strategy, once Terraform's provider-defined functions/data sources or
 a dedicated native provider are a better fit than the `hashicorp/external` bridge:
 
 ```text
@@ -1777,17 +1802,59 @@ Terraform provider
         -> stable evaluator contract
 ```
 
-This remains contingent on real usage evidence from the current bridge (see
-[`docs/integrations/terraform.md#future-evolution`](docs/integrations/terraform.md#future-evolution))
-and is not implemented by this milestone. The `terraform-external` transport itself
+An experimental provider now implements this strategy (see
+[Terraform native provider (experimental)](#terraform-native-provider-experimental)
+below). The bridge remains the supported integration. The `terraform-external` transport itself
 consumes the Reference Evaluator's contract exactly as the strategy above requires: it
 does not reimplement Context Resolution, naming rules, metadata projection, Placement
 Constraint validation, or Convention Pack semantics — see
 [`docs/architecture/cli.md#terraform-integration-boundary`](docs/architecture/cli.md#terraform-integration-boundary)
 for the full protocol mapping, and
 [`examples/terraform/external/`](examples/terraform/external/) for a runnable example.
-No Terraform provider code (Go, or otherwise) was created; this is a CLI transport, not
-a provider.
+Milestone 4.4 created no Terraform provider code; the `terraform-external` command is a CLI
+transport, not a provider.
+
+## Terraform native provider (experimental)
+
+[`packages/adapters/terraform/`](packages/adapters/terraform/) builds the `conventions`
+Terraform provider (Milestone 6). It is experimental and not published.
+
+```text
+Terraform
+    -> terraform-provider-conventions (Go, terraform-plugin-framework)
+        -> embedded ECMAScript interpreter (goja)
+            -> engine.js: core + catalog, bundled by esbuild
+```
+
+- **Provider block = Evaluation Context; data source = Naming Request.** The provider
+  configuration holds `shared_organizational_context`, `shared_deployment_context`,
+  `runtime_context`, and a default `convention`. Each `conventions_name` data source holds
+  one Naming Request and returns `name`, `valid`, `tags`, `failures`, `warnings`, and
+  `result_json`. Attribute names follow the Specification's own.
+- **No convention rule in Go.** A Terraform provider must be a Go binary, and the Reference
+  Evaluator is TypeScript. Reimplementing it in Go would duplicate convention rules, which
+  the [Adapter Rules](AGENTS.md#adapter-rules) forbid. The provider instead embeds the
+  evaluator and the catalog, bundled into one script, and runs it in goja, an ECMAScript
+  interpreter written in Go. The provider therefore needs no Node.js or CLI at run time.
+- **Equivalence is tested.** goja is not Node.js. The build generates a conformance corpus
+  (every Convention Pack and resource type, with the response Node.js produces), and the Go
+  tests require the embedded interpreter to return byte-identical responses.
+- **Two toolchains.** The package is an npm workspace for its TypeScript entry point and
+  bundle, and a Go module for the provider. `npm run validate` covers the first on every
+  operating system without Go. The `provider:*` scripts and the `terraform-provider` CI job
+  cover the second.
+- **New dependencies.** `esbuild` (MIT) is a root devDependency, used only to bundle the
+  engine. The Go module depends on goja (MIT) and HashiCorp's plugin libraries (MPL-2.0).
+  The license check (see [Dependency license validation](#dependency-license-validation))
+  does not cover Go modules.
+- **Not done.** Publication to the Terraform Registry, release binaries and their
+  signatures, generated provider documentation, a Go license check, and Go in the Dev
+  Container.
+
+See [`packages/adapters/terraform/README.md`](packages/adapters/terraform/README.md) for
+the layout and development commands, and
+[`docs/integrations/terraform.md#native-provider`](docs/integrations/terraform.md#native-provider)
+for usage.
 
 ## CI
 
@@ -1833,6 +1900,10 @@ instructions). It runs on every push to `main` and on every pull request:
   [`scripts/smoke-test-packages.mjs`](scripts/smoke-test-packages.mjs). Runs once, not across
   the `validate` matrix, since it does not depend on OS-specific behavior this repository has
   found reason to test across three runners yet and keeps the job's runtime bounded.
+- **`terraform-provider` job** (Milestone 6) — runs once on `ubuntu-latest` only, with Go
+  (the version in `packages/adapters/terraform/go.mod`) and Terraform installed. Runs
+  `npm run provider:test`, `npm run provider:build`, and `npm run provider:smoke-test` — see
+  [Terraform native provider (experimental)](#terraform-native-provider-experimental).
 
 No release, tagging, or npm-publication job is added to `ci.yml` itself — actual publication is
 handled by the separate, manually triggered

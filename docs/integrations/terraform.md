@@ -7,9 +7,13 @@ that document is the authoritative architecture reference for the `terraform-ext
 command and its protocol mapping. This document is a usage-focused companion aimed at
 Terraform configuration authors.
 
+An experimental native provider also exists (see [Native provider](#native-provider)
+below). It is not published, so the bridge described first remains the supported
+integration.
+
 ## Why a bridge, not a native provider
 
-This repository does not implement a native Terraform provider. Terraform's
+The supported integration is a bridge, not the native provider. Terraform's
 `hashicorp/external` provider lets an external program act as a data source through a
 simple, well-documented protocol: it reads the `query` argument (a map of strings) as
 JSON on stdin, and writes a result (also a map of strings) as JSON on stdout. HashiCorp
@@ -21,7 +25,8 @@ Using this bridge lets Terraform configurations consume this repository's naming
 conventions today, without committing to a Terraform provider's release cadence,
 Go SDK, and registry publication process before the underlying naming/convention
 model has had real usage. See [Limitations](#limitations) below for what this
-approach cannot do, and what a future native provider could remove.
+approach cannot do, and [Native provider](#native-provider) for the experimental
+provider that removes some of those limits.
 
 ## Architecture
 
@@ -108,6 +113,60 @@ shows the same pattern for `azure_resource_group`, `azure_virtual_network`, and
 `azure_key_vault`, selecting `azure-workload-default` and `azure-workload-compact`
 respectively — the same bridge, protocol, and limitations apply regardless of platform
 or Convention Pack.
+
+### Setting the evaluation context once
+
+The Evaluation Context (organization, system, environment, Region, and account ID) is
+the same for every resource of a deployment, so define it once in a `locals` block and
+write only a Naming Request per resource:
+
+```hcl
+locals {
+  evaluation_context = {
+    shared_organizational_context = { organization = "lamassu", system = "lamassu-cloud" }
+    shared_deployment_context     = { environment = "production", location = "eu-west-1" }
+    runtime_context               = { provider_scope_id = "123456789012" }
+  }
+
+  naming_requests = {
+    role = {
+      resource_type = "aws_iam_role"
+      functional    = { service = "control-plane" }
+    }
+    certificate = {
+      resource_type = "aws_acm_certificate"
+      functional    = { component = "edge" }
+      overrides     = { deployment = { location = "us-east-1" } }
+    }
+  }
+}
+
+data "external" "name" {
+  for_each = local.naming_requests
+  program  = ["iac-conventions", "terraform-external"]
+
+  query = {
+    request_json = jsonencode({
+      naming_request     = merge({ convention = "aws-workload-compact" }, each.value)
+      evaluation_context = local.evaluation_context
+    })
+  }
+}
+```
+
+`data.external.name["role"].result.name` is
+`lamassu-cloud-control-plane-prod-euw1-role`.
+
+- A resource that differs from the shared context supplies the difference in its own
+  Naming Request. The certificate above overrides the Region, which
+  `aws-workload-default` and `aws-workload-compact` allow.
+- `convention` is part of a Naming Request; `merge` sets it once for all of them.
+- Terraform starts one `iac-conventions` process per entry.
+
+A full, runnable copy lives at
+[`../../examples/terraform/shared-context/`](../../examples/terraform/shared-context/).
+The [native provider](#native-provider) expresses the same split directly: the
+provider block is the Evaluation Context.
 
 ### Consuming projected tags
 
@@ -378,6 +437,10 @@ execution mode.
 
 ## Limitations
 
+These are the limitations of the bridge. The experimental
+[native provider](#native-provider) removes all of them except re-evaluation on every
+refresh, but is not published.
+
 - **Not a native provider**: no plan-time schema, no first-class attribute types (every
   value is a string), no provider-level diagnostics, and no integration with
   `terraform-plugin-testing` or similar tooling built for real providers.
@@ -391,12 +454,131 @@ execution mode.
   `jsondecode(...)` to access anything beyond `name`/`valid`; this bridge cannot expose
   a native Terraform object/map type directly.
 
+## Native provider
+
+> **Status: experimental.** The `conventions` provider is built and tested in this
+> repository, but it is not published to the Terraform Registry. It is used through a
+> development override; see
+> [`packages/adapters/terraform/README.md`](../../packages/adapters/terraform/README.md#use-the-built-provider).
+
+The provider block is the Evaluation Context, set once. Each `conventions_name` data
+source is one Naming Request:
+
+```hcl
+terraform {
+  required_providers {
+    conventions = {
+      source = "lksnext/conventions"
+    }
+  }
+}
+
+provider "conventions" {
+  convention = "aws-workload-compact"
+
+  shared_organizational_context = {
+    organization = "lamassu"
+    system       = "lamassu-cloud"
+  }
+  shared_deployment_context = {
+    environment = "production"
+    location    = "eu-west-1"
+  }
+  runtime_context = {
+    provider_scope_id = data.aws_caller_identity.current.account_id
+  }
+}
+
+data "conventions_name" "role" {
+  resource_type = "aws_iam_role"
+  functional    = { service = "control-plane" }
+}
+
+resource "aws_iam_role" "this" {
+  name               = data.conventions_name.role.name
+  assume_role_policy = data.aws_iam_policy_document.assume_role.json
+  tags               = data.conventions_name.role.tags
+}
+```
+
+With account `123456789012`, `data.conventions_name.role.name` is
+`lamassu-cloud-control-plane-prod-euw1-role`. A runnable configuration lives at
+[`../../examples/terraform/provider/`](../../examples/terraform/provider/).
+
+The provider generates the same names, tags, and validation results as the bridge. It
+embeds the same evaluator and catalog and implements no convention rule of its own
+(see
+[`packages/adapters/terraform/README.md#how-it-works`](../../packages/adapters/terraform/README.md#how-it-works)).
+A machine that runs it needs neither Node.js nor the `iac-conventions` CLI.
+
+### Provider arguments
+
+All are optional.
+
+| Argument | Description |
+| --- | --- |
+| `convention` | Convention Pack for every `conventions_name` that does not set its own. |
+| `shared_organizational_context` | `organization`, `business_unit`, `system`, `tenant`. |
+| `shared_deployment_context` | `platform`, `deployment_scope`, `environment`, `location`, `instance`. |
+| `runtime_context` | `provider_scope_id` (for example, the AWS Account ID), and `organizational` and `deployment` objects with the attributes above. |
+
+Every value must be known while planning. A value that is only known after apply,
+such as an attribute of a resource created in the same run, is reported as an error.
+
+To use two contexts in one configuration, such as two Regions, declare the provider
+twice with an `alias`. To change one attribute for one resource, use `overrides`.
+
+### `conventions_name` arguments
+
+| Argument | Description |
+| --- | --- |
+| `resource_type` | Required. For example, `aws_iam_role`. |
+| `convention` | Convention Pack for this request. Defaults to the provider's. |
+| `functional` | `service`, `component`. |
+| `deployment` | `instance`. |
+| `governance` | `owner`, `managed_by`, `cost_center`, `profile`. |
+| `overrides` | `organizational`, `deployment`, `functional`, and `governance` objects. The Convention Pack decides which overrides are allowed. |
+
+Leave an optional attribute unset, or set it to `null`, to omit it; unlike the bridge,
+`null` needs no filtering.
+
+### `conventions_name` attributes
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `name` | string | The generated name. Null when no name is generated. |
+| `valid` | bool | Whether the result satisfies every checked constraint. |
+| `tags` | map of string | The projected tags. Empty when the pack projects none. |
+| `failures` | list of object | `code` and `message` of each validation failure. |
+| `warnings` | list of string | Warnings reported while resolving the request. |
+| `result_json` | string | The complete Convention Result as JSON. |
+
+### Invalid results and errors
+
+An invalid result does not fail the plan. The data source returns `valid = false`,
+the `failures`, and the generated name, and Terraform shows a warning that lists the
+failures. To stop instead, add a precondition; `valid` is a boolean:
+
+```hcl
+resource "aws_lb" "this" {
+  name = data.conventions_name.load_balancer.name
+
+  lifecycle {
+    precondition {
+      condition     = data.conventions_name.load_balancer.valid
+      error_message = "The generated load balancer name is not valid."
+    }
+  }
+}
+```
+
+An unknown `resource_type` or `convention`, or a request with no `convention` on
+either the data source or the provider, is an error.
+
 ## Future evolution
 
-A native Terraform provider — exposing `NamingRequest`/`EvaluationContext` as a proper
-provider schema and `ConventionResult` as a typed data source, without the string-only
-`external` protocol's limitations — remains a plausible future addition (see
-[`AGENTS.md`'s Adapter Rules](../../AGENTS.md#adapter-rules) and
-[`IMPLEMENTATION.md`](../../IMPLEMENTATION.md)'s Milestone 4 roadmap for planned adapter
-packages). It is not implemented by this milestone, and should only be pursued once
-this bridge's real usage demonstrates the need for a first-class provider.
+The [native provider](#native-provider) is experimental. Publishing it to the
+Terraform Registry, with release binaries for each platform and their signatures, is
+not implemented, and should only be pursued once real usage demonstrates the need for
+a first-class provider (see
+[`IMPLEMENTATION.md`](../../IMPLEMENTATION.md#terraform-native-provider-experimental)).

@@ -144,3 +144,8 @@ cnnw
 # Amazon S3 reserved bucket name suffix `.mrap` (packages/catalog/src/aws/s3-bucket.ts)
 mrap
 
+# Terraform provider (packages/adapters/terraform): the embedded ECMAScript interpreter
+# (github.com/dop251/goja) and the Terraform CLI configuration file extension (`dev.tfrc`)
+goja
+tfrc
+

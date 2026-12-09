@@ -1,0 +1,28 @@
+{
+  "name": "@lksnext/iac-conventions-terraform",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Native Terraform provider for iac-resource-conventions, with the Reference Evaluator embedded.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lksnext/iac-resource-conventions.git",
+    "directory": "packages/adapters/terraform"
+  },
+  "dependencies": {
+    "@lksnext/iac-conventions-catalog": "*",
+    "@lksnext/iac-conventions-core": "*"
+  },
+  "scripts": {
+    "clean": "node -e \"for (const dir of ['dist','internal/engine/dist']) require('node:fs').rmSync(dir,{recursive:true,force:true})\"",
+    "build": "npm run build -w @lksnext/iac-conventions-catalog && tsc -p tsconfig.json && node scripts/build-engine.mjs",
+    "typecheck": "npm run build -w @lksnext/iac-conventions-catalog && tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test test/runtime/engine-bundle.test.mjs",
+    "provider:build": "npm run build && go build -o dist/ ./cmd/terraform-provider-conventions",
+    "provider:test": "npm run build && go vet ./... && go test ./..."
+  }
+}

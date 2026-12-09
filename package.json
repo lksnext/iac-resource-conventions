@@ -8,7 +8,8 @@
     "node": ">=22"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "packages/adapters/*"
   ],
   "overrides": {
     "brace-expansion": "5.0.12",
@@ -50,7 +51,10 @@
     "licenses:production": "node scripts/check-licenses.mjs --production",
     "licenses:report": "node scripts/check-licenses.mjs --report",
     "package:dry-run": "npm pack --dry-run --workspace=@lksnext/iac-conventions-core --workspace=@lksnext/iac-conventions-catalog --workspace=@lksnext/iac-conventions-cli",
-    "package:smoke-test": "node scripts/smoke-test-packages.mjs"
+    "package:smoke-test": "node scripts/smoke-test-packages.mjs",
+    "provider:build": "npm run provider:build -w @lksnext/iac-conventions-terraform",
+    "provider:test": "npm run provider:test -w @lksnext/iac-conventions-terraform",
+    "provider:smoke-test": "node scripts/smoke-test-terraform-provider.mjs"
   },
   "lint-staged": {
     "*.{js,cjs,mjs,jsx,ts,tsx,json,jsonc}": [
@@ -68,6 +72,7 @@
     "@commitlint/config-conventional": "21.2.0",
     "@types/node": "22.20.1",
     "cspell": "10.0.1",
+    "esbuild": "0.28.2",
     "husky": "9.1.7",
     "license-checker-rseidelsohn": "5.0.1",
     "lint-staged": "17.1.0",
