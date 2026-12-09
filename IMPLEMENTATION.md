@@ -1158,8 +1158,9 @@ npm run check           -> biome check .
 npm run check:fix       -> biome check --write .
 npm run validate        -> npm run typecheck && npm run check && npm run docs:lint &&
                             npm run docs:spell && npm run test && npm run build &&
-                            npm run validate:specification
+                            npm run parity:check && npm run validate:specification
 npm run validate:specification -> node scripts/validate-json.mjs
+npm run parity:check    -> node scripts/check-cli-provider-parity.mjs
 npm run docs:lint       -> markdownlint-cli2
 npm run docs:lint:fix   -> markdownlint-cli2 --fix
 npm run docs:spell      -> cspell --no-progress --dot "**/*.{md,ts,tsx,js,jsx,mjs,cjs,
@@ -1839,6 +1840,9 @@ Terraform
 - **Equivalence is tested.** goja is not Node.js. The build generates a conformance corpus
   (every Convention Pack and resource type, with the response Node.js produces), and the Go
   tests require the embedded interpreter to return byte-identical responses.
+- **The CLI and the provider support the same resources.** `npm run parity:check` replays
+  the same corpus through the CLI's own `evaluate` code and requires the same Convention
+  Result or error. It lives in `scripts/` because adapters must not depend on each other.
 - **Two toolchains.** The package is an npm workspace for its TypeScript entry point and
   bundle, and a Go module for the provider. `npm run validate` covers the first on every
   operating system without Go. The `provider:*` scripts and the `terraform-provider` CI job
