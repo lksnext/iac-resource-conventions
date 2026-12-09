@@ -82,18 +82,18 @@ flowchart TD
 
 ## Supported Adapters
 
-| Adapter   | Description                                          | Status                                                           |
-| --------- | ---------------------------------------------------- | ---------------------------------------------------------------- |
-| Terraform | Consumes the Specification from Terraform modules.   | Bridge available (`terraform-external`); native provider planned |
-| AWS CDK   | Consumes the Specification from AWS CDK constructs.  | Planned                                                          |
-| Ansible   | Consumes the Specification from Ansible roles/tasks. | Planned                                                          |
-| CLI       | Consumes the Specification from the command line.    | Available (`evaluate`, `terraform-external`)                     |
+| Adapter   | Description                                          | Status                                                                |
+| --------- | ---------------------------------------------------- | --------------------------------------------------------------------- |
+| Terraform | Consumes the Specification from Terraform modules.   | Bridge available (`terraform-external`); native provider experimental |
+| AWS CDK   | Consumes the Specification from AWS CDK constructs.  | Planned                                                               |
+| Ansible   | Consumes the Specification from Ansible roles/tasks. | Planned                                                               |
+| CLI       | Consumes the Specification from the command line.    | Available (`evaluate`, `terraform-external`)                          |
 
-A native Terraform adapter/provider is still planned, but Terraform configurations can
-already consume this project's conventions today through the CLI's `terraform-external`
-command and the `hashicorp/external` provider — see
-[`docs/integrations/terraform.md`](docs/integrations/terraform.md) for this current
-bridge approach.
+Terraform configurations consume this project's conventions through the CLI's
+`terraform-external` command and the `hashicorp/external` provider. An experimental
+native provider, `conventions`, is built from
+[`packages/adapters/terraform/`](packages/adapters/terraform/) but is not published.
+See [`docs/integrations/terraform.md`](docs/integrations/terraform.md) for both.
 
 ## Convention Packs
 
@@ -123,7 +123,9 @@ The repository is organized around the Specification-first architecture describe
 ├── packages/         # Implementation monorepo packages (npm workspaces)
 │   ├── core/         # @lksnext/iac-conventions-core — domain contracts and Reference Evaluator
 │   ├── catalog/      # @lksnext/iac-conventions-catalog — static Resource Definition & Convention Pack catalogs
-│   └── cli/          # @lksnext/iac-conventions-cli — command-line adapter
+│   ├── cli/          # @lksnext/iac-conventions-cli — command-line adapter
+│   └── adapters/
+│       └── terraform/ # Experimental native Terraform provider (Go, embeds core and catalog)
 ├── scripts/          # Repository automation scripts
 ├── IMPLEMENTATION.md # Implementation monorepo architecture
 ├── CONTRIBUTING.md
@@ -138,7 +140,6 @@ The following areas are introduced incrementally as the project develops and may
 exist. See [`IMPLEMENTATION.md`](IMPLEMENTATION.md) for the full package boundary and
 dependency rules:
 
-- `packages/adapters/terraform/` — Terraform adapter.
 - `packages/adapters/cdk/` — AWS CDK adapter.
 - `packages/adapters/ansible/` — Ansible adapter.
 - `fixtures/` — Shared, canonical input/output fixtures used by contract tests.

@@ -199,3 +199,47 @@ jobs:
       # scripts/smoke-test-packages.mjs and IMPLEMENTATION.md#release-readiness.
       - name: Smoke-test publishable package tarballs
         run: npm run package:smoke-test
+
+  terraform-provider:
+    name: Terraform provider
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: packages/adapters/terraform/go.mod
+          cache-dependency-path: packages/adapters/terraform/go.sum
+
+      # The wrapper script changes `terraform` output and exit codes, which the
+      # provider tests and the smoke test read directly.
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+
+      - name: Install dependencies
+        run: npm ci
+
+      # `npm run validate` already builds and tests the embedded engine bundle on all
+      # three operating systems, without a Go toolchain. This job adds what needs Go
+      # and Terraform: `go vet`, the conformance tests that replay the Node.js results
+      # through the embedded interpreter, the provider tests against a real Terraform
+      # CLI, and an apply of examples/terraform/provider with the built binary. See
+      # packages/adapters/terraform/README.md.
+      - name: Test the provider
+        run: npm run provider:test
+
+      - name: Build the provider
+        run: npm run provider:build
+
+      - name: Smoke-test the built provider
+        run: npm run provider:smoke-test

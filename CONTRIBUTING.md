@@ -67,6 +67,10 @@ run on older Node versions. Refer to the
 [Development Container](#development-container) definition as the source of truth for required
 tool versions.
 
+The experimental Terraform provider under
+[`packages/adapters/terraform/`](packages/adapters/terraform/README.md#develop) also needs Go and
+Terraform. The Development Container does not provide Go yet. `npm run validate` needs neither.
+
 ## Building and Testing
 
 All development workflows — regardless of environment — use the npm scripts defined in the root
@@ -100,6 +104,9 @@ npm run audit:production
 npm run licenses:check
 npm run licenses:production
 npm run licenses:report
+npm run provider:test
+npm run provider:build
+npm run provider:smoke-test
 ```
 
 Run the script relevant to the change you are making. See `package.json` for the full, current
@@ -116,7 +123,8 @@ validation is intentionally deferred (see the same section). `licenses:check`,
 License Compliance](#dependency-license-compliance) below). `validate` is the same aggregate
 command run in CI (see [Continuous Integration](#continuous-integration) below): it chains
 `typecheck`, `check`, `docs:lint`, `docs:spell`, `test`, `build`, and Specification JSON
-validation.
+validation. `provider:test`, `provider:build`, and `provider:smoke-test` test and build the
+experimental Terraform provider; they need Go and Terraform and are not part of `validate`.
 
 ## Project Architecture
 
@@ -340,6 +348,10 @@ workflow](.github/workflows/ci.yml):
 - A `dependency-licenses` job runs `npm run licenses:check`/`npm run licenses:production` once, on
   Linux only — see [Dependency License Compliance](#dependency-license-compliance) above for why
   it is not part of the `validate` OS matrix.
+- A `package-smoke-test` job installs the packed `core`, `catalog`, and `cli` tarballs into a
+  disposable project and runs the installed CLI.
+- A `terraform-provider` job runs `npm run provider:test`, `provider:build`, and
+  `provider:smoke-test` once, on Linux only, with Go and Terraform installed.
 
 A pull request is expected to pass CI before it can be merged; see [Repository
 Governance](#repository-governance) below.
