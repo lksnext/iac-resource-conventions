@@ -69,7 +69,7 @@ tool versions.
 
 The experimental Terraform provider under
 [`packages/adapters/terraform/`](packages/adapters/terraform/README.md#develop) also needs Go and
-Terraform. The Development Container does not provide Go yet. `npm run validate` needs neither.
+Terraform, which the Development Container provides. `npm run validate` needs neither.
 
 ## Building and Testing
 

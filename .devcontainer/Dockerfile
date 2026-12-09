@@ -2,7 +2,7 @@
 # non-root "vscode" user, git, curl, and sudo.
 FROM mcr.microsoft.com/devcontainers/base:bookworm
 
-# Git, GitHub CLI, Node.js, Python and Terraform (+ TFLint) are installed via
+# Git, GitHub CLI, Go, Node.js, Python and Terraform (+ TFLint) are installed via
 # Dev Container Features in devcontainer.json. Only tools with no suitable
 # official Feature are installed here, kept to a minimal apt/binary install.
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -y install --no-install-recommends \
