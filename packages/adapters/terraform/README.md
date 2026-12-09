@@ -44,6 +44,9 @@ goja is a different interpreter from Node.js, so equivalence is tested, not assu
   and requires a byte-identical response.
 - `npm test` checks that the bundle runs with the ECMAScript standard library only (no
   Node.js API) and returns the same responses.
+- `npm run parity:check`, from the repository root, replays the corpus through the CLI's
+  `evaluate` code and requires the same result or error, so the CLI and the provider
+  support the same Convention Packs and resource types. `npm run validate` runs it.
 
 The corpus includes non-ASCII values, because case conversion and Unicode character
 classes are where two interpreters are most likely to differ. A request outside the
