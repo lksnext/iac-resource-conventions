@@ -70,6 +70,7 @@ Requires Node.js `>=22`, Go (the version in [`go.mod`](go.mod)), and Terraform o
 
 ```shell
 npm run provider:test        # go vet and go test, after building the bundle
+npm run provider:vulncheck   # govulncheck: fails on a reachable known vulnerability
 npm run provider:build       # builds dist/terraform-provider-conventions
 npm run provider:smoke-test  # applies examples/terraform/provider with the built binary
 ```

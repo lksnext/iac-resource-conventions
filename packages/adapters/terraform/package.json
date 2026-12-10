@@ -23,6 +23,7 @@
     "typecheck": "npm run build -w @lksnext/iac-conventions-catalog && tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test test/runtime/engine-bundle.test.mjs",
     "provider:build": "npm run build && go build -o dist/ ./cmd/terraform-provider-conventions",
-    "provider:test": "npm run build && go vet ./... && go test ./..."
+    "provider:test": "npm run build && go vet ./... && go test ./...",
+    "provider:vulncheck": "npm run build && go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./..."
   }
 }
