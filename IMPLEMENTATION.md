@@ -21,7 +21,8 @@ This is the **implementation foundation** only. As of this writing:
 
 - **Unified Node.js version policy** — the root [`package.json`](package.json) and every
   workspace package (for example [`packages/core/package.json`](packages/core/package.json))
-  declare the same `engines.node` floor: **Node.js 22 LTS or later** (`>=22`). The root
+  declare the same `engines.node` floor: **Node.js 26 LTS or later** (`>=26`), the Active LTS
+  line since October 2026 (raised from `>=22` after `0.1.0-alpha.5`). The root
   floor is a hard requirement — Commitlint, cspell, and lint-staged do not run on Node
   18/20 — and every published package matches it rather than declaring an independent,
   lower consumer-facing floor, keeping a single Node.js version policy for the whole
@@ -1115,9 +1116,8 @@ the "Linter" item that was previously listed under
   example `node_modules/`, `dist/`, `build/`) instead of duplicating those patterns.
 - `files.includes` excludes Markdown (`*.md`) and YAML (`*.yml`, `*.yaml`). Biome 2.6 added
   formatters for both, which would reformat every document that markdownlint-cli2 already
-  governs and the generated `.serena/` files; excluding the files, rather than setting the new
-  formatter options, keeps the configuration valid for Biome 2.5 too. The files were never
-  formatted or linted by Biome before, so no check is lost.
+  governs and the generated `.serena/` files. The files were never formatted or linted by Biome
+  before 2.6, so no check is lost.
 - Formatting settings (`indentStyle: space`, `indentWidth: 2`, `lineEnding: lf`) match
   [`.editorconfig`](.editorconfig); the same settings are not repeated in `.editorconfig`
   beyond what already existed there.
@@ -1680,8 +1680,9 @@ rule was added, and Specification semantics were not touched.
   installation tests catch a class of failure workspace tests structurally cannot (a package
   that compiles in the workspace but cannot resolve a sibling dependency once actually
   published) and the full sequence completes in well under a minute.
-- **Node engine:** `engines.node: ">=22"` is preserved unchanged for every published package —
-  this is a deliberate requirement for end users too, including CI/container environments that
+- **Node engine:** `engines.node: ">=26"` (`>=22` up to `0.1.0-alpha.5`) applies to every
+  published package — this is a deliberate requirement for end users too, including
+  CI/container environments that
   invoke `terraform-external`, not only a development-time constraint; see [Status](#status)
   above for the single, unified Node.js version policy rationale.
 - **`files`/`exports`/`bin` review:** `core`/`catalog`'s `main`/`types`/`exports` correctly point

@@ -7,7 +7,7 @@ resource, using the `terraform-external` bridge. See
 ## Requirements
 
 The same as [`../external/`](../external/README.md#requirements): the
-`iac-conventions` executable on `PATH`, Terraform, and Node.js `>=22`.
+`iac-conventions` executable on `PATH`, Terraform, and Node.js `>=26`.
 
 ## What this example does
 
