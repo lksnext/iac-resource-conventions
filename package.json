@@ -71,16 +71,16 @@
     ]
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.4",
-    "@commitlint/cli": "21.2.1",
-    "@commitlint/config-conventional": "21.2.0",
+    "@biomejs/biome": "2.6.10",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
     "@types/node": "22.20.1",
-    "cspell": "10.0.1",
+    "cspell": "10.7.0",
     "esbuild": "0.28.2",
     "husky": "9.1.7",
     "license-checker-rseidelsohn": "5.0.1",
-    "lint-staged": "17.1.0",
-    "markdownlint-cli2": "0.23.3",
+    "lint-staged": "17.7.0",
+    "markdownlint-cli2": "0.24.2",
     "typescript": "^7.0.2"
   }
 }
