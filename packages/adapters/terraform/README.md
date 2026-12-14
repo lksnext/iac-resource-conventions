@@ -123,6 +123,11 @@ deploys it to GitHub Pages at `https://lksnext.github.io/iac-resource-convention
 The binaries are built with `CGO_ENABLED=0`, so they depend on no C library, and with
 build paths trimmed, so identical sources give identical binaries. They are not GPG-signed.
 
+The workflow fails if the GitHub Release does not exist when it starts, and a tag only
+deploys to GitHub Pages when the `github-pages` environment allows `v*` tags (a repository
+setting; by default only `main` is allowed). A tag that predates `cmd/package-provider`,
+such as `v0.1.0-alpha.3`, cannot be packaged.
+
 ## Limitations
 
 - Not in the Terraform Registry: installation needs the network mirror or a filesystem
