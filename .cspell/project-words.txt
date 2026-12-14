@@ -153,3 +153,10 @@ tfrc
 govulncheck
 vulncheck
 
+# Go license check run by `npm run provider:licenses` (scripts/check-go-licenses.mjs): Go
+# environment variables and goja's `ftoa` package, whose Lucent notice is allowlisted
+GOTOOLCHAIN
+GOBIN
+GOARCH
+ftoa
+

@@ -547,6 +547,10 @@ provider:
   which Terraform verifies after download; the GitHub Release also carries a
   `SHA256SUMS` file.
 
+The provider needs Terraform 1.5 or later. Each release is tested on Linux, macOS, and
+Windows with the current Terraform release, and on Linux with Terraform 1.5.7. Each zip
+also carries the provider's `LICENSE`, `NOTICE`, and `THIRD_PARTY_NOTICES`.
+
 The mirror serves only JSON; the packages themselves are the zips attached to the
 [GitHub Release](https://github.com/lksnext/iac-resource-conventions/releases) of the tag,
 for `linux`, `darwin`, and `windows`. To install without the mirror, download the zip for

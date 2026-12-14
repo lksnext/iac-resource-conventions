@@ -1175,6 +1175,7 @@ npm run fmt             -> terraform fmt -recursive              (unchanged)
 npm run prepare         -> husky                                  (git hook install)
 npm run provider:test   -> go vet and go test for the Terraform provider
 npm run provider:vulncheck -> govulncheck (pinned version) for the Terraform provider
+npm run provider:licenses -> node scripts/check-go-licenses.mjs (go-licenses, pinned version)
 npm run provider:build  -> go build of the Terraform provider binary
 npm run provider:package -> release zip, SHA256SUMS and mirror fragment for the host platform
 npm run provider:smoke-test -> node scripts/smoke-test-terraform-provider.mjs
@@ -1851,15 +1852,20 @@ Terraform
   cover the second.
 - **New dependencies.** `esbuild` (MIT) is a root devDependency, used only to bundle the
   engine. The Go module depends on goja (MIT) and HashiCorp's plugin libraries (MPL-2.0).
-  The license check (see [Dependency license validation](#dependency-license-validation))
-  does not cover Go modules.
+  The npm license check (see [Dependency license validation](#dependency-license-validation))
+  does not cover Go modules; `npm run provider:licenses` does, with go-licenses at a pinned
+  version installed into a temporary directory, like govulncheck. It checks every module
+  linked into the binary against an allowlist and keeps
+  `packages/adapters/terraform/THIRD_PARTY_NOTICES`, a committed generated file that every
+  release zip ships with `LICENSE` and `NOTICE`, equal to those modules' license texts. CI
+  fails when it is stale.
 - **Vulnerability checks.** `npm run provider:vulncheck` runs govulncheck, at the version
   pinned in the package's `package.json`, and fails when a known vulnerability is reachable
   from the provider's code. It also scans the Go standard library, so the `go` directive in
   `go.mod`, which selects the toolchain CI builds with, must follow Go's patch releases.
   Dependabot alerts cover the same module at the dependency level, reachable or not.
-- **Not done.** Publication to the Terraform Registry, GPG signatures, generated provider
-  documentation, and a Go license check. Release zips are attached to each GitHub Release
+- **Not done.** Publication to the Terraform Registry, GPG signatures, and generated provider
+  documentation. Release zips are attached to each GitHub Release
   and served through a network mirror on GitHub Pages by
   [`release-provider.yml`](.github/workflows/release-provider.yml); see
   [`packages/adapters/terraform/README.md#releases`](packages/adapters/terraform/README.md#releases).
@@ -1913,9 +1919,11 @@ instructions). It runs on every push to `main` and on every pull request:
   [`scripts/smoke-test-packages.mjs`](scripts/smoke-test-packages.mjs). Runs once, not across
   the `validate` matrix, since it does not depend on OS-specific behavior this repository has
   found reason to test across three runners yet and keeps the job's runtime bounded.
-- **`terraform-provider` job** (Milestone 6) — runs once on `ubuntu-latest` only, with Go
-  (the version in `packages/adapters/terraform/go.mod`) and Terraform installed. Runs
-  `npm run provider:test`, `npm run provider:vulncheck`, `npm run provider:build`, the
+- **`terraform-provider` job** (Milestone 6) — a matrix over `ubuntu-latest`, `macos-latest`,
+  and `windows-latest` with the current Terraform release, plus `ubuntu-latest` with
+  Terraform 1.5.7, the oldest version the examples accept; Go is the version in
+  `packages/adapters/terraform/go.mod`. Runs `npm run provider:test`,
+  `npm run provider:vulncheck`, `npm run provider:licenses`, `npm run provider:build`, the
   release packaging for every platform, and `npm run provider:smoke-test` — see
   [Terraform native provider (experimental)](#terraform-native-provider-experimental).
 

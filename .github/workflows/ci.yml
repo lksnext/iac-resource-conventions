@@ -201,8 +201,20 @@ jobs:
         run: npm run package:smoke-test
 
   terraform-provider:
-    name: Terraform provider
-    runs-on: ubuntu-latest
+    name: Terraform provider (${{ matrix.os }}, Terraform ${{ matrix.terraform }})
+    # The provider is released for Linux, macOS, and Windows, so its Go tests, the
+    # packaging, and the smoke test run on all three with the current Terraform. The
+    # oldest Terraform the examples accept (`required_version = ">= 1.5"`) is covered
+    # once, on Linux.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        terraform: [latest]
+        include:
+          - os: ubuntu-latest
+            terraform: "1.5.7"
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -224,6 +236,7 @@ jobs:
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v4
         with:
+          terraform_version: ${{ matrix.terraform }}
           terraform_wrapper: false
 
       - name: Install dependencies
@@ -243,6 +256,12 @@ jobs:
       # packages/adapters/terraform/package.json.
       - name: Check for Go vulnerabilities
         run: npm run provider:vulncheck
+
+      # Fails when a Go module linked into the binary has a license outside the allowlist,
+      # or when packages/adapters/terraform/THIRD_PARTY_NOTICES, shipped in every release
+      # zip, no longer matches those modules. See scripts/check-go-licenses.mjs.
+      - name: Check Go module licenses
+        run: npm run provider:licenses
 
       - name: Build the provider
         run: npm run provider:build
