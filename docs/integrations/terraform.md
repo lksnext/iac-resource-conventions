@@ -579,13 +579,15 @@ provider:
 - **The provider version is the repository tag** (`0.1.0-alpha.5` for `v0.1.0-alpha.5`),
   not a version of its own. A provider version embeds the same evaluator and catalog as
   the npm packages of that release, so it generates the same names as the CLI of that
-  version. `v0.1.0-alpha.4` is the first release with provider packages.
+  version. The mirror serves `v0.1.0-alpha.5` and later: the `v0.1.0-alpha.4` packages, the
+  first ones, lack the license notices and are withdrawn from it, though they stay attached
+  to their GitHub Release.
 - **Packages are not GPG-signed.** The mirror serves the `h1:` hash of each package,
   which Terraform verifies after download; the GitHub Release also carries a
   `SHA256SUMS` file.
 
 The provider needs Terraform 1.5 or later. Each release is tested on Linux, macOS, and
-Windows with the current Terraform release, and on Linux with Terraform 1.5.7. Each zip
+Windows with the current Terraform release and with Terraform 1.5.7. Each zip
 from `v0.1.0-alpha.5` on also carries the provider's `LICENSE`, `NOTICE`, and
 `THIRD_PARTY_NOTICES`.
 

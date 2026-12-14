@@ -128,9 +128,15 @@ The binaries are built with `CGO_ENABLED=0`, so they depend on no C library, and
 build paths trimmed, so identical sources give identical binaries. They are not GPG-signed.
 
 The `terraform-provider` CI job runs the Go tests, the packaging for every platform, and
-the smoke test on Linux, macOS, and Windows with the current Terraform release, and on
-Linux with Terraform 1.5.7, the oldest version the examples accept
+the smoke test on Linux, macOS, and Windows, each with the current Terraform release and
+with Terraform 1.5.7, the oldest version the examples accept
 (`required_version = ">= 1.5"`).
+
+The mirror lists exactly the releases that carry a `_mirror.json` asset. To withdraw a
+version from it, keep a copy of that asset, delete it from the release, and dispatch
+`release-provider.yml` from `main` without a tag, which rebuilds and redeploys the mirror
+only. The zips stay attached to the release. `v0.1.0-alpha.4`, whose zips lack the license
+notices, was withdrawn this way.
 
 The workflow fails if the GitHub Release does not exist when it starts, and a tag only
 deploys to GitHub Pages when the `github-pages` environment allows `v*` tags (a repository

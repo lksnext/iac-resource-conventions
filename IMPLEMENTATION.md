@@ -1981,8 +1981,8 @@ instructions). It runs on every push to `main` and on every pull request:
   the `validate` matrix, since it does not depend on OS-specific behavior this repository has
   found reason to test across three runners yet and keeps the job's runtime bounded.
 - **`terraform-provider` job** (Milestone 6) — a matrix over `ubuntu-latest`, `macos-latest`,
-  and `windows-latest` with the current Terraform release, plus `ubuntu-latest` with
-  Terraform 1.5.7, the oldest version the examples accept; Go is the version in
+  and `windows-latest`, each with the current Terraform release and with Terraform 1.5.7, the
+  oldest version the examples accept; Go is the version in
   `packages/adapters/terraform/go.mod`. Runs `npm run provider:test`,
   `npm run provider:vulncheck`, `npm run provider:licenses`, `npm run provider:build`, the
   release packaging for every platform, and `npm run provider:smoke-test` — see

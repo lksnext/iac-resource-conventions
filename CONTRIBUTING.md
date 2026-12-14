@@ -405,8 +405,8 @@ workflow](.github/workflows/ci.yml):
   disposable project and runs the installed CLI.
 - A `terraform-provider` job runs `npm run provider:test`, `provider:vulncheck`,
   `provider:licenses`, `provider:build`, the release packaging for every platform, and
-  `provider:smoke-test` on Linux, macOS, and Windows with the current Terraform release, and
-  on Linux with Terraform 1.5.7, with Go and Terraform installed.
+  `provider:smoke-test` on Linux, macOS, and Windows, each with the current Terraform release
+  and with Terraform 1.5.7, with Go and Terraform installed.
 
 A pull request is expected to pass CI before it can be merged; see [Repository
 Governance](#repository-governance) below.

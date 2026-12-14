@@ -11,6 +11,10 @@ name: Release Terraform provider
 # The provider has no version of its own: it is built from the tag and carries the
 # tag's version, so it embeds the same core and catalog as the npm packages of that
 # release.
+#
+# The mirror lists exactly the releases that carry a `_mirror.json` asset. Dispatching the
+# workflow without a tag only rebuilds and redeploys the mirror, for example after that
+# asset is deleted to withdraw a version.
 
 on:
   push:
@@ -19,8 +23,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing release tag to package, for example v0.1.0-alpha.3"
-        required: true
+        description: "Existing release tag to package, for example v0.1.0-alpha.5; leave empty to only rebuild the mirror"
+        required: false
         type: string
 
 permissions:
@@ -33,6 +37,7 @@ concurrency:
 jobs:
   package:
     name: Package and attach to the release
+    if: github.event_name == 'push' || inputs.tag != ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -80,6 +85,7 @@ jobs:
   mirror:
     name: Publish the provider network mirror
     needs: package
+    if: ${{ !cancelled() && (needs.package.result == 'success' || needs.package.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
