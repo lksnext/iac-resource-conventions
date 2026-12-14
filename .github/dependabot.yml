@@ -24,6 +24,10 @@ updates:
       # The workspace packages, pinned to the synchronized release version and published to
       # GitHub Packages; they change only when a release is prepared.
       - dependency-name: "@lksnext/*"
+      # Node.js type definitions follow the lowest supported Node.js major (engines: >=22), so the
+      # types never offer an API that version lacks. Raise both together.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   # The Terraform provider's Go module. The `go` directive in go.mod is not updated by
   # Dependabot and must follow Go's patch releases by hand (see CONTRIBUTING.md).

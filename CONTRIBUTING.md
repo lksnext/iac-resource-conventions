@@ -289,6 +289,10 @@ new dependency versions, configured in [`.github/dependabot.yml`](.github/depend
   A major update is a pull request of its own.
 - The `@lksnext/*` workspace packages are ignored: they are pinned to the synchronized
   release version and change only when a release is prepared.
+- `@types/node` major updates are ignored: the type definitions stay on the major of the lowest
+  supported Node.js version (`engines.node: ">=22"`), so code that type-checks never calls an
+  API that version lacks. Minor and patch updates within that major still arrive. Raise the
+  `@types/node` major together with the `engines` floor.
 - Security updates for a vulnerable dependency are opened as soon as an advisory is
   published, outside the weekly schedule, with the same commit-message format.
 
