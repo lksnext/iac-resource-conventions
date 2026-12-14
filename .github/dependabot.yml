@@ -24,6 +24,10 @@ updates:
       # The workspace packages, pinned to the synchronized release version and published to
       # GitHub Packages; they change only when a release is prepared.
       - dependency-name: "@lksnext/*"
+      # Temporary: from 10.4.0 cspell's bundled dictionaries require @cspell/dict-django 4.1.7,
+      # whose metadata declares WTFPL, outside the license allowlist. See CONTRIBUTING.md.
+      - dependency-name: cspell
+        versions: [">=10.4.0"]
 
   # The Terraform provider's Go module. The `go` directive in go.mod is not updated by
   # Dependabot and must follow Go's patch releases by hand (see CONTRIBUTING.md).

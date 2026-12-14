@@ -289,6 +289,15 @@ new dependency versions, configured in [`.github/dependabot.yml`](.github/depend
   A major update is a pull request of its own.
 - The `@lksnext/*` workspace packages are ignored: they are pinned to the synchronized
   release version and change only when a release is prepared.
+- **`cspell` is held below 10.4.0** (temporary). From 10.4.0, its bundled dictionaries require
+  `@cspell/dict-django` 4.1.7, whose `package.json` declares `WTFPL`, which is not on the
+  [license allowlist](#dependency-license-compliance), so `licenses:check` fails. Version
+  4.1.6, which the lockfile pins, is labeled `MIT` in its metadata but ships the same
+  WTFPL license text, so the hold postpones the question rather than answering it. It is a
+  development-only dependency that no published package contains. Whether to allow WTFPL for
+  development dependencies is a separate licensing decision for the maintainers; remove the
+  ignore rule in `.github/dependabot.yml` once that is settled or `cspell` drops the
+  dictionary.
 - Security updates for a vulnerable dependency are opened as soon as an advisory is
   published, outside the weekly schedule, with the same commit-message format.
 
