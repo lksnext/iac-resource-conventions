@@ -1113,6 +1113,11 @@ the "Linter" item that was previously listed under
   Biome config or `lint`/`format` scripts.
 - `vcs.useIgnoreFile: true` means Biome respects [`.gitignore`](.gitignore) (for
   example `node_modules/`, `dist/`, `build/`) instead of duplicating those patterns.
+- `files.includes` excludes Markdown (`*.md`) and YAML (`*.yml`, `*.yaml`). Biome 2.6 added
+  formatters for both, which would reformat every document that markdownlint-cli2 already
+  governs and the generated `.serena/` files; excluding the files, rather than setting the new
+  formatter options, keeps the configuration valid for Biome 2.5 too. The files were never
+  formatted or linted by Biome before, so no check is lost.
 - Formatting settings (`indentStyle: space`, `indentWidth: 2`, `lineEnding: lf`) match
   [`.editorconfig`](.editorconfig); the same settings are not repeated in `.editorconfig`
   beyond what already existed there.
