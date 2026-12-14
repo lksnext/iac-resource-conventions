@@ -6,7 +6,7 @@ set once; each `conventions_name` data source is one
 [Naming Request](../../../specification/naming-request.md).
 
 > **Status: experimental.** The provider builds and is tested here, and its packages are
-> attached to this repository's GitHub Releases from `v0.1.0-alpha.3` on, installable
+> attached to this repository's GitHub Releases from `v0.1.0-alpha.4` on, installable
 > through a network mirror on GitHub Pages (see
 > [Installing the provider](../../../docs/integrations/terraform.md#installing-the-provider)).
 > It is not published to the Terraform Registry. The

@@ -458,7 +458,7 @@ refresh, but is not published.
 
 > **Status: experimental.** The `conventions` provider is built and tested in this
 > repository. It is not published to the Terraform Registry; its packages are attached to
-> this repository's GitHub Releases from `v0.1.0-alpha.3` on, and a provider network
+> this repository's GitHub Releases from `v0.1.0-alpha.4` on, and a provider network
 > mirror hosted on GitHub Pages lets `terraform init` install them (see
 > [Installing the provider](#installing-the-provider)).
 
@@ -470,7 +470,7 @@ terraform {
   required_providers {
     conventions = {
       source  = "lksnext/conventions"
-      version = "0.1.0-alpha.3"
+      version = "0.1.0-alpha.4"
     }
   }
 }
@@ -538,11 +538,11 @@ Then `terraform init` installs the provider like any other, records it in
 provider:
 
 - **The version constraint must be exact** while every release is a prerelease:
-  Terraform never selects a prerelease for a range such as `>= 0.1.0-alpha.3`.
-- **The provider version is the repository tag** (`0.1.0-alpha.3` for `v0.1.0-alpha.3`),
+  Terraform never selects a prerelease for a range such as `>= 0.1.0-alpha.4`.
+- **The provider version is the repository tag** (`0.1.0-alpha.4` for `v0.1.0-alpha.4`),
   not a version of its own. A provider version embeds the same evaluator and catalog as
   the npm packages of that release, so it generates the same names as the CLI of that
-  version. `v0.1.0-alpha.3` is the first release with provider packages.
+  version. `v0.1.0-alpha.4` is the first release with provider packages.
 - **Packages are not GPG-signed.** The mirror serves the `h1:` hash of each package,
   which Terraform verifies after download; the GitHub Release also carries a
   `SHA256SUMS` file.
@@ -553,7 +553,7 @@ for `linux`, `darwin`, and `windows`. To install without the mirror, download th
 your platform into a
 [filesystem mirror](https://developer.hashicorp.com/terraform/cli/config/config-file#filesystem_mirror)
 as `HOSTNAME/NAMESPACE/TYPE/<zip>`, for example
-`~/.terraform.d/plugins/registry.terraform.io/lksnext/conventions/terraform-provider-conventions_0.1.0-alpha.3_linux_amd64.zip`.
+`~/.terraform.d/plugins/registry.terraform.io/lksnext/conventions/terraform-provider-conventions_0.1.0-alpha.4_linux_amd64.zip`.
 
 ### Provider arguments
 
