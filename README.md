@@ -272,9 +272,11 @@ for the full API contract, design rationale, and current capability scope.
   `terraform-external` command and the `hashicorp/external` provider.
 - [`docs/release-notes/v0.1.0-alpha.0.md`](docs/release-notes/v0.1.0-alpha.0.md) — release notes
   for the first alpha prerelease (published).
-- [`docs/release-notes/v0.1.0-alpha.1.md`](docs/release-notes/v0.1.0-alpha.1.md) — draft release
-  notes for the current alpha prerelease (pending publication).
-- [`docs/release-notes/v0.1.0-alpha.2.md`](docs/release-notes/v0.1.0-alpha.2.md) — draft release
+- [`docs/release-notes/v0.1.0-alpha.1.md`](docs/release-notes/v0.1.0-alpha.1.md) — release notes
+  for the second alpha prerelease (published).
+- [`docs/release-notes/v0.1.0-alpha.2.md`](docs/release-notes/v0.1.0-alpha.2.md) — release notes
+  for the current alpha prerelease (published).
+- [`docs/release-notes/v0.1.0-alpha.3.md`](docs/release-notes/v0.1.0-alpha.3.md) — draft release
   notes for the next alpha prerelease (unreleased).
 - [`docs/`](docs/) — further reference documentation (planned).
 - Reference Documentation — planned.
