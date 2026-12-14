@@ -1504,12 +1504,13 @@ implemented.
   itself is reserved for a possible future convenience package and is not created yet.
 - `core`, `catalog`, and `cli` are publishable (no `"private"` field) as of Milestone 4.5, each
   at the synchronized prerelease version declared in each package's `package.json` (currently
-  `0.1.0-alpha.4`), with `publishConfig.registry` pointed at GitHub Packages (see [Release
+  `0.1.0-alpha.5`), with `publishConfig.registry` pointed at GitHub Packages (see [Release
   Readiness](#release-readiness) below). The monorepo root itself remains `"private": true` and
   is never published. `0.1.0-alpha.0` through `0.1.0-alpha.4` have been published to GitHub
-  Packages via [`publish-alpha.yml`](.github/workflows/publish-alpha.yml); the latest,
-  `0.1.0-alpha.4`, is described in
-  [`docs/release-notes/v0.1.0-alpha.4.md`](docs/release-notes/v0.1.0-alpha.4.md).
+  Packages via [`publish-alpha.yml`](.github/workflows/publish-alpha.yml); the changes merged
+  since are in
+  [`docs/release-notes/v0.1.0-alpha.5.md`](docs/release-notes/v0.1.0-alpha.5.md), and
+  `0.1.0-alpha.5` is prepared but not yet published.
 - During this initial implementation phase, package versions are kept synchronized
   (single repository version) rather than independently versioned; independent
   versioning is only introduced once a package has an actual reason to release on its
@@ -1699,7 +1700,7 @@ and no product behavior changed.
   build kept as an alternative.
 - **Publication order:** `core`, then `catalog`, then `cli` — required by the exact-pinned
   internal dependency versions (`catalog` depends on `core` at the synchronized version; `cli`
-  depends on both `catalog` and `core` at that same version — currently `0.1.0-alpha.4`);
+  depends on both `catalog` and `core` at that same version — currently `0.1.0-alpha.5`);
   publishing a dependent before its dependency exists on the registry would fail the dependent's
   own install.
 - **Registry target: GitHub Packages only (decided during first-alpha release-readiness
