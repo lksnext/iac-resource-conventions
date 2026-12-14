@@ -175,6 +175,13 @@ Steps 6–10 are **not** executed by this runbook document itself — they are t
 maintainer follows when an actual publish is approved. No step in this document was executed
 as part of writing it.
 
+Pushing the tag also runs [`release-provider.yml`](../../.github/workflows/release-provider.yml),
+which attaches the Terraform provider packages to the GitHub Release and fails if the release
+does not exist. Create the GitHub Release (step 10) at the same time as the tag push, so the
+release exists when the workflow starts; if it ran too early, re-run it. Its mirror job deploys
+to GitHub Pages, which needs the `github-pages` environment to allow `v*` tags (see
+[`packages/adapters/terraform/README.md#releases`](../../packages/adapters/terraform/README.md#releases)).
+
 ## Post-publication registry smoke test
 
 Once publication is approved and has occurred, verify the published packages from a clean
