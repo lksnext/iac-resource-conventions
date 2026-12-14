@@ -1,0 +1,128 @@
+name: Release Terraform provider
+
+# Attaches the conventions Terraform provider to the GitHub Release of a version tag,
+# then publishes the provider network mirror to GitHub Pages so that Terraform can
+# install the provider with `terraform init`. See
+# docs/integrations/terraform.md#native-provider for the consumer side and
+# packages/adapters/terraform/README.md#releases for the maintainer side.
+#
+# The GitHub Release itself is created manually from the release notes, as for the npm
+# packages (docs/release-notes/publishing.md); this workflow fails if it does not exist.
+# The provider has no version of its own: it is built from the tag and carries the
+# tag's version, so it embeds the same core and catalog as the npm packages of that
+# release.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to package, for example v0.1.0-alpha.3"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-provider
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Package and attach to the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Verify the release exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName
+
+      - name: Checkout the tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: packages/adapters/terraform/go.mod
+          cache-dependency-path: packages/adapters/terraform/go.sum
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the embedded engine
+        run: npm run build -w @lksnext/iac-conventions-terraform
+
+      - name: Package the provider for every platform
+        working-directory: packages/adapters/terraform
+        run: go run ./cmd/package-provider -version "${TAG#v}"
+
+      - name: Attach the packages to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber packages/adapters/terraform/dist/release/*
+
+  mirror:
+    name: Publish the provider network mirror
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      # Every release that carries a mirror fragment contributes a version, so the
+      # mirror always lists every packaged release, not only the one just built.
+      - name: Collect the mirror fragments of every release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p fragments
+          for tag in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName'); do
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir fragments --pattern '*_mirror.json' 2>/dev/null || true
+          done
+          ls -l fragments
+
+      - name: Build the mirror site
+        run: |
+          node scripts/build-provider-mirror.mjs fragments site
+          printf '%s\n' '<!doctype html><title>lksnext/conventions provider mirror</title>' \
+            '<p>Terraform provider network mirror for <code>lksnext/conventions</code>. See' \
+            '<a href="https://github.com/lksnext/iac-resource-conventions/blob/main/docs/integrations/terraform.md#native-provider">the documentation</a>.</p>' \
+            > site/index.html
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v5

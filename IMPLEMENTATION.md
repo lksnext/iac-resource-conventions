@@ -1176,6 +1176,7 @@ npm run prepare         -> husky                                  (git hook inst
 npm run provider:test   -> go vet and go test for the Terraform provider
 npm run provider:vulncheck -> govulncheck (pinned version) for the Terraform provider
 npm run provider:build  -> go build of the Terraform provider binary
+npm run provider:package -> release zip, SHA256SUMS and mirror fragment for the host platform
 npm run provider:smoke-test -> node scripts/smoke-test-terraform-provider.mjs
 ```
 
@@ -1857,8 +1858,11 @@ Terraform
   from the provider's code. It also scans the Go standard library, so the `go` directive in
   `go.mod`, which selects the toolchain CI builds with, must follow Go's patch releases.
   Dependabot alerts cover the same module at the dependency level, reachable or not.
-- **Not done.** Publication to the Terraform Registry, release binaries and their
-  signatures, generated provider documentation, and a Go license check.
+- **Not done.** Publication to the Terraform Registry, GPG signatures, generated provider
+  documentation, and a Go license check. Release zips are attached to each GitHub Release
+  and served through a network mirror on GitHub Pages by
+  [`release-provider.yml`](.github/workflows/release-provider.yml); see
+  [`packages/adapters/terraform/README.md#releases`](packages/adapters/terraform/README.md#releases).
 
 See [`packages/adapters/terraform/README.md`](packages/adapters/terraform/README.md) for
 the layout and development commands, and
@@ -1911,8 +1915,8 @@ instructions). It runs on every push to `main` and on every pull request:
   found reason to test across three runners yet and keeps the job's runtime bounded.
 - **`terraform-provider` job** (Milestone 6) — runs once on `ubuntu-latest` only, with Go
   (the version in `packages/adapters/terraform/go.mod`) and Terraform installed. Runs
-  `npm run provider:test`, `npm run provider:vulncheck`, `npm run provider:build`, and
-  `npm run provider:smoke-test` — see
+  `npm run provider:test`, `npm run provider:vulncheck`, `npm run provider:build`, the
+  release packaging for every platform, and `npm run provider:smoke-test` — see
   [Terraform native provider (experimental)](#terraform-native-provider-experimental).
 
 No release, tagging, or npm-publication job is added to `ci.yml` itself — actual publication is

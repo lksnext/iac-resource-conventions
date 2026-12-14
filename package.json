@@ -54,6 +54,7 @@
     "package:dry-run": "npm pack --dry-run --workspace=@lksnext/iac-conventions-core --workspace=@lksnext/iac-conventions-catalog --workspace=@lksnext/iac-conventions-cli",
     "package:smoke-test": "node scripts/smoke-test-packages.mjs",
     "provider:build": "npm run provider:build -w @lksnext/iac-conventions-terraform",
+    "provider:package": "npm run provider:package -w @lksnext/iac-conventions-terraform",
     "provider:test": "npm run provider:test -w @lksnext/iac-conventions-terraform",
     "provider:vulncheck": "npm run provider:vulncheck -w @lksnext/iac-conventions-terraform",
     "provider:smoke-test": "node scripts/smoke-test-terraform-provider.mjs"

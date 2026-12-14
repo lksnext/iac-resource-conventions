@@ -8,7 +8,7 @@ command and its protocol mapping. This document is a usage-focused companion aim
 Terraform configuration authors.
 
 An experimental native provider also exists (see [Native provider](#native-provider)
-below). It is not published, so the bridge described first remains the supported
+below). It is not in the Terraform Registry, so the bridge described first remains the
 integration.
 
 ## Why a bridge, not a native provider
@@ -457,9 +457,10 @@ refresh, but is not published.
 ## Native provider
 
 > **Status: experimental.** The `conventions` provider is built and tested in this
-> repository, but it is not published to the Terraform Registry. It is used through a
-> development override; see
-> [`packages/adapters/terraform/README.md`](../../packages/adapters/terraform/README.md#use-the-built-provider).
+> repository. It is not published to the Terraform Registry; its packages are attached to
+> this repository's GitHub Releases from `v0.1.0-alpha.3` on, and a provider network
+> mirror hosted on GitHub Pages lets `terraform init` install them (see
+> [Installing the provider](#installing-the-provider)).
 
 The provider block is the Evaluation Context, set once. Each `conventions_name` data
 source is one Naming Request:
@@ -468,7 +469,8 @@ source is one Naming Request:
 terraform {
   required_providers {
     conventions = {
-      source = "lksnext/conventions"
+      source  = "lksnext/conventions"
+      version = "0.1.0-alpha.3"
     }
   }
 }
@@ -510,6 +512,48 @@ embeds the same evaluator and catalog and implements no convention rule of its o
 (see
 [`packages/adapters/terraform/README.md#how-it-works`](../../packages/adapters/terraform/README.md#how-it-works)).
 A machine that runs it needs neither Node.js nor the `iac-conventions` CLI.
+
+### Installing the provider
+
+Terraform installs providers from a registry or from a mirror, never from a Git
+repository. This provider is not in the Terraform Registry, so point Terraform at the
+network mirror this repository publishes on GitHub Pages, in the
+[CLI configuration file](https://developer.hashicorp.com/terraform/cli/config/config-file)
+(`~/.terraformrc`, or a file named by `TF_CLI_CONFIG_FILE`):
+
+```hcl
+provider_installation {
+  network_mirror {
+    url     = "https://lksnext.github.io/iac-resource-conventions/"
+    include = ["registry.terraform.io/lksnext/conventions"]
+  }
+  direct {
+    exclude = ["registry.terraform.io/lksnext/conventions"]
+  }
+}
+```
+
+Then `terraform init` installs the provider like any other, records it in
+`.terraform.lock.hcl`, and verifies its checksum. Three things differ from a Registry
+provider:
+
+- **The version constraint must be exact** while every release is a prerelease:
+  Terraform never selects a prerelease for a range such as `>= 0.1.0-alpha.3`.
+- **The provider version is the repository tag** (`0.1.0-alpha.3` for `v0.1.0-alpha.3`),
+  not a version of its own. A provider version embeds the same evaluator and catalog as
+  the npm packages of that release, so it generates the same names as the CLI of that
+  version. `v0.1.0-alpha.3` is the first release with provider packages.
+- **Packages are not GPG-signed.** The mirror serves the `h1:` hash of each package,
+  which Terraform verifies after download; the GitHub Release also carries a
+  `SHA256SUMS` file.
+
+The mirror serves only JSON; the packages themselves are the zips attached to the
+[GitHub Release](https://github.com/lksnext/iac-resource-conventions/releases) of the tag,
+for `linux`, `darwin`, and `windows`. To install without the mirror, download the zip for
+your platform into a
+[filesystem mirror](https://developer.hashicorp.com/terraform/cli/config/config-file#filesystem_mirror)
+as `HOSTNAME/NAMESPACE/TYPE/<zip>`, for example
+`~/.terraform.d/plugins/registry.terraform.io/lksnext/conventions/terraform-provider-conventions_0.1.0-alpha.3_linux_amd64.zip`.
 
 ### Provider arguments
 

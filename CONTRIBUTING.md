@@ -107,6 +107,7 @@ npm run licenses:report
 npm run provider:test
 npm run provider:vulncheck
 npm run provider:build
+npm run provider:package
 npm run provider:smoke-test
 ```
 
@@ -124,7 +125,8 @@ validation is intentionally deferred (see the same section). `licenses:check`,
 License Compliance](#dependency-license-compliance) below). `validate` is the same aggregate
 command run in CI (see [Continuous Integration](#continuous-integration) below): it chains
 `typecheck`, `check`, `docs:lint`, `docs:spell`, `test`, `build`, and Specification JSON
-validation. `provider:test`, `provider:build`, and `provider:smoke-test` test and build the
+validation. `provider:test`, `provider:build`, `provider:package`, and `provider:smoke-test`
+test, build, and package the
 experimental Terraform provider; they need Go and Terraform and are not part of `validate`.
 `provider:vulncheck` checks the provider's Go code for known reachable vulnerabilities; it
 needs Go.
@@ -354,8 +356,8 @@ workflow](.github/workflows/ci.yml):
 - A `package-smoke-test` job installs the packed `core`, `catalog`, and `cli` tarballs into a
   disposable project and runs the installed CLI.
 - A `terraform-provider` job runs `npm run provider:test`, `provider:vulncheck`,
-  `provider:build`, and `provider:smoke-test` once, on Linux only, with Go and Terraform
-  installed.
+  `provider:build`, the release packaging for every platform, and `provider:smoke-test`
+  once, on Linux only, with Go and Terraform installed.
 
 A pull request is expected to pass CI before it can be merged; see [Repository
 Governance](#repository-governance) below.

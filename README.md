@@ -92,7 +92,8 @@ flowchart TD
 Terraform configurations consume this project's conventions through the CLI's
 `terraform-external` command and the `hashicorp/external` provider. An experimental
 native provider, `conventions`, is built from
-[`packages/adapters/terraform/`](packages/adapters/terraform/) but is not published.
+[`packages/adapters/terraform/`](packages/adapters/terraform/) and installable from this
+repository's releases through a network mirror; it is not in the Terraform Registry.
 See [`docs/integrations/terraform.md`](docs/integrations/terraform.md) for both.
 
 ## Convention Packs
