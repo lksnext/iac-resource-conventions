@@ -289,15 +289,6 @@ new dependency versions, configured in [`.github/dependabot.yml`](.github/depend
   A major update is a pull request of its own.
 - The `@lksnext/*` workspace packages are ignored: they are pinned to the synchronized
   release version and change only when a release is prepared.
-- **`cspell` is held below 10.4.0** (temporary). From 10.4.0, its bundled dictionaries require
-  `@cspell/dict-django` 4.1.7, whose `package.json` declares `WTFPL`, which is not on the
-  [license allowlist](#dependency-license-compliance), so `licenses:check` fails. Version
-  4.1.6, which the lockfile pins, is labeled `MIT` in its metadata but ships the same
-  WTFPL license text, so the hold postpones the question rather than answering it. It is a
-  development-only dependency that no published package contains. Whether to allow WTFPL for
-  development dependencies is a separate licensing decision for the maintainers; remove the
-  ignore rule in `.github/dependabot.yml` once that is settled or `cspell` drops the
-  dictionary.
 - Security updates for a vulnerable dependency are opened as soon as an advisory is
   published, outside the weekly schedule, with the same commit-message format.
 
@@ -335,7 +326,10 @@ Dependency license checking, `npm audit`, the [`NOTICE`](NOTICE) file, and this 
 
 [license-checker-rseidelsohn](https://github.com/RSeidelsohn/license-checker-rseidelsohn), wrapped
 by [`scripts/check-licenses.mjs`](scripts/check-licenses.mjs), inventories every installed
-dependency's SPDX license expression against this repository's explicit allowlist:
+dependency's SPDX license expression against the explicit allowlist in
+[`scripts/license-policy.mjs`](scripts/license-policy.mjs), which
+[`scripts/license-policy.test.mjs`](scripts/license-policy.test.mjs) tests (`npm run test:scripts`,
+part of `npm test`):
 
 - `npm run licenses:check` — checks every dependency (production and development); fails with a
   non-zero exit code and a list of violations if any license is missing, unrecognized, or not on
@@ -350,7 +344,9 @@ for the full, current allowlist and the step-by-step process for proposing an ex
 short: **a passing automated check is not legal advice.** Contributors must still verify that a
 new dependency's use and distribution model are compatible with this project, and allowlist
 exceptions must never be added silently — they require the review process documented in
-`IMPLEMENTATION.md` and explicit maintainer approval.
+`IMPLEMENTATION.md` and explicit maintainer approval. The one exception recorded so far allows
+`WTFPL` for development dependencies only (see
+[`IMPLEMENTATION.md#recorded-exceptions`](IMPLEMENTATION.md#recorded-exceptions)).
 
 `licenses:check` is fully offline and deterministic, but it is intentionally **not** part of
 `npm run validate` or `pre-commit`/lint-staged: some dependencies install different optional,

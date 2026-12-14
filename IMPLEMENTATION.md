@@ -1177,6 +1177,7 @@ npm run audit:production -> npm audit --omit=dev --audit-level=high
 npm run licenses:check  -> node scripts/check-licenses.mjs
 npm run licenses:production -> node scripts/check-licenses.mjs --production
 npm run licenses:report -> node scripts/check-licenses.mjs --report
+npm run test:scripts     -> node --test scripts/license-policy.test.mjs (also part of npm test)
 npm run fmt             -> terraform fmt -recursive              (unchanged)
 npm run prepare         -> husky                                  (git hook install)
 npm run provider:test   -> go vet and go test for the Terraform provider
@@ -1356,8 +1357,12 @@ pinned root devDependency (not installed globally, so behavior is identical ever
 runs) that inspects every installed dependency's license metadata.
 [`scripts/check-licenses.mjs`](scripts/check-licenses.mjs) wraps it: a small,
 platform-agnostic Node.js script (no Bash-specific tooling) that inventories every installed
-dependency's SPDX license expression and applies this repository's explicit allowlist — missing,
-unrecognized, or disallowed licenses fail the check.
+dependency's SPDX license expression and applies this repository's explicit allowlist, defined in
+[`scripts/license-policy.mjs`](scripts/license-policy.mjs) — missing,
+unrecognized, or disallowed licenses fail the check. The policy is tested by
+[`scripts/license-policy.test.mjs`](scripts/license-policy.test.mjs) (`npm run test:scripts`, part
+of `npm test` and so of `validate`), which runs the real license inventory over small installed
+fixtures.
 
 - `npm run licenses:check` checks every dependency (production and development); `npm run
   licenses:production` scopes the same check to production dependencies only
@@ -1375,7 +1380,7 @@ unrecognized, or disallowed licenses fail the check.
   licensed packages is not always identical across every OS `validate` runs on. It instead runs
   once, on Linux only, in its own CI job (see [CI](#ci) below).
 
-### Allowlist (as implemented in `scripts/check-licenses.mjs`)
+### Allowlist (as implemented in `scripts/license-policy.mjs`)
 
 Allowed for any dependency (production or development):
 
@@ -1389,11 +1394,57 @@ Allowed for devDependencies only (must never appear in a production dependency):
 
 | SPDX identifier | Notes |
 | --- | --- |
-| `CC-BY-SA-4.0` | Share-alike content license used only by a cspell spelling dictionary (`@cspell/dict-en-common-misspellings`); manually overridden in `scripts/check-licenses.mjs` because license-checker reports it as `Custom: <url>` rather than a clean SPDX identifier. |
+| `CC-BY-SA-4.0` | Share-alike content license used only by a cspell spelling dictionary (`@cspell/dict-en-common-misspellings`); manually overridden in `scripts/license-policy.mjs` because license-checker reports it as `Custom: <url>` rather than a clean SPDX identifier. |
+| `WTFPL` | Used only by a cspell spelling dictionary (`@cspell/dict-django`); a maintainer-approved exception, see [Recorded exceptions](#recorded-exceptions). |
 
-Do not document a license here as allowed unless `scripts/check-licenses.mjs` actually permits
+Do not document a license here as allowed unless `scripts/license-policy.mjs` actually permits
 it — this table and the script's `ALLOWED_LICENSES`/`DEV_ONLY_ALLOWED_LICENSES` sets must stay in
 sync.
+
+`npm run licenses:check` applies the union of both lists to every installed package, so it cannot
+tell a production dependency from a development one. `npm run licenses:production` checks the
+production tree against the first list only, and CI runs both; it is the gate that keeps a
+development-only license out of anything distributed.
+
+### Recorded exceptions
+
+An exception is recorded here with its approval, rationale, and scope, in the same change that adds
+it to `scripts/license-policy.mjs`.
+
+#### `WTFPL` for development dependencies (approved 2026-12-14)
+
+- **Approval.** The repository maintainer approved `WTFPL` as an allowed license exclusively for
+  development dependencies, explicitly and after reviewing the points below.
+- **Package.** `@cspell/dict-django`, a spelling dictionary of Django terms that
+  `@cspell/cspell-bundled-dicts` requires. It is a hard dependency of cspell's bundled
+  dictionaries, so it cannot be left out while cspell is used; it was already installed at 4.1.6,
+  and from cspell 10.4.0 the bundled dictionaries require `^4.1.7`.
+- **Rationale.** The license grants permission to do anything with the work, so it has no
+  share-alike or attribution condition that could reach this Apache-2.0 project, and the
+  dictionary is only read by the spell checker during development and CI. The alternative, holding
+  cspell back, would not remove the license: see the discrepancy below.
+- **Scope.** Development dependencies only. `WTFPL` is in `DEV_ONLY_ALLOWED_LICENSES`, not in
+  `ALLOWED_LICENSES`, so `npm run licenses:production` rejects it in any production dependency. It
+  is not allowed in anything distributed: the three published npm packages, whose only dependencies
+  are each other, and the Terraform provider binaries, which contain the Go modules listed in
+  [`THIRD_PARTY_NOTICES`](packages/adapters/terraform/THIRD_PARTY_NOTICES) and an esbuild bundle
+  of `core` and `catalog`. Any other package with this license needs its own review.
+- **Verification.** When the exception was approved, `@cspell/dict-django` 4.1.7 was a development
+  dependency only: the lockfile marks it `"dev": true`, `npm ls --omit=dev @cspell/dict-django` is
+  empty, no published package depends on it, and the provider's embedded engine bundle does not
+  mention it. `npm run package:smoke-test` and `npm run provider:licenses` pass. The lockfile marker
+  is checked by `scripts/license-policy.test.mjs`.
+- **License metadata discrepancy.** Version 4.1.6 of `@cspell/dict-django` declares
+  `"license": "MIT"` in its `package.json`, but its `LICENSE` file contains the `WTFPL` text
+  (held by the dictionary's authors). Version 4.1.7 corrects the metadata to
+  `"license": "WTFPL"` and ships the same `LICENSE` file. The text did not change: only the label
+  did, which is why `npm run licenses:check` passed while the lockfile pinned 4.1.6 and failed
+  once cspell 10.7.0 resolved 4.1.7. No override relabels the package: the check reports what
+  the package declares, and the exception is on the license.
+
+The regression tests in `scripts/license-policy.test.mjs` show that `WTFPL` is accepted for a
+development dependency, and rejected by the production scope for a production dependency, a
+dependency a production dependency requires, and a package that is both.
 
 ### Passing the check is not legal advice
 
@@ -1412,8 +1463,9 @@ silently; use the process below.
 4. Assess compatibility with distributing this Apache-2.0 project, and any distribution
    implications (for example share-alike/copyleft terms).
 5. Obtain maintainer approval for the exception.
-6. Only after approval, update `scripts/check-licenses.mjs` (the allowlist or a per-package
-   override) and this documentation together, in the same change.
+6. Only after approval, update `scripts/license-policy.mjs` (the allowlist or a per-package
+   override) and this documentation together, in the same change, and record the exception under
+   [Recorded exceptions](#recorded-exceptions).
 
 ## Testing and fixture strategy
 
