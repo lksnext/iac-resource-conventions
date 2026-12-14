@@ -123,6 +123,36 @@ test("applies abbreviation before casing", () => {
   assert.equal(result.outputs.name, "PROD");
 });
 
+test("a value that names an inherited object property is not abbreviated and does not crash", () => {
+  for (const environment of ["constructor", "toString", "__proto__", "hasOwnProperty"]) {
+    const input = baseInput({
+      resolved_context: {
+        resource_identity: {
+          organizational: { system: "Telemetry-Platform" },
+          deployment: { environment },
+          functional: { service: "Ingestion", resource_type: "aws_s3_bucket" },
+        },
+        governance_context: { owner: "platform-team" },
+      },
+      convention_pack: {
+        id: "test-pack",
+        naming_component_order: ["organizational.system", "deployment.environment"],
+        separator: "-",
+        casing: "lower",
+        abbreviations: { "deployment.environment": { production: "prod" } },
+      },
+    });
+
+    const result = evaluateConvention(input);
+
+    assert.equal(
+      result.outputs.name,
+      `telemetry-platform-${environment.toLowerCase()}`,
+      environment,
+    );
+  }
+});
+
 test("uses the empty-string separator by default", () => {
   const input = baseInput({
     convention_pack: {

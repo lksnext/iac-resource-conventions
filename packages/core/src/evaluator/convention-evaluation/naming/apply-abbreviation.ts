@@ -10,5 +10,12 @@ export function applyAbbreviation(
   if (attribute === PROVIDER_SCOPE_ID_REFERENCE) {
     return value;
   }
-  return abbreviations?.[attribute]?.[value] ?? value;
+  // Object.hasOwn keeps a value such as "constructor" from matching an inherited property.
+  const table =
+    abbreviations !== undefined && Object.hasOwn(abbreviations, attribute)
+      ? abbreviations[attribute]
+      : undefined;
+  const abbreviation =
+    table !== undefined && Object.hasOwn(table, value) ? table[value] : undefined;
+  return abbreviation ?? value;
 }
