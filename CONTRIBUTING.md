@@ -276,6 +276,40 @@ Neither architectural dependency validation nor `npm audit` run from `pre-commit
 both operate on the whole dependency graph or dependency tree, not on individual staged files, so
 per-commit execution would not add meaningful signal for the extra cost.
 
+## Dependency Updates
+
+[Dependabot](https://docs.github.com/en/code-security/dependabot) opens pull requests for
+new dependency versions, configured in [`.github/dependabot.yml`](.github/dependabot.yml):
+
+- **npm** (the root lockfile, which covers every workspace), **Go modules** (the Terraform
+  provider in `packages/adapters/terraform`), and **GitHub Actions** are checked weekly,
+  on Mondays.
+- Minor and patch updates are grouped per ecosystem (npm development and production
+  dependencies separately), so a week produces a few pull requests, not one per package.
+  A major update is a pull request of its own.
+- The `@lksnext/*` workspace packages are ignored: they are pinned to the synchronized
+  release version and change only when a release is prepared.
+- Security updates for a vulnerable dependency are opened as soon as an advisory is
+  published, outside the weekly schedule, with the same commit-message format.
+
+A Dependabot pull request goes through the same CI and review as any other: it needs a
+passing `validate`, `terraform-provider`, and audit jobs and an approving review. Its commits
+use `chore(deps)` (`ci(deps)` for GitHub Actions) and are exempt from the commit body length
+rules in [`commitlint.config.js`](commitlint.config.js), since their bodies are generated.
+
+Two things Dependabot does not do:
+
+- **The `go` directive in `go.mod`** selects the Go toolchain CI builds with, and must follow
+  Go's patch releases by hand, or `provider:vulncheck` fails on standard-library
+  vulnerabilities.
+- **Tools pinned inside a script**, such as govulncheck in the provider's `package.json` and
+  go-licenses in `scripts/check-go-licenses.mjs`, are not dependencies Dependabot can see.
+  Update them by hand when a new version is released.
+
+When a Go module update changes a license text, `npm run provider:licenses` fails on the
+pull request because `THIRD_PARTY_NOTICES` is stale. Run
+`npm run provider:licenses -- --write` on the branch and commit the result.
+
 ## Dependency License Compliance
 
 Dependency license checking, `npm audit`, the [`NOTICE`](NOTICE) file, and this project's own

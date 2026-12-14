@@ -1,0 +1,54 @@
+# Dependabot version updates. Security updates are a repository setting and use this file's
+# commit-message and grouping options. See CONTRIBUTING.md#dependency-updates.
+version: 2
+
+updates:
+  # One root lockfile covers every npm workspace under packages/.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      npm-dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+      npm-production-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+    ignore:
+      # The workspace packages, pinned to the synchronized release version and published to
+      # GitHub Packages; they change only when a release is prepared.
+      - dependency-name: "@lksnext/*"
+
+  # The Terraform provider's Go module. The `go` directive in go.mod is not updated by
+  # Dependabot and must follow Go's patch releases by hand (see CONTRIBUTING.md).
+  - package-ecosystem: gomod
+    directory: /packages/adapters/terraform
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      go-dependencies:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions:
+        patterns: ["*"]

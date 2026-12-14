@@ -163,3 +163,6 @@ GOBIN
 GOARCH
 ftoa
 
+
+# Dependabot package-ecosystem name for Go modules (.github/dependabot.yml)
+gomod
