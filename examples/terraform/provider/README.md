@@ -10,7 +10,7 @@ Naming Request. See
 - Terraform.
 - The provider, either a released package installed through the network mirror (see
   [Installing the provider](../../../docs/integrations/terraform.md#installing-the-provider);
-  add `version = "0.1.0-alpha.3"` or later to `required_providers`), or a binary built
+  add `version = "0.1.0-alpha.4"` or later to `required_providers`), or a binary built
   from this repository as below. Building it needs Node.js `>=22` and Go; running it
   needs neither.
 
