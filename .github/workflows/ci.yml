@@ -203,17 +203,13 @@ jobs:
   terraform-provider:
     name: Terraform provider (${{ matrix.os }}, Terraform ${{ matrix.terraform }})
     # The provider is released for Linux, macOS, and Windows, so its Go tests, the
-    # packaging, and the smoke test run on all three with the current Terraform. The
-    # oldest Terraform the examples accept (`required_version = ">= 1.5"`) is covered
-    # once, on Linux.
+    # packaging, and the smoke test run on all three with the current Terraform and with
+    # the oldest Terraform the examples accept (`required_version = ">= 1.5"`).
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        terraform: [latest]
-        include:
-          - os: ubuntu-latest
-            terraform: "1.5.7"
+        terraform: [latest, "1.5.7"]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
