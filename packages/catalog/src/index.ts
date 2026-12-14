@@ -20,17 +20,25 @@ import type {
   ResourceType,
 } from "@lksnext/iac-conventions-core";
 import { AWS_ACM_CERTIFICATE } from "./aws/acm-certificate.js";
+import { AWS_API_GATEWAY_AUTHORIZER } from "./aws/api-gateway-authorizer.js";
 import { AWS_API_GATEWAY_REST_API } from "./aws/api-gateway-rest-api.js";
+import { AWS_API_GATEWAY_STAGE } from "./aws/api-gateway-stage.js";
 import { AWS_APIGATEWAYV2_API } from "./aws/apigatewayv2-api.js";
 import { AWS_CLOUDFRONT_DISTRIBUTION } from "./aws/cloudfront-distribution.js";
+import { AWS_CLOUDFRONT_ORIGIN_ACCESS_CONTROL } from "./aws/cloudfront-origin-access-control.js";
 import { AWS_CLOUDWATCH_LOG_GROUP } from "./aws/cloudwatch-log-group.js";
+import { AWS_CLOUDWATCH_METRIC_ALARM } from "./aws/cloudwatch-metric-alarm.js";
 import { AWS_COGNITO_IDENTITY_POOL } from "./aws/cognito-identity-pool.js";
+import { AWS_COGNITO_USER_GROUP } from "./aws/cognito-user-group.js";
 import { AWS_COGNITO_USER_POOL } from "./aws/cognito-user-pool.js";
 import { AWS_COGNITO_USER_POOL_CLIENT } from "./aws/cognito-user-pool-client.js";
+import { AWS_COGNITO_USER_POOL_DOMAIN } from "./aws/cognito-user-pool-domain.js";
 import { AWS_DYNAMODB_TABLE } from "./aws/dynamodb-table.js";
 import { AWS_ECR_REPOSITORY } from "./aws/ecr-repository.js";
 import { AWS_IAM_OPENID_CONNECT_PROVIDER } from "./aws/iam-openid-connect-provider.js";
+import { AWS_IAM_POLICY } from "./aws/iam-policy.js";
 import { AWS_IAM_ROLE } from "./aws/iam-role.js";
+import { AWS_IAM_ROLE_POLICY } from "./aws/iam-role-policy.js";
 import { AWS_KMS_ALIAS } from "./aws/kms-alias.js";
 import { AWS_KMS_KEY } from "./aws/kms-key.js";
 import { AWS_LAMBDA_FUNCTION } from "./aws/lambda-function.js";
@@ -72,17 +80,25 @@ import { deepFreeze } from "./internal/deep-freeze.js";
  */
 const resourceDefinitions: Readonly<Record<ResourceType, ResourceDefinition>> = deepFreeze({
   [AWS_ACM_CERTIFICATE.resource_type]: AWS_ACM_CERTIFICATE,
+  [AWS_API_GATEWAY_AUTHORIZER.resource_type]: AWS_API_GATEWAY_AUTHORIZER,
   [AWS_API_GATEWAY_REST_API.resource_type]: AWS_API_GATEWAY_REST_API,
+  [AWS_API_GATEWAY_STAGE.resource_type]: AWS_API_GATEWAY_STAGE,
   [AWS_APIGATEWAYV2_API.resource_type]: AWS_APIGATEWAYV2_API,
   [AWS_CLOUDFRONT_DISTRIBUTION.resource_type]: AWS_CLOUDFRONT_DISTRIBUTION,
+  [AWS_CLOUDFRONT_ORIGIN_ACCESS_CONTROL.resource_type]: AWS_CLOUDFRONT_ORIGIN_ACCESS_CONTROL,
   [AWS_CLOUDWATCH_LOG_GROUP.resource_type]: AWS_CLOUDWATCH_LOG_GROUP,
+  [AWS_CLOUDWATCH_METRIC_ALARM.resource_type]: AWS_CLOUDWATCH_METRIC_ALARM,
   [AWS_COGNITO_IDENTITY_POOL.resource_type]: AWS_COGNITO_IDENTITY_POOL,
+  [AWS_COGNITO_USER_GROUP.resource_type]: AWS_COGNITO_USER_GROUP,
   [AWS_COGNITO_USER_POOL.resource_type]: AWS_COGNITO_USER_POOL,
   [AWS_COGNITO_USER_POOL_CLIENT.resource_type]: AWS_COGNITO_USER_POOL_CLIENT,
+  [AWS_COGNITO_USER_POOL_DOMAIN.resource_type]: AWS_COGNITO_USER_POOL_DOMAIN,
   [AWS_DYNAMODB_TABLE.resource_type]: AWS_DYNAMODB_TABLE,
   [AWS_ECR_REPOSITORY.resource_type]: AWS_ECR_REPOSITORY,
   [AWS_IAM_OPENID_CONNECT_PROVIDER.resource_type]: AWS_IAM_OPENID_CONNECT_PROVIDER,
+  [AWS_IAM_POLICY.resource_type]: AWS_IAM_POLICY,
   [AWS_IAM_ROLE.resource_type]: AWS_IAM_ROLE,
+  [AWS_IAM_ROLE_POLICY.resource_type]: AWS_IAM_ROLE_POLICY,
   [AWS_KMS_ALIAS.resource_type]: AWS_KMS_ALIAS,
   [AWS_KMS_KEY.resource_type]: AWS_KMS_KEY,
   [AWS_LAMBDA_FUNCTION.resource_type]: AWS_LAMBDA_FUNCTION,

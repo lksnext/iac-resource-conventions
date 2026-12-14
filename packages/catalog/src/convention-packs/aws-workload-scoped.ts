@@ -15,10 +15,13 @@ import { AWS_WORKLOAD_COMPACT } from "./aws-workload-compact.js";
  *   plus `deployment.deployment_scope`.
  * - `naming_component_order` — "Naming projection": that of `aws-workload-compact`,
  *   preceded by `deployment.deployment_scope`.
- * - `naming_overrides` — "ECR repository naming override" only, so the pack keeps
+ * - `naming_overrides` — "ECR repository naming override", so the pack keeps
  *   generating the names it generated before `aws-workload-compact` gained its
  *   `aws_kms_alias`, `aws_s3_bucket`, `aws_secretsmanager_secret`, and
- *   `aws_ssm_parameter` overrides.
+ *   `aws_ssm_parameter` overrides; plus the "API Gateway stage naming override" and
+ *   the "Cognito user pool domain naming override" of resource types added after
+ *   that, the latter with `deployment.deployment_scope` first. Neither changes a
+ *   name the pack generated before.
  * - every other field except `id` — identical to `aws-workload-compact`, so it is
  *   taken from that pack rather than restated.
  *
@@ -30,6 +33,19 @@ export const AWS_WORKLOAD_SCOPED: ConventionPack = deepFreeze({
   ...AWS_WORKLOAD_COMPACT,
   id: "aws-workload-scoped",
   naming_overrides: {
+    aws_api_gateway_stage: {
+      naming_component_order: ["deployment.environment", "deployment.instance"],
+    },
+    aws_cognito_user_pool_domain: {
+      naming_component_order: [
+        "deployment.deployment_scope",
+        "organizational.system",
+        "functional.service",
+        "functional.component",
+        "deployment.environment",
+        "deployment.instance",
+      ],
+    },
     aws_ecr_repository: {
       naming_component_order: [
         "organizational.system",

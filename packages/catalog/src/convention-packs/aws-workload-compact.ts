@@ -83,16 +83,24 @@ export const AWS_WORKLOAD_COMPACT: ConventionPack = deepFreeze({
     },
     "functional.resource_type": {
       aws_acm_certificate: "acm",
+      aws_api_gateway_authorizer: "authorizer",
       aws_api_gateway_rest_api: "api",
+      aws_api_gateway_stage: "stage",
       aws_apigatewayv2_api: "apiv2",
       aws_cloudfront_distribution: "cf",
+      aws_cloudfront_origin_access_control: "oac",
       aws_cloudwatch_log_group: "log",
+      aws_cloudwatch_metric_alarm: "alarm",
       aws_cognito_identity_pool: "identitypool",
+      aws_cognito_user_group: "group",
       aws_cognito_user_pool: "userpool",
       aws_cognito_user_pool_client: "client",
+      aws_cognito_user_pool_domain: "domain",
       aws_dynamodb_table: "ddb",
       aws_iam_openid_connect_provider: "oidc",
+      aws_iam_policy: "policy",
       aws_iam_role: "role",
+      aws_iam_role_policy: "rolepolicy",
       aws_kms_alias: "alias",
       aws_kms_key: "kms",
       aws_lambda_function: "lambda",
@@ -105,6 +113,18 @@ export const AWS_WORKLOAD_COMPACT: ConventionPack = deepFreeze({
   },
   character_replacements: { _: "-" },
   naming_overrides: {
+    aws_api_gateway_stage: {
+      naming_component_order: ["deployment.environment", "deployment.instance"],
+    },
+    aws_cognito_user_pool_domain: {
+      naming_component_order: [
+        "organizational.system",
+        "functional.service",
+        "functional.component",
+        "deployment.environment",
+        "deployment.instance",
+      ],
+    },
     aws_ecr_repository: {
       naming_component_order: [
         "organizational.system",

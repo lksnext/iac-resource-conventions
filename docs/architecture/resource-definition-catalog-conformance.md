@@ -248,6 +248,13 @@ The directory bucket naming grammar remains intentionally unrepresented because
 because AWS forbids it as a general purpose bucket suffix. This gap is resolved for
 the current catalog scope.
 
+A forbidden *substring* remains unrepresented. Amazon Cognito rejects a user pool domain
+prefix that contains `aws`, `amazon`, or `cognito` anywhere in the name, which neither
+`forbidden_prefixes` nor `forbidden_suffixes` can express, so `aws_cognito_user_pool_domain`
+documents the rule in prose only and the evaluator does not report it. The rule is also
+absent from the cited AWS API reference, so it is recorded as console behavior rather than
+as Explicit evidence.
+
 ## Conditional-constraint requirements gap
 
 Real evidence from this catalog motivates, but does not design, a future

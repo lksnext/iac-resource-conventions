@@ -130,6 +130,9 @@ unmodeled
 userpool
 identitypool
 
+# aws-workload-compact abbreviation for an IAM inline role policy (aws_iam_role_policy)
+rolepolicy
+
 # Terraform resource type segment (`aws_apigatewayv2_api`) and the aws-workload-compact
 # abbreviation `apiv2`
 apigatewayv

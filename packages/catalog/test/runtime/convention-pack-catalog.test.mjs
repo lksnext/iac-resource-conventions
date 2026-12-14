@@ -165,6 +165,28 @@ test("aws-workload-default: character_replacements match the artifact's Naming p
   assert.deepEqual(getConventionPack("aws-workload-default").character_replacements, { _: "-" });
 });
 
+test("aws-workload-default: API Gateway stage override names a stage after the environment and instance", () => {
+  assert.deepEqual(
+    getConventionPack("aws-workload-default").naming_overrides.aws_api_gateway_stage,
+    {
+      naming_component_order: ["deployment.environment", "deployment.instance"],
+    },
+  );
+});
+
+test("aws-workload-default: Cognito user pool domain override omits the location and resource type", () => {
+  const pack = getConventionPack("aws-workload-default");
+  assert.deepEqual(pack.naming_overrides.aws_cognito_user_pool_domain, {
+    naming_component_order: [
+      "organizational.system",
+      "functional.service",
+      "functional.component",
+      "deployment.environment",
+      "deployment.instance",
+    ],
+  });
+});
+
 test("aws-workload-default: ECR override matches the artifact's resource-type naming policy", () => {
   assert.deepEqual(getConventionPack("aws-workload-default").naming_overrides.aws_ecr_repository, {
     naming_component_order: ["organizational.system", "functional.service", "functional.component"],
@@ -237,6 +259,8 @@ test("aws-workload-default: SSM parameter override matches the artifact's resour
     character_replacements: {},
   });
   assert.deepEqual(Object.keys(pack.naming_overrides), [
+    "aws_api_gateway_stage",
+    "aws_cognito_user_pool_domain",
     "aws_ecr_repository",
     "aws_kms_alias",
     "aws_s3_bucket",
@@ -357,16 +381,24 @@ test("aws-workload-compact: abbreviations match the artifact's Naming projection
     "deployment.environment": { production: "prod", staging: "stg", development: "dev" },
     "functional.resource_type": {
       aws_acm_certificate: "acm",
+      aws_api_gateway_authorizer: "authorizer",
       aws_api_gateway_rest_api: "api",
+      aws_api_gateway_stage: "stage",
       aws_apigatewayv2_api: "apiv2",
       aws_cloudfront_distribution: "cf",
+      aws_cloudfront_origin_access_control: "oac",
       aws_cloudwatch_log_group: "log",
+      aws_cloudwatch_metric_alarm: "alarm",
       aws_cognito_identity_pool: "identitypool",
+      aws_cognito_user_group: "group",
       aws_cognito_user_pool: "userpool",
       aws_cognito_user_pool_client: "client",
+      aws_cognito_user_pool_domain: "domain",
       aws_dynamodb_table: "ddb",
       aws_iam_openid_connect_provider: "oidc",
+      aws_iam_policy: "policy",
       aws_iam_role: "role",
+      aws_iam_role_policy: "rolepolicy",
       aws_kms_alias: "alias",
       aws_kms_key: "kms",
       aws_lambda_function: "lambda",
@@ -435,7 +467,7 @@ test("aws-workload-scoped: requires deployment_scope and names it first", () => 
   ]);
 });
 
-test("aws-workload-scoped: keeps only the ECR override, and every other field except id is identical to aws-workload-compact", () => {
+test("aws-workload-scoped: keeps the ECR override, adds the stage and domain overrides, and every other field except id is identical to aws-workload-compact", () => {
   const { id, required_attributes, naming_component_order, naming_overrides, ...pack } =
     getConventionPack("aws-workload-scoped");
   const {
@@ -446,7 +478,16 @@ test("aws-workload-scoped: keeps only the ECR override, and every other field ex
     ...base
   } = getConventionPack("aws-workload-compact");
   assert.deepEqual(pack, base);
-  assert.deepEqual(naming_overrides, { aws_ecr_repository: baseOverrides.aws_ecr_repository });
+  assert.deepEqual(naming_overrides, {
+    aws_api_gateway_stage: baseOverrides.aws_api_gateway_stage,
+    aws_cognito_user_pool_domain: {
+      naming_component_order: [
+        "deployment.deployment_scope",
+        ...baseOverrides.aws_cognito_user_pool_domain.naming_component_order,
+      ],
+    },
+    aws_ecr_repository: baseOverrides.aws_ecr_repository,
+  });
 });
 
 // --- Fidelity: aws-ssm-parameter-path matches

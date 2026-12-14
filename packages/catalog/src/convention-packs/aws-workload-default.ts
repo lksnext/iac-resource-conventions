@@ -21,7 +21,8 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  * - `naming_component_order`, `separator`, `casing`, `abbreviations`,
  *   `character_replacements` — "Naming projection", reproduced verbatim from the
  *   artifact's own YAML example (`character_replacements`: Specification v1.6).
- * - `naming_overrides` — "ECR repository naming override", "KMS alias naming
+ * - `naming_overrides` — "API Gateway stage naming override", "Cognito user pool
+ *   domain naming override", "ECR repository naming override", "KMS alias naming
  *   override", "S3 bucket naming override", "Secrets Manager secret naming override",
  *   and "SSM parameter naming override", reproduced verbatim from the artifact's own
  *   YAML examples (Specification v1.7; the S3 bucket override also uses
@@ -67,6 +68,18 @@ export const AWS_WORKLOAD_DEFAULT: ConventionPack = deepFreeze({
   },
   character_replacements: { _: "-" },
   naming_overrides: {
+    aws_api_gateway_stage: {
+      naming_component_order: ["deployment.environment", "deployment.instance"],
+    },
+    aws_cognito_user_pool_domain: {
+      naming_component_order: [
+        "organizational.system",
+        "functional.service",
+        "functional.component",
+        "deployment.environment",
+        "deployment.instance",
+      ],
+    },
     aws_ecr_repository: {
       naming_component_order: [
         "organizational.system",

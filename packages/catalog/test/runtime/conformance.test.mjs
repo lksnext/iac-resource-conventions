@@ -422,7 +422,15 @@ test("malformed tag_constraints are reported", () => {
 });
 
 test("every taggable AWS Resource Definition declares the AWS tag constraints", () => {
-  const withoutTags = ["aws_cognito_user_pool_client", "aws_kms_alias"];
+  const withoutTags = [
+    "aws_api_gateway_authorizer",
+    "aws_cloudfront_origin_access_control",
+    "aws_cognito_user_group",
+    "aws_cognito_user_pool_client",
+    "aws_cognito_user_pool_domain",
+    "aws_iam_role_policy",
+    "aws_kms_alias",
+  ];
   for (const resourceType of withoutTags) {
     assert.equal(getResourceDefinition(resourceType).tag_constraints, undefined, resourceType);
   }

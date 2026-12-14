@@ -229,10 +229,12 @@ differ.
 A Specification v1.7 naming override gives one resource type its own naming projection
 inside a pack, so a caller selects one Convention Pack for a whole deployment instead
 of one per resource. `aws-workload-default` and `aws-workload-compact` declare the same
-five:
+seven:
 
 | Resource type | Name | Reason |
 | --- | --- | --- |
+| `aws_api_gateway_stage` | `<environment>[-<instance>]`; everything else is omitted | AWS describes a stage as a named reference to a deployment, uses `prod` as its example, and makes the name a path segment of the invoke URL. A stage name is unique within its REST API. |
+| `aws_cognito_user_pool_domain` | `<system>[-<service>][-<component>]-<environment>[-<instance>]`; the Region and resource type are omitted | The prefix of `<prefix>.auth.<region>.amazoncognito.com` allows 63 characters and already has the Region in its hostname. |
 | `aws_ecr_repository` | `<system>/<service>[/<component>]`; `functional.service` is required | A repository holds the images every environment deploys, so the name is independent of the workload environment. |
 | `aws_kms_alias` | `alias/<system>[-<service>]-<environment>[-<region>][-<component>][-<instance>]`; the resource type is omitted | AWS KMS requires an alias name to begin with `alias/`. |
 | `aws_s3_bucket` | `<system>[-<service>]-<environment>[-<component>][-<instance>]-<account ID>-<region>-an`; `runtime.provider_scope_id` (the AWS Account ID) and `deployment.location` are required, the Region is not abbreviated, and the resource type is omitted | The only entry with `uniqueness_scope: "partition"`. This is the name structure AWS fixes for the account regional namespace, where only the owning account can create a name. |
@@ -242,13 +244,19 @@ five:
 The `aws_s3_bucket` override uses the three Specification v1.8 additions: the
 `runtime.provider_scope_id` naming component, `suffix: "-an"`, and its own
 `abbreviations`, which keeps the full Region code in `aws-workload-compact`. The
-override is identical in both packs, so both generate the same bucket name.
+override is identical in both packs, so both generate the same bucket name. The
+deprecated `aws-workload-scoped` also declares the `aws_api_gateway_stage` and
+`aws_cognito_user_pool_domain` overrides, the latter with the account alias first; both
+resource types postdate its deprecation, so no name it generated before changes.
 
 Integration tests assert the `aws_s3_bucket` name both AWS workload packs generate,
 that it needs the account ID and a Region, that both generate the same
 `aws_ssm_parameter` path as `aws-ssm-parameter-path`, that an `aws_kms_alias` name
-starts with `alias/`, and that an `aws_secretsmanager_secret` name whose last
-component is six characters long does not end with a hyphen and six characters.
+starts with `alias/`, that an `aws_secretsmanager_secret` name whose last
+component is six characters long does not end with a hyphen and six characters, that
+an `aws_api_gateway_stage` is named `prod` or `prod-v2` in all three AWS workload packs
+while its tags and Resource Identity are unchanged, and that an
+`aws_cognito_user_pool_domain` prefix has no Region or resource type.
 
 ## AWS character replacements
 

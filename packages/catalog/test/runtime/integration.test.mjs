@@ -106,8 +106,13 @@ test("integration: a catalog-looked-up ConventionPack and ResourceDefinition can
 
 // --- AWS: all resource types -------------------------------------------------------------
 
-/** Resource types whose 32-character limit the fixture's system and service exceed. */
-const TOO_LONG_FOR_FIXTURE = ["aws_lb"];
+/** Resource types whose limit the fixture's system and service exceed, per Convention Pack. */
+const TOO_LONG_FOR_FIXTURE = {
+  aws_lb: ["aws-workload-default", "aws-workload-compact"],
+  aws_cloudfront_origin_access_control: ["aws-workload-default"],
+};
+const fitsFixture = (resourceType, convention) =>
+  !(TOO_LONG_FOR_FIXTURE[resourceType] ?? []).includes(convention);
 
 const ACCOUNT_ID = "123456789012";
 const FIXTURE_BUCKET_NAME = "telemetry-platform-ingestion-prod-123456789012-eu-west-1-an";
@@ -184,18 +189,27 @@ function assertEnforcesMaxLength(resourceType, limit) {
 test("integration: aws-workload-default names every AWS resource type in the catalog", () => {
   const expected = {
     aws_acm_certificate: "telemetry-platform-ingestion-prod-aws-acm-certificate",
+    aws_api_gateway_authorizer: "telemetry-platform-ingestion-prod-aws-api-gateway-authorizer",
     aws_api_gateway_rest_api: "telemetry-platform-ingestion-prod-aws-api-gateway-rest-api",
+    aws_api_gateway_stage: "prod",
     aws_apigatewayv2_api: "telemetry-platform-ingestion-prod-aws-apigatewayv2-api",
     aws_cloudfront_distribution: "telemetry-platform-ingestion-prod-aws-cloudfront-distribution",
+    aws_cloudfront_origin_access_control:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-origin-access-control",
     aws_cloudwatch_log_group: "telemetry-platform-ingestion-prod-aws-cloudwatch-log-group",
+    aws_cloudwatch_metric_alarm: "telemetry-platform-ingestion-prod-aws-cloudwatch-metric-alarm",
     aws_cognito_identity_pool: "telemetry-platform-ingestion-prod-aws-cognito-identity-pool",
+    aws_cognito_user_group: "telemetry-platform-ingestion-prod-aws-cognito-user-group",
     aws_cognito_user_pool: "telemetry-platform-ingestion-prod-aws-cognito-user-pool",
     aws_cognito_user_pool_client: "telemetry-platform-ingestion-prod-aws-cognito-user-pool-client",
+    aws_cognito_user_pool_domain: "telemetry-platform-ingestion-prod",
     aws_dynamodb_table: "telemetry-platform-ingestion-prod-aws-dynamodb-table",
     aws_ecr_repository: "telemetry-platform/ingestion",
     aws_iam_openid_connect_provider:
       "telemetry-platform-ingestion-prod-aws-iam-openid-connect-provider",
+    aws_iam_policy: "telemetry-platform-ingestion-prod-aws-iam-policy",
     aws_iam_role: "telemetry-platform-ingestion-prod-aws-iam-role",
+    aws_iam_role_policy: "telemetry-platform-ingestion-prod-aws-iam-role-policy",
     aws_kms_alias: "alias/telemetry-platform-ingestion-prod",
     aws_kms_key: "telemetry-platform-ingestion-prod-aws-kms-key",
     aws_lambda_function: "telemetry-platform-ingestion-prod-aws-lambda-function",
@@ -214,7 +228,7 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     assert.equal(result.outputs.name, name, resourceType);
     assert.equal(
       result.validation.valid,
-      !TOO_LONG_FOR_FIXTURE.includes(resourceType),
+      fitsFixture(resourceType, "aws-workload-default"),
       resourceType,
     );
   }
@@ -223,17 +237,25 @@ test("integration: aws-workload-default names every AWS resource type in the cat
 test("integration: aws-workload-compact abbreviates every AWS resource type in the catalog", () => {
   const expected = {
     aws_acm_certificate: "telemetry-platform-ingestion-prod-acm",
+    aws_api_gateway_authorizer: "telemetry-platform-ingestion-prod-authorizer",
     aws_api_gateway_rest_api: "telemetry-platform-ingestion-prod-api",
+    aws_api_gateway_stage: "prod",
     aws_apigatewayv2_api: "telemetry-platform-ingestion-prod-apiv2",
     aws_cloudfront_distribution: "telemetry-platform-ingestion-prod-cf",
+    aws_cloudfront_origin_access_control: "telemetry-platform-ingestion-prod-oac",
     aws_cloudwatch_log_group: "telemetry-platform-ingestion-prod-log",
+    aws_cloudwatch_metric_alarm: "telemetry-platform-ingestion-prod-alarm",
     aws_cognito_identity_pool: "telemetry-platform-ingestion-prod-identitypool",
+    aws_cognito_user_group: "telemetry-platform-ingestion-prod-group",
     aws_cognito_user_pool: "telemetry-platform-ingestion-prod-userpool",
     aws_cognito_user_pool_client: "telemetry-platform-ingestion-prod-client",
+    aws_cognito_user_pool_domain: "telemetry-platform-ingestion-prod",
     aws_dynamodb_table: "telemetry-platform-ingestion-prod-ddb",
     aws_ecr_repository: "telemetry-platform/ingestion",
     aws_iam_openid_connect_provider: "telemetry-platform-ingestion-prod-oidc",
+    aws_iam_policy: "telemetry-platform-ingestion-prod-policy",
     aws_iam_role: "telemetry-platform-ingestion-prod-role",
+    aws_iam_role_policy: "telemetry-platform-ingestion-prod-rolepolicy",
     aws_kms_alias: "alias/telemetry-platform-ingestion-prod",
     aws_kms_key: "telemetry-platform-ingestion-prod-kms",
     aws_lambda_function: "telemetry-platform-ingestion-prod-lambda",
@@ -251,7 +273,7 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     assert.equal(result.outputs.name, name, resourceType);
     assert.equal(
       result.validation.valid,
-      !TOO_LONG_FOR_FIXTURE.includes(resourceType),
+      fitsFixture(resourceType, "aws-workload-compact"),
       resourceType,
     );
   }
@@ -385,10 +407,15 @@ test("integration: AWS Resource Definitions still declare _ wherever AWS allows 
     getResourceDefinition(resourceType).rendering_constraints.character_constraints.literals;
 
   for (const resourceType of [
+    "aws_api_gateway_stage",
     "aws_cloudwatch_log_group",
+    "aws_cloudwatch_metric_alarm",
+    "aws_cognito_user_group",
     "aws_cognito_user_pool",
     "aws_dynamodb_table",
+    "aws_iam_policy",
     "aws_iam_role",
+    "aws_iam_role_policy",
     "aws_kms_alias",
     "aws_lambda_function",
     "aws_secretsmanager_secret",
@@ -398,6 +425,7 @@ test("integration: AWS Resource Definitions still declare _ wherever AWS allows 
     assert.ok(literals(resourceType).includes("_"), resourceType);
   }
   assert.ok(!literals("aws_s3_bucket").includes("_"));
+  assert.ok(!literals("aws_cognito_user_pool_domain").includes("_"));
 });
 
 // --- aws_acm_certificate -----------------------------------------------------------------
@@ -537,6 +565,87 @@ test("integration: API Gateway APIs validate tag characters and lengths", () => 
   }
 });
 
+// --- aws_api_gateway_authorizer, aws_api_gateway_stage -------------------------------------
+
+test("integration: aws_api_gateway_authorizer declares no name or tag constraints", () => {
+  const definition = getResourceDefinition("aws_api_gateway_authorizer");
+
+  assert.equal(definition.rendering_constraints, undefined);
+  assert.equal(definition.tag_constraints, undefined);
+  assert.equal(
+    evaluateDefault("aws_api_gateway_authorizer", "x".repeat(200)).validation.valid,
+    true,
+  );
+});
+
+function evaluateStage(convention, instance) {
+  return evaluate({
+    naming_request: {
+      convention,
+      resource_type: "aws_api_gateway_stage",
+      functional: { service: "ingestion", component: "public" },
+      ...(instance === undefined ? {} : { deployment: { instance } }),
+      governance: { owner: "platform-team" },
+    },
+    convention_pack: getConventionPack(convention),
+    evaluation_context: {
+      shared_organizational_context: { system: "telemetry-platform" },
+      shared_deployment_context: {
+        environment: "production",
+        location: "eu-west-1",
+        deployment_scope: "acme-data",
+      },
+    },
+    resource_definition: getResourceDefinition("aws_api_gateway_stage"),
+  });
+}
+
+const AWS_WORKLOAD_PACKS = ["aws-workload-default", "aws-workload-compact", "aws-workload-scoped"];
+
+test("integration: the AWS workload packs name an aws_api_gateway_stage after the environment, with the optional instance", () => {
+  for (const convention of AWS_WORKLOAD_PACKS) {
+    const stage = evaluateStage(convention);
+    const versioned = evaluateStage(convention, "v2");
+
+    assert.equal(stage.outputs.name, "prod", convention);
+    assert.equal(versioned.outputs.name, "prod-v2", convention);
+    for (const result of [stage, versioned]) {
+      assert.equal(result.validation.valid, true, convention);
+      assert.equal(result.resource_identity.organizational.system, "telemetry-platform");
+      assert.equal(result.resource_identity.deployment.environment, "production");
+      assert.equal(result.resource_identity.deployment.location, "eu-west-1");
+      assert.equal(result.resource_identity.functional.service, "ingestion");
+      assert.deepEqual(result.outputs.metadata.tags, {
+        Project: "telemetry-platform",
+        Environment: "production",
+        Service: "ingestion",
+        Component: "public",
+        Owner: "platform-team",
+      });
+    }
+    assert.equal(versioned.resource_identity.deployment.instance, "v2");
+  }
+});
+
+test("integration: aws_api_gateway_stage enforces its 128-character maximum and alphabet", () => {
+  assert.equal(
+    getResourceDefinition("aws_api_gateway_stage").rendering_constraints.max_length,
+    128,
+  );
+  assert.equal(evaluateStage("aws-workload-default", "x".repeat(123)).outputs.name.length, 128);
+  assert.equal(evaluateStage("aws-workload-default", "x".repeat(123)).validation.valid, true);
+  assert.deepEqual(failureCodes(evaluateStage("aws-workload-default", "x".repeat(124))), [
+    "max-length",
+  ]);
+  assert.equal(evaluateLiteralName("aws_api_gateway_stage", "v1_beta").validation.valid, true);
+  assert.deepEqual(failureCodes(evaluateLiteralName("aws_api_gateway_stage", "v1.beta")), [
+    "character-constraint",
+  ]);
+  assert.deepEqual(failureCodes(evaluateLiteralName("aws_api_gateway_stage", "$default")), [
+    "character-constraint",
+  ]);
+});
+
 // --- aws_cloudfront_distribution, aws_iam_openid_connect_provider, aws_kms_key -----------
 
 test("integration: a resource type that accepts no name gets the generated name as the Name tag", () => {
@@ -555,6 +664,51 @@ test("integration: a resource type that accepts no name gets the generated name 
   }
 });
 
+// --- aws_cloudfront_origin_access_control ---------------------------------------------
+
+test("integration: aws_cloudfront_origin_access_control enforces its 64-character maximum and declares no tag constraints", () => {
+  assertEnforcesMaxLength("aws_cloudfront_origin_access_control", 64);
+  assert.equal(
+    getResourceDefinition("aws_cloudfront_origin_access_control").tag_constraints,
+    undefined,
+  );
+  assert.equal(
+    evaluateLiteralName("aws_cloudfront_origin_access_control", "x".repeat(64)).validation.valid,
+    true,
+  );
+  assert.deepEqual(
+    failureCodes(evaluateLiteralName("aws_cloudfront_origin_access_control", "x".repeat(65))),
+    ["max-length"],
+  );
+});
+
+test("integration: an aws_cloudfront_origin_access_control name with a Region is too long for aws-workload-default but not for aws-workload-compact", () => {
+  const evaluateWithRegion = (convention) =>
+    evaluate({
+      naming_request: {
+        convention,
+        resource_type: "aws_cloudfront_origin_access_control",
+        functional: { service: "ingestion" },
+      },
+      convention_pack: getConventionPack(convention),
+      evaluation_context: {
+        shared_organizational_context: { system: "telemetry-platform" },
+        shared_deployment_context: { environment: "production", location: "eu-west-1" },
+      },
+      resource_definition: getResourceDefinition("aws_cloudfront_origin_access_control"),
+    });
+  const defaultResult = evaluateWithRegion("aws-workload-default");
+  const compact = evaluateWithRegion("aws-workload-compact");
+
+  assert.equal(
+    defaultResult.outputs.name,
+    "telemetry-platform-ingestion-prod-eu-west-1-aws-cloudfront-origin-access-control",
+  );
+  assert.deepEqual(failureCodes(defaultResult), ["max-length"]);
+  assert.equal(compact.outputs.name, "telemetry-platform-ingestion-prod-euw1-oac");
+  assert.equal(compact.validation.valid, true);
+});
+
 // --- aws_cloudwatch_log_group ------------------------------------------------------------
 
 test("integration: aws_cloudwatch_log_group enforces its 512-character maximum", () => {
@@ -567,6 +721,24 @@ test("integration: aws_cloudwatch_log_group forbids the aws/ prefix but accepts 
   ]);
   assert.equal(
     evaluateLiteralName("aws_cloudwatch_log_group", "/aws/lambda/fn").validation.valid,
+    true,
+  );
+});
+
+// --- aws_cloudwatch_metric_alarm ----------------------------------------------------------
+
+test("integration: aws_cloudwatch_metric_alarm enforces its 255-character maximum and accepts spaces", () => {
+  assertEnforcesLiteralMaxLength("aws_cloudwatch_metric_alarm", 255);
+  assert.equal(
+    evaluateLiteralName("aws_cloudwatch_metric_alarm", "Ingestion 5xx errors (prod)").validation
+      .valid,
+    true,
+  );
+  assert.deepEqual(failureCodes(evaluateLiteralName("aws_cloudwatch_metric_alarm", "a\tb")), [
+    "character-constraint",
+  ]);
+  assert.equal(
+    evaluateTagged("aws_cloudwatch_metric_alarm", { owner: "platform team" }).validation.valid,
     true,
   );
 });
@@ -611,6 +783,88 @@ test("integration: Cognito pool tags are ASCII-only, and an app client declares 
   assert.equal(getResourceDefinition("aws_cognito_user_pool_client").tag_constraints, undefined);
 });
 
+// --- aws_cognito_user_group, aws_cognito_user_pool_domain ---------------------------------
+
+test("integration: aws_cognito_user_group enforces its 128-character maximum, rejects whitespace, and declares no tag constraints", () => {
+  assertEnforcesMaxLength("aws_cognito_user_group", 128);
+  assert.equal(
+    evaluateLiteralName("aws_cognito_user_group", "caf\u00e9-admins_v2").validation.valid,
+    true,
+  );
+  assert.deepEqual(failureCodes(evaluateLiteralName("aws_cognito_user_group", "platform admins")), [
+    "character-constraint",
+  ]);
+  assert.equal(getResourceDefinition("aws_cognito_user_group").tag_constraints, undefined);
+});
+
+function evaluateDomain(convention, request = {}) {
+  return evaluate({
+    naming_request: {
+      convention,
+      resource_type: "aws_cognito_user_pool_domain",
+      functional: { service: "ingestion" },
+      ...request,
+    },
+    convention_pack: getConventionPack(convention),
+    evaluation_context: {
+      shared_organizational_context: { system: "telemetry-platform" },
+      shared_deployment_context: {
+        environment: "production",
+        location: "eu-west-1",
+        deployment_scope: "acme-data",
+      },
+    },
+    resource_definition: getResourceDefinition("aws_cognito_user_pool_domain"),
+  });
+}
+
+test("integration: the AWS workload packs name an aws_cognito_user_pool_domain prefix without the Region or resource type", () => {
+  const expected = {
+    "aws-workload-default": "telemetry-platform-ingestion-prod",
+    "aws-workload-compact": "telemetry-platform-ingestion-prod",
+    "aws-workload-scoped": "acme-data-telemetry-platform-ingestion-prod",
+  };
+
+  for (const [convention, name] of Object.entries(expected)) {
+    const prefix = evaluateDomain(convention);
+    const withInstance = evaluateDomain(convention, {
+      functional: { service: "ingestion", component: "Admin_Portal" },
+      deployment: { instance: "blue" },
+    });
+
+    assert.equal(prefix.outputs.name, name, convention);
+    assert.equal(prefix.validation.valid, true, convention);
+    assert.equal(
+      withInstance.outputs.name,
+      `${name.slice(0, -5)}-admin-portal-prod-blue`,
+      convention,
+    );
+    assert.equal(withInstance.validation.valid, true, convention);
+    assert.equal(prefix.resource_identity.deployment.location, "eu-west-1", convention);
+    assert.equal(withInstance.resource_identity.functional.component, "Admin_Portal", convention);
+  }
+  assert.equal(getResourceDefinition("aws_cognito_user_pool_domain").tag_constraints, undefined);
+});
+
+test("integration: aws_cognito_user_pool_domain enforces the 63-character, lowercase, hyphen-delimited prefix rules", () => {
+  assertEnforcesMaxLength("aws_cognito_user_pool_domain", 63);
+  assert.equal(evaluateLiteralName("aws_cognito_user_pool_domain", "a").validation.valid, true);
+  assert.deepEqual(
+    failureCodes(evaluateLiteralName("aws_cognito_user_pool_domain", "auth-Portal")),
+    ["character-constraint"],
+  );
+  assert.deepEqual(
+    failureCodes(evaluateLiteralName("aws_cognito_user_pool_domain", "auth.example")),
+    ["character-constraint"],
+  );
+  assert.deepEqual(failureCodes(evaluateLiteralName("aws_cognito_user_pool_domain", "-auth")), [
+    "starts-with",
+  ]);
+  assert.deepEqual(failureCodes(evaluateLiteralName("aws_cognito_user_pool_domain", "auth-")), [
+    "ends-with",
+  ]);
+});
+
 // --- aws_dynamodb_table ------------------------------------------------------------------
 
 test("integration: aws_dynamodb_table enforces its 255-character maximum", () => {
@@ -630,6 +884,29 @@ test("integration: aws_dynamodb_table tags reject @, which the shared AWS tag co
   assert.equal(evaluateTagged("aws_s3_bucket", governance).validation.valid, true);
 });
 
+// --- aws_iam_policy, aws_iam_role_policy --------------------------------------------------
+
+test("integration: IAM policies enforce their 128-character maximum and the IAM name alphabet", () => {
+  for (const resourceType of ["aws_iam_policy", "aws_iam_role_policy"]) {
+    assertEnforcesMaxLength(resourceType, 128);
+    assert.equal(evaluateDefault(resourceType, "a.b+c@d").validation.valid, true, resourceType);
+    assert.deepEqual(
+      failureCodes(evaluateDefault(resourceType, "a/b")),
+      ["character-constraint"],
+      resourceType,
+    );
+  }
+  assert.equal(
+    getResourceDefinition("aws_iam_policy").identity_constraints.uniqueness_scope,
+    "account",
+  );
+  assert.equal(
+    getResourceDefinition("aws_iam_role_policy").identity_constraints.uniqueness_scope,
+    "role",
+  );
+  assert.equal(getResourceDefinition("aws_iam_role_policy").tag_constraints, undefined);
+});
+
 // --- aws_iam_role ------------------------------------------------------------------------
 
 test("integration: aws_iam_role enforces its 64-character maximum", () => {
@@ -646,9 +923,11 @@ test("integration: IAM, SQS, DynamoDB, and API Gateway reserve the aws: prefix f
   for (const resourceType of [
     "aws_iam_role",
     "aws_iam_openid_connect_provider",
+    "aws_iam_policy",
     "aws_sqs_queue",
     "aws_dynamodb_table",
     ...API_GATEWAY_TYPES,
+    "aws_api_gateway_stage",
   ]) {
     assert.deepEqual(
       failureCodes(evaluateTagged(resourceType, governance)),

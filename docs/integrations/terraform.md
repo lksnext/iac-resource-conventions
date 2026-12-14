@@ -248,6 +248,38 @@ a `/`-separated name avoids it. The library cannot check a supplied value: an
 `instance` such as `api-tokens` still produces such a name. See
 [`../../specification/convention-packs/aws-workload-default.md#secrets-manager-secret-naming-override`](../../specification/convention-packs/aws-workload-default.md#secrets-manager-secret-naming-override).
 
+### API Gateway stages and Cognito domains
+
+The AWS workload packs name an `aws_api_gateway_stage` after the environment, as AWS
+does (`prod`), with `deployment.instance` appended when set (`prod-v2`):
+
+```hcl
+naming_request = {
+  convention    = "aws-workload-compact"
+  resource_type = "aws_api_gateway_stage"
+  functional    = { service = "control-plane" }
+  deployment    = { instance = "v2" }
+}
+```
+
+`result.name` is `prod-v2`; the system, service, Region, and resource type identify the
+REST API, not the stage, and are left out, while the tags still carry them. The stage
+name is the first path segment of the invoke URL
+(`https://<api-id>.execute-api.<region>.amazonaws.com/<stage>`), so renaming a stage
+changes that URL and replaces the stage. An `aws_apigatewayv2_stage`, including the
+`$default` stage, is not modeled. See
+[`../../specification/convention-packs/aws-workload-default.md#api-gateway-stage-naming-override`](../../specification/convention-packs/aws-workload-default.md#api-gateway-stage-naming-override).
+
+They name an `aws_cognito_user_pool_domain` prefix as
+`<system>[-<service>][-<component>]-<environment>[-<instance>]`, for example
+`lamassu-cloud-control-plane-prod`, which becomes
+`https://lamassu-cloud-control-plane-prod.auth.eu-west-1.amazoncognito.com`. The Region
+is already in the hostname, so it is not in the prefix. Use `result.name` as the
+`domain` argument; a custom domain (`auth.example.com`) is your own DNS name, not a
+generated one. The prefix must be unused by every AWS account in the Region and must
+not contain `aws`, `amazon`, or `cognito`; the library checks neither. See
+[`../../specification/convention-packs/aws-workload-default.md#cognito-user-pool-domain-naming-override`](../../specification/convention-packs/aws-workload-default.md#cognito-user-pool-domain-naming-override).
+
 ### Globally unique names (S3 buckets)
 
 An S3 bucket name must be unique across every AWS account. AWS recommends creating
@@ -396,9 +428,14 @@ name as a path, start an `aws_kms_alias` name with `alias/`, and render an
 
 - **Resources that take a name** — for these AWS resources the provider treats a name
   change as a replacement: `aws_s3_bucket`, `aws_dynamodb_table`, `aws_sqs_queue`,
-  `aws_lambda_function`, `aws_iam_role`, `aws_cloudwatch_log_group`, `aws_kms_alias`,
-  `aws_secretsmanager_secret`, `aws_ssm_parameter`, `aws_lb`, and `aws_ecr_repository`.
+  `aws_lambda_function`, `aws_iam_role`, `aws_iam_policy`, `aws_iam_role_policy`,
+  `aws_cloudwatch_log_group`, `aws_cloudwatch_metric_alarm`, `aws_kms_alias`,
+  `aws_secretsmanager_secret`, `aws_ssm_parameter`, `aws_lb`, `aws_ecr_repository`,
+  `aws_api_gateway_stage`, `aws_cognito_user_pool_domain`, and `aws_cognito_user_group`.
   Replacing a bucket, table, or queue destroys its data unless it is migrated first.
+  Replacing an API Gateway stage changes its invoke URL
+  (`https://<api-id>.execute-api.<region>.amazonaws.com/<stage>`), and replacing a
+  Cognito domain changes the sign-in URL every app client uses.
   Check the provider documentation for the version you use, since this behavior can
   change.
 - **Resources that accept no name** (`aws_acm_certificate`, `aws_kms_key`,

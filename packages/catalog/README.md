@@ -80,6 +80,13 @@ Six more followed for a Terraform-managed serverless API: `aws_apigatewayv2_api`
 `aws_lb` covers Application, Network, and Gateway load balancers, whose 32-character
 name limit is the shortest in the AWS slice; see
 [`docs/architecture/resource-definition-catalog.md#load-balancer-aws_lb`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#load-balancer-aws_lb).
+Eight more complete the serverless control plane: `aws_api_gateway_authorizer`,
+`aws_api_gateway_stage`, `aws_cloudfront_origin_access_control`,
+`aws_cloudwatch_metric_alarm`, `aws_cognito_user_group`, `aws_cognito_user_pool_domain`,
+`aws_iam_policy`, and `aws_iam_role_policy`. The AWS workload packs name an
+`aws_api_gateway_stage` after the environment (`prod`, `prod-v2`) and an
+`aws_cognito_user_pool_domain` prefix without the Region or resource type; see
+[`docs/architecture/resource-definition-catalog.md#serverless-control-plane-second-slice`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#serverless-control-plane-second-slice).
 `aws_ecr_repository` accepts namespaced OCI repository paths and is named by the AWS
 workload packs as `<system>/<service>[/<component>]`, for example `cloud/backend`; see
 [`docs/architecture/resource-definition-catalog.md#ecr-repository-aws_ecr_repository`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#ecr-repository-aws_ecr_repository).
