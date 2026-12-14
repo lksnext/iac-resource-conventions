@@ -1864,7 +1864,10 @@ Terraform
   pinned in the package's `package.json`, and fails when a known vulnerability is reachable
   from the provider's code. It also scans the Go standard library, so the `go` directive in
   `go.mod`, which selects the toolchain CI builds with, must follow Go's patch releases.
-  Dependabot alerts cover the same module at the dependency level, reachable or not.
+  Dependabot version updates and security updates, configured in
+  [`.github/dependabot.yml`](.github/dependabot.yml), cover the same module at the dependency
+  level, reachable or not; see
+  [`CONTRIBUTING.md#dependency-updates`](CONTRIBUTING.md#dependency-updates).
 - **Not done.** Publication to the Terraform Registry, GPG signatures, and generated provider
   documentation. Release zips are attached to each GitHub Release
   and served through a network mirror on GitHub Pages by
