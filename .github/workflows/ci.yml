@@ -247,5 +247,11 @@ jobs:
       - name: Build the provider
         run: npm run provider:build
 
+      # Builds the release zips for every platform, so a cross-compilation break is
+      # caught before a release; the smoke test installs the host platform's zip.
+      - name: Package the provider
+        working-directory: packages/adapters/terraform
+        run: go run ./cmd/package-provider -version 0.0.0-ci
+
       - name: Smoke-test the built provider
         run: npm run provider:smoke-test

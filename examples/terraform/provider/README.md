@@ -8,13 +8,15 @@ Naming Request. See
 ## Requirements
 
 - Terraform.
-- The provider binary, built from this repository. It is not published to the
-  Terraform Registry. Building it needs Node.js `>=22` and Go; running it needs
-  neither.
+- The provider, either a released package installed through the network mirror (see
+  [Installing the provider](../../../docs/integrations/terraform.md#installing-the-provider);
+  add `version = "0.1.0-alpha.3"` or later to `required_providers`), or a binary built
+  from this repository as below. Building it needs Node.js `>=22` and Go; running it
+  needs neither.
 
 No cloud provider is declared: this example never contacts AWS.
 
-## Try it
+## Try it with a local build
 
 From the repository root:
 

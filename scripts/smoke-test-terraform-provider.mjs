@@ -2,20 +2,34 @@
 // End-to-end smoke test of the built Terraform provider binary: applies
 // examples/terraform/provider/main.tf with a real Terraform CLI, using a development
 // override that points at packages/adapters/terraform/dist, and checks the outputs.
+// Then installs the packaged zip from packages/adapters/terraform/dist/release through a
+// filesystem mirror and checks that Terraform computes the h1 hash the package tool
+// recorded, which is what the provider network mirror serves.
 //
-// Requires `npm run provider:build` first, and `terraform` on PATH.
+// Requires `npm run provider:build` and `npm run provider:package` first, and `terraform`
+// on PATH.
 //
 // Usage: node scripts/smoke-test-terraform-provider.mjs
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const providerDir = join(repoRoot, "packages", "adapters", "terraform", "dist");
+const releaseDir = join(providerDir, "release");
 const binaryName = `terraform-provider-conventions${process.platform === "win32" ? ".exe" : ""}`;
 
 const EXPECTED_OUTPUTS = {
@@ -76,6 +90,13 @@ if (!existsSync(join(providerDir, binaryName))) {
   console.error(`${binaryName} not found in ${providerDir}; run "npm run provider:build" first.`);
   process.exit(1);
 }
+const fragmentName = existsSync(releaseDir)
+  ? readdirSync(releaseDir).find((name) => name.endsWith("_mirror.json"))
+  : undefined;
+if (fragmentName === undefined) {
+  console.error(`no *_mirror.json in ${releaseDir}; run "npm run provider:package" first.`);
+  process.exit(1);
+}
 
 const workDir = mkdtempSync(join(tmpdir(), "iac-conventions-provider-smoke-"));
 try {
@@ -125,6 +146,55 @@ try {
     "lamassu-cloud-prod-euw1-role",
     "lamassu-cloud-prod-us-east-1-aws-iam-role",
   ]);
+
+  // The packaged zip must install through a mirror with the recorded h1 hash. A packed
+  // filesystem mirror has the layout HOSTNAME/NAMESPACE/TYPE/<zip>; the network mirror
+  // on GitHub Pages serves the same zip and hash.
+  const version = fragmentName.slice(
+    "terraform-provider-conventions_".length,
+    -"_mirror.json".length,
+  );
+  const fragment = JSON.parse(readFileSync(join(releaseDir, fragmentName), "utf8"));
+  const platform = `${{ linux: "linux", darwin: "darwin", win32: "windows" }[process.platform]}_${{ x64: "amd64", arm64: "arm64" }[process.arch]}`;
+  const archive = fragment.archives[platform];
+  assert.ok(archive, `mirror fragment has no archive for ${platform}`);
+  const zipName = archive.url.split("/").pop();
+
+  const mirrorDir = join(workDir, "mirror", "registry.terraform.io", "lksnext", "conventions");
+  mkdirSync(mirrorDir, { recursive: true });
+  copyFileSync(join(releaseDir, zipName), join(mirrorDir, zipName));
+  const mirrorWorkDir = join(workDir, "from-mirror");
+  mkdirSync(mirrorWorkDir);
+  writeFileSync(
+    join(mirrorWorkDir, "main.tf"),
+    readFileSync(join(workDir, "main.tf"), "utf8").replace(
+      'source = "lksnext/conventions"',
+      `source  = "lksnext/conventions"\n      version = "${version}"`,
+    ),
+  );
+  const mirrorConfig = join(workDir, "mirror.tfrc");
+  writeFileSync(
+    mirrorConfig,
+    `provider_installation {
+  filesystem_mirror {
+    path    = "${join(workDir, "mirror").replaceAll("\\", "/")}"
+    include = ["registry.terraform.io/lksnext/conventions"]
+  }
+  direct {
+    exclude = ["registry.terraform.io/lksnext/conventions"]
+  }
+}
+`,
+  );
+  console.log("+ terraform init (filesystem mirror)");
+  execFileSync("terraform", ["init", "-input=false", "-no-color"], {
+    cwd: mirrorWorkDir,
+    env: { ...process.env, TF_CLI_CONFIG_FILE: mirrorConfig },
+    encoding: "utf8",
+  });
+  const lock = readFileSync(join(mirrorWorkDir, ".terraform.lock.hcl"), "utf8");
+  assert.match(lock, new RegExp(`version\\s+= "${version.replaceAll(".", "\\.")}"`));
+  assert.ok(lock.includes(`"${archive.hashes[0]}"`), `lock file lacks ${archive.hashes[0]}`);
 
   console.log("\nTerraform provider smoke test passed.");
 } finally {

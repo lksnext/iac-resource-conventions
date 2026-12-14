@@ -5,9 +5,11 @@ A native Terraform provider for `iac-resource-conventions`. The provider block i
 set once; each `conventions_name` data source is one
 [Naming Request](../../../specification/naming-request.md).
 
-> **Status: experimental.** The provider builds and is tested here, but it is not
-> published to the Terraform Registry and has no release process. Use it through a
-> development override (see [Use the built provider](#use-the-built-provider)). The
+> **Status: experimental.** The provider builds and is tested here, and its packages are
+> attached to this repository's GitHub Releases from `v0.1.0-alpha.3` on, installable
+> through a network mirror on GitHub Pages (see
+> [Installing the provider](../../../docs/integrations/terraform.md#installing-the-provider)).
+> It is not published to the Terraform Registry. The
 > [`terraform-external` bridge](../../../docs/integrations/terraform.md) remains the
 > supported integration.
 
@@ -61,6 +63,7 @@ corpus is not proven equivalent.
 | `internal/engine/` | Go: loads and runs the bundle. `dist/` is generated and git-ignored. |
 | `internal/provider/` | Go: the provider and the `conventions_name` data source. |
 | `cmd/terraform-provider-conventions/` | Go: the provider binary. |
+| `cmd/package-provider/` | Go: packages the provider for a release (zips, `SHA256SUMS`, mirror fragment). |
 | `test/runtime/` | Node.js tests of the bundle. |
 
 ## Develop
@@ -72,7 +75,8 @@ Requires Node.js `>=22`, Go (the version in [`go.mod`](go.mod)), and Terraform o
 npm run provider:test        # go vet and go test, after building the bundle
 npm run provider:vulncheck   # govulncheck: fails on a reachable known vulnerability
 npm run provider:build       # builds dist/terraform-provider-conventions
-npm run provider:smoke-test  # applies examples/terraform/provider with the built binary
+npm run provider:package     # packages the host platform into dist/release/
+npm run provider:smoke-test  # applies examples/terraform/provider with the built binary and installs the package
 ```
 
 The Go package embeds a generated file, so `go build`, `go vet`, and `go test` fail
@@ -84,8 +88,10 @@ The provider tests start a real Terraform CLI against the provider.
 
 ## Use the built provider
 
-After `npm run provider:build`, point Terraform at the built binary with a development
-override in a CLI configuration file:
+To use a released version, install it from the network mirror (see
+[Installing the provider](../../../docs/integrations/terraform.md#installing-the-provider)).
+While developing, point Terraform at the built binary with a development override in a
+CLI configuration file:
 
 ```hcl
 provider_installation {
@@ -100,9 +106,27 @@ Set `TF_CLI_CONFIG_FILE` to that file. Terraform then uses the binary without
 `terraform init` for this provider. [`examples/terraform/provider/`](../../../examples/terraform/provider/)
 is a runnable configuration.
 
+## Releases
+
+Pushing a `v*` tag that has a GitHub Release runs
+[`release-provider.yml`](../../../.github/workflows/release-provider.yml) (it can also be
+dispatched for an existing tag). The workflow builds the engine bundle from the tag, runs
+`cmd/package-provider` for `linux_amd64`, `linux_arm64`, `darwin_amd64`, `darwin_arm64`,
+and `windows_amd64`, and attaches to the release one zip per platform, a `SHA256SUMS`
+file, and `terraform-provider-conventions_<version>_mirror.json`: the
+[provider network mirror](https://developer.hashicorp.com/terraform/internals/provider-network-mirror-protocol)
+document for that version, with the `h1:` hash of each zip computed by the same library
+Terraform uses. It then rebuilds the mirror site from the fragments of every release
+([`scripts/build-provider-mirror.mjs`](../../../scripts/build-provider-mirror.mjs)) and
+deploys it to GitHub Pages at `https://lksnext.github.io/iac-resource-conventions/`.
+
+The binaries are built with `CGO_ENABLED=0`, so they depend on no C library, and with
+build paths trimmed, so identical sources give identical binaries. They are not GPG-signed.
+
 ## Limitations
 
-- Not published: no Terraform Registry entry, release binaries, or signatures.
+- Not in the Terraform Registry: installation needs the network mirror or a filesystem
+  mirror, and an exact version constraint. Packages are not GPG-signed.
 - The provider configuration must be known while planning. A value that is only known
   after apply, such as an attribute of a resource created in the same run, is reported
   as an error.
