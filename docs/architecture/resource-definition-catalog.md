@@ -396,6 +396,61 @@ Findings:
   tagged, but is not part of the name, so one repository can hold the images that
   every environment deploys.
 
+### Serverless control plane, second slice
+
+Eight more resource types complete the serverless control plane consumer: its IAM
+policies, its API Gateway stage and authorizer, its Cognito domain and groups, its
+CloudFront origin access control, and its alarms. Each constraint is cited next to its
+definition under `packages/catalog/src/aws/`.
+
+| Resource type | Name | Notes |
+| --- | --- | --- |
+| `aws_api_gateway_authorizer` | No constraints published | Belongs to a REST API; declares no `rendering_constraints`. Cannot be tagged. |
+| `aws_api_gateway_stage` | Up to 128 characters; letters, digits, `-`, `_` | Unique within its REST API (Derived). The AWS workload packs name it after the environment. |
+| `aws_cloudfront_origin_access_control` | Up to 64 characters | Global; cannot be tagged. No alphabet is published. |
+| `aws_cloudwatch_metric_alarm` | 1–255 characters; UTF-8 without ASCII control characters | Unique per account and Region. The alphabet is modeled as Unicode letters, numbers, and separators plus ASCII punctuation (Derived). |
+| `aws_cognito_user_group` | 1–128 characters; pattern `[\p{L}\p{M}\p{S}\p{N}\p{P}]+` | Unique within its user pool; no whitespace. Cannot be tagged. |
+| `aws_cognito_user_pool_domain` | 1–63 characters; pattern `^[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?$` | The Cognito-managed prefix; unique among every account's prefixes in the Region (Derived). Cannot be tagged. |
+| `aws_iam_policy` | 1–128 characters; pattern `[\w+=,.@-]+` | Customer managed policy; unique per account, case-insensitive; global. |
+| `aws_iam_role_policy` | 1–128 characters; pattern `[\w+=,.@-]+` | Inline policy; unique within its role; global. Cannot be tagged. |
+
+Findings:
+
+- **A stage name is a URL path segment.** AWS describes a stage as "a named reference
+  to a deployment", uses `prod` as its example, and makes the name the first path
+  segment of the invoke URL. `aws-workload-default`, `aws-workload-compact`, and
+  `aws-workload-scoped` therefore declare a Specification v1.7 naming override:
+  `<deployment.environment>[-<deployment.instance>]`, for example `prod` or `prod-v2`
+  (see
+  [`aws-workload-default`](../../specification/convention-packs/aws-workload-default.md#api-gateway-stage-naming-override)).
+  Every other attribute is still resolved and tagged. An API Gateway v2 stage, with its
+  reserved `$default` name, is a different resource type and is not modeled.
+- **A domain prefix already has the Region in its hostname.** The three AWS workload
+  packs name an `aws_cognito_user_pool_domain` as
+  `<system>[-<service>][-<component>]-<environment>[-<instance>]`, `aws-workload-scoped`
+  with the account alias first, so the 63 characters are not spent on a Region or a
+  resource type (see
+  [`aws-workload-default`](../../specification/convention-packs/aws-workload-default.md#cognito-user-pool-domain-naming-override)).
+  The packs' lowercase casing and `_` to `-` replacement keep the prefix in the allowed
+  alphabet. Only the prefix is generated; a custom domain is the caller's own DNS name.
+- **Reserved words (gap).** Amazon Cognito rejects a prefix containing `aws`,
+  `amazon`, or `cognito`. The cited pages do not document it, and no constraint
+  represents a forbidden substring, so it is not reported (see
+  [`resource-definition-catalog-conformance.md#reserved-pattern-gap`](resource-definition-catalog-conformance.md#reserved-pattern-gap)).
+  Availability of a prefix is likewise outside Convention Evaluation.
+- **The 64-character OAC limit and `aws-workload-default`.** The default pack's full
+  resource type, `aws-cloudfront-origin-access-control`, is 36 characters; with a
+  Region in the name the shared fixture exceeds 64 and is reported invalid with
+  `max-length`. There is no naming override for this: the name keeps the same
+  structure as a CloudFront distribution, nothing truncates it, and
+  `aws-workload-compact` (`-oac`) is the recommended pack when the default pack
+  exceeds a resource type's limit.
+- **Alphabets wider than ASCII.** A Cognito group name and an alarm name admit
+  Unicode; both are modeled with the Unicode character classes plus the ASCII
+  punctuation a generated name can contain, which is narrower than AWS allows
+  (`\p{M}` combining marks and non-ASCII punctuation are left out) and never admits
+  what AWS forbids.
+
 ### Tag constraints (AWS)
 
 Specification v1.5 also lets a Resource Definition declare `tag_constraints`. Every
@@ -422,8 +477,12 @@ shared constraints. KMS and Secrets Manager publish only the key and value lengt
 otherwise defer to the general AWS tag requirements, so their character set is Derived.
 ECR publishes only the maximum key and value lengths and the 50-tag limit, so its
 character set is Derived too.
-`aws_iam_openid_connect_provider` uses the IAM constraints. `aws_cognito_user_pool_client`
-and `aws_kms_alias` cannot be tagged and declare no `tag_constraints`.
+`aws_iam_openid_connect_provider` and `aws_iam_policy` use the IAM constraints;
+`aws_api_gateway_stage` uses the API Gateway constraints; `aws_cloudwatch_metric_alarm`
+uses the shared constraints. `aws_cognito_user_pool_client`, `aws_cognito_user_group`,
+`aws_cognito_user_pool_domain`, `aws_api_gateway_authorizer`,
+`aws_cloudfront_origin_access_control`, `aws_iam_role_policy`, and `aws_kms_alias` cannot
+be tagged and declare no `tag_constraints`.
 
 ## Azure portability slice
 

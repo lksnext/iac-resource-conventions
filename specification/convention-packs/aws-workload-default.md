@@ -186,6 +186,64 @@ For example, a `production` `aws_sqs_queue` resource for the `ingestion` service
 `telemetry-platform` system, with no `location`, `component`, or `instance` resolved,
 generates the valid name `telemetry-platform-ingestion-prod-aws-sqs-queue`.
 
+### API Gateway stage naming override
+
+Amazon API Gateway describes a REST API stage as "a named reference to a deployment",
+uses `prod` as its example, and makes the stage name the first path segment of the
+invoke URL, `https://<api-id>.execute-api.<region>.amazonaws.com/<stage>`. For
+`aws_api_gateway_stage`, the pack therefore names the stage after the environment,
+followed by the instance when one is resolved:
+
+```yaml
+naming_overrides:
+  aws_api_gateway_stage:
+    naming_component_order:
+      - deployment.environment
+      - deployment.instance
+```
+
+The system, service, component, location, and resource type identify the REST API the
+stage belongs to, not the stage, and are omitted; a stage name is unique within its
+REST API. The override inherits the pack's separator, casing, abbreviations, and
+character replacement, so a `production` stage generates `prod`, and one with the
+instance `v2` generates `prod-v2`. Every attribute is still resolved and projected to
+tags as usual. Because the stage name is part of the invoke URL, renaming an existing
+stage changes that URL and makes Terraform replace the stage. An API Gateway v2 (HTTP or
+WebSocket API) stage, including its reserved `$default` stage, is a different resource
+type and is not covered by this override.
+
+### Cognito user pool domain naming override
+
+An `aws_cognito_user_pool_domain` name is the prefix of a Cognito-managed sign-in
+domain, `https://<prefix>.auth.<region>.amazoncognito.com`: at most 63 lowercase
+letters, digits, and hyphens, beginning and ending with a letter or digit, and unique
+among every account's prefixes in the Region. The pack names it without the Region,
+which the hostname already carries, and without the resource type:
+
+```yaml
+naming_overrides:
+  aws_cognito_user_pool_domain:
+    naming_component_order:
+      - organizational.system
+      - functional.service
+      - functional.component
+      - deployment.environment
+      - deployment.instance
+```
+
+The override inherits the pack's separator, lowercase casing, abbreviations, and `_`
+to `-` character replacement, so the generated prefix always matches the allowed
+alphabet. For example, a `production` domain for the `ingestion` service of the
+`telemetry-platform` system generates `telemetry-platform-ingestion-prod`; the
+optional instance distinguishes several user pools of one service. A valid name is
+not a guarantee that the prefix is available: the Resource Definition states the
+cross-account uniqueness, but the evaluator cannot check it. The Resource Definition
+also cannot express that a prefix must not contain the reserved words `aws`, `amazon`,
+or `cognito`, which Amazon Cognito rejects (see
+[`docs/architecture/resource-definition-catalog-conformance.md`](../../docs/architecture/resource-definition-catalog-conformance.md)).
+A custom domain (`auth.example.com`) is a DNS name the caller owns, not a generated
+name, and is outside this override.
+
 ### ECR repository naming override
 
 For `aws_ecr_repository`, the pack uses the system as the repository namespace and the

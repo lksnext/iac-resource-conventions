@@ -95,16 +95,24 @@ abbreviations:
     us-west-2: usw2
   functional.resource_type:
     aws_acm_certificate: acm
+    aws_api_gateway_authorizer: authorizer
     aws_api_gateway_rest_api: api
+    aws_api_gateway_stage: stage
     aws_apigatewayv2_api: apiv2
     aws_cloudfront_distribution: cf
+    aws_cloudfront_origin_access_control: oac
     aws_cloudwatch_log_group: log
+    aws_cloudwatch_metric_alarm: alarm
     aws_cognito_identity_pool: identitypool
+    aws_cognito_user_group: group
     aws_cognito_user_pool: userpool
     aws_cognito_user_pool_client: client
+    aws_cognito_user_pool_domain: domain
     aws_dynamodb_table: ddb
     aws_iam_openid_connect_provider: oidc
+    aws_iam_policy: policy
     aws_iam_role: role
+    aws_iam_role_policy: rolepolicy
     aws_kms_alias: alias
     aws_kms_key: kms
     aws_lambda_function: lambda
@@ -138,9 +146,19 @@ For example, a `production` `aws_sqs_queue` resource for the `ingestion` service
 generates the valid name `telemetry-platform-ingestion-prod-sqs`. Deployed to
 `eu-west-1`, it generates `telemetry-platform-ingestion-prod-euw1-sqs`.
 
-This pack declares the same five resource-type naming overrides as
+This pack declares the same seven resource-type naming overrides as
 `aws-workload-default`:
 
+- **`aws_api_gateway_stage`** (see
+  [API Gateway stage naming override](./aws-workload-default.md#api-gateway-stage-naming-override))
+  — the environment, followed by the instance when one is resolved: `prod`, or
+  `prod-v2`. The stage name is a path segment of the invoke URL, so nothing else is
+  in it, and it is the same in both AWS workload packs.
+- **`aws_cognito_user_pool_domain`** (see
+  [Cognito user pool domain naming override](./aws-workload-default.md#cognito-user-pool-domain-naming-override))
+  — the prefix of a Cognito-managed sign-in domain, without the Region, which the
+  hostname already carries, or the resource type: `telemetry-platform-ingestion-prod`.
+  It is the same in both AWS workload packs.
 - **`aws_ecr_repository`** (see
   [ECR repository naming override](./aws-workload-default.md#ecr-repository-naming-override))
   — `<system>/<service>[/<component>]`. Environment remains required and is projected
@@ -174,7 +192,14 @@ This pack declares the same five resource-type naming overrides as
 The `alias`, `s3`, `secret`, and `param` abbreviations therefore no longer appear in a
 name this pack generates. They stay in the table for the deprecated
 [`aws-workload-scoped`](./aws-workload-scoped.md) pack, which takes its abbreviations
-from this pack and declares none of those four overrides.
+from this pack and declares none of those four overrides. The `stage` and `domain`
+abbreviations appear in no pack's names, since every AWS workload pack declares those
+two overrides; they are listed so that the table covers every AWS resource type.
+
+The `oac` abbreviation matters: a CloudFront origin access control name allows 64
+characters, which `aws-workload-default`'s full resource type exceeds as soon as a
+Region is in the name. When the default pack reports `max-length` for a resource type,
+this pack is the recommended alternative; neither pack truncates a name.
 
 ## Compatibility
 

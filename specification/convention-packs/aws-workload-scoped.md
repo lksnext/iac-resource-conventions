@@ -124,6 +124,43 @@ generated, for example `acme-data-telemetry-platform-ingestion-prod-euw1-param`.
 KMS alias name it generates therefore has no `alias/` prefix, and a secret name ends
 in `-secret`, a hyphen followed by six characters, which AWS warns against.
 
+### API Gateway stage and Cognito user pool domain naming overrides
+
+For the two resource types added after this pack was deprecated, it declares the same
+overrides as `aws-workload-compact`, adapted to its account alias. Neither changes a
+name this pack generated before, because neither type existed before.
+
+- **`aws_api_gateway_stage`** is named exactly as in `aws-workload-compact`: the
+  environment, followed by the instance when one is resolved (`prod`, `prod-v2`). The
+  stage name is a path segment of its REST API's invoke URL and is unique within that
+  API, so the account alias is not part of it (see
+  [`aws-workload-default`](./aws-workload-default.md#api-gateway-stage-naming-override)).
+- **`aws_cognito_user_pool_domain`** keeps the account alias first, since the prefix
+  must be unique among every account's prefixes in the Region, and otherwise follows
+  `aws-workload-compact`: no Region, which the hostname already carries, and no resource
+  type (see
+  [`aws-workload-default`](./aws-workload-default.md#cognito-user-pool-domain-naming-override)).
+
+```yaml
+naming_overrides:
+  aws_api_gateway_stage:
+    naming_component_order:
+      - deployment.environment
+      - deployment.instance
+  aws_cognito_user_pool_domain:
+    naming_component_order:
+      - deployment.deployment_scope
+      - organizational.system
+      - functional.service
+      - functional.component
+      - deployment.environment
+      - deployment.instance
+```
+
+For example, the `ingestion` service of the `telemetry-platform` system in the account
+with alias `acme-data` generates the prefix `acme-data-telemetry-platform-ingestion-prod`,
+which must fit in 63 characters.
+
 ## Limits
 
 - **Length.** An AWS account alias may be up to 63 characters, and an `aws_s3_bucket`
