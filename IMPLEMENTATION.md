@@ -1506,11 +1506,10 @@ implemented.
   at the synchronized prerelease version declared in each package's `package.json` (currently
   `0.1.0-alpha.5`), with `publishConfig.registry` pointed at GitHub Packages (see [Release
   Readiness](#release-readiness) below). The monorepo root itself remains `"private": true` and
-  is never published. `0.1.0-alpha.0` through `0.1.0-alpha.4` have been published to GitHub
-  Packages via [`publish-alpha.yml`](.github/workflows/publish-alpha.yml); the changes merged
-  since are in
-  [`docs/release-notes/v0.1.0-alpha.5.md`](docs/release-notes/v0.1.0-alpha.5.md), and
-  `0.1.0-alpha.5` is prepared but not yet published.
+  is never published. `0.1.0-alpha.0` through `0.1.0-alpha.5` have been published to GitHub
+  Packages via [`publish-alpha.yml`](.github/workflows/publish-alpha.yml); the latest,
+  `0.1.0-alpha.5`, is described in
+  [`docs/release-notes/v0.1.0-alpha.5.md`](docs/release-notes/v0.1.0-alpha.5.md).
 - During this initial implementation phase, package versions are kept synchronized
   (single repository version) rather than independently versioned; independent
   versioning is only introduced once a package has an actual reason to release on its
