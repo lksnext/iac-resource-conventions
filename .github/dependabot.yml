@@ -24,7 +24,7 @@ updates:
       # The workspace packages, pinned to the synchronized release version and published to
       # GitHub Packages; they change only when a release is prepared.
       - dependency-name: "@lksnext/*"
-      # Node.js type definitions follow the lowest supported Node.js major (engines: >=22), so the
+      # Node.js type definitions follow the lowest supported Node.js major (engines: >=26), so the
       # types never offer an API that version lacks. Raise both together.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]

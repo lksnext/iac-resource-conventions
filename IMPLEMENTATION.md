@@ -21,7 +21,8 @@ This is the **implementation foundation** only. As of this writing:
 
 - **Unified Node.js version policy** — the root [`package.json`](package.json) and every
   workspace package (for example [`packages/core/package.json`](packages/core/package.json))
-  declare the same `engines.node` floor: **Node.js 22 LTS or later** (`>=22`). The root
+  declare the same `engines.node` floor: **Node.js 26 LTS or later** (`>=26`), the Active LTS
+  line since October 2026 (raised from `>=22` after `0.1.0-alpha.5`). The root
   floor is a hard requirement — Commitlint, cspell, and lint-staged do not run on Node
   18/20 — and every published package matches it rather than declaring an independent,
   lower consumer-facing floor, keeping a single Node.js version policy for the whole
@@ -1679,8 +1680,9 @@ rule was added, and Specification semantics were not touched.
   installation tests catch a class of failure workspace tests structurally cannot (a package
   that compiles in the workspace but cannot resolve a sibling dependency once actually
   published) and the full sequence completes in well under a minute.
-- **Node engine:** `engines.node: ">=22"` is preserved unchanged for every published package —
-  this is a deliberate requirement for end users too, including CI/container environments that
+- **Node engine:** `engines.node: ">=26"` (`>=22` up to `0.1.0-alpha.5`) applies to every
+  published package — this is a deliberate requirement for end users too, including
+  CI/container environments that
   invoke `terraform-external`, not only a development-time constraint; see [Status](#status)
   above for the single, unified Node.js version policy rationale.
 - **`files`/`exports`/`bin` review:** `core`/`catalog`'s `main`/`types`/`exports` correctly point

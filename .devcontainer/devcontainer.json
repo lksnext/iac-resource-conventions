@@ -13,7 +13,7 @@
       "version": "latest"
     },
     // "lts" always resolves to the current Node.js LTS release, which satisfies the
-    // root package.json engines.node floor (>=22) without a manual version bump.
+    // root package.json engines.node floor (>=26) without a manual version bump.
     "ghcr.io/devcontainers/features/node:1": {
       "version": "lts"
     },

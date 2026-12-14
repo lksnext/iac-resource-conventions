@@ -16,7 +16,7 @@ for the full architecture, protocol mapping, and limitations this example follow
 - Terraform itself, and the `hashicorp/external` provider. No cloud provider (for
   example, `hashicorp/azurerm`) is required or declared: this example never contacts
   Azure, it only evaluates naming conventions locally.
-- Node.js `>=22`, the version this repository's CLI targets.
+- Node.js `>=26`, the version this repository's CLI targets.
 
 ## What this example does
 

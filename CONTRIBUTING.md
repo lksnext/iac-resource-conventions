@@ -61,7 +61,7 @@ for you.
 
 If you use a native environment, you are responsible for installing the required development
 tools for the parts of the project you intend to work on (for example Terraform, Node.js, or
-Python). Node.js **22 LTS or later** is required — see `engines` in
+Python). Node.js **26 LTS or later** is required — see `engines` in
 [`package.json`](package.json); several devDependencies (Commitlint, cspell, lint-staged) do not
 run on older Node versions. Refer to the
 [Development Container](#development-container) definition as the source of truth for required
@@ -290,7 +290,7 @@ new dependency versions, configured in [`.github/dependabot.yml`](.github/depend
 - The `@lksnext/*` workspace packages are ignored: they are pinned to the synchronized
   release version and change only when a release is prepared.
 - `@types/node` major updates are ignored: the type definitions stay on the major of the lowest
-  supported Node.js version (`engines.node: ">=22"`), so code that type-checks never calls an
+  supported Node.js version (`engines.node: ">=26"`), so code that type-checks never calls an
   API that version lacks. Minor and patch updates within that major still arrive. Raise the
   `@types/node` major together with the `engines` floor.
 - Security updates for a vulnerable dependency are opened as soon as an advisory is

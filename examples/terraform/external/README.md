@@ -16,7 +16,7 @@ for the full architecture, protocol mapping, and limitations this example follow
   [`main.tf`](main.tf)'s `required_providers` block). No cloud provider (for example,
   `hashicorp/aws`) is required or declared: this example never contacts AWS, it only
   evaluates naming conventions locally.
-- Node.js `>=22`, the version this repository's CLI targets.
+- Node.js `>=26`, the version this repository's CLI targets.
 
 ## What this example does
 

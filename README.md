@@ -148,7 +148,7 @@ dependency rules:
 
 ## Quick Start
 
-Requires [Node.js](https://nodejs.org/) 22 LTS or later (see `engines` in
+Requires [Node.js](https://nodejs.org/) 26 LTS or later (see `engines` in
 [`package.json`](package.json)); the Dev Container and CI already provide it.
 
 ### As a published package

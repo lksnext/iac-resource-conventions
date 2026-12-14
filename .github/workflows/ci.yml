@@ -4,7 +4,7 @@ name: CI
 # CI is the authoritative gate; `npm run validate` is the same aggregate command
 # contributors run locally and in the Dev Container, so behavior never drifts
 # between environments. `node-version: lts/*` always resolves to the current Node.js
-# LTS release, which satisfies the root package.json engines.node floor (>=22).
+# LTS release, which satisfies the root package.json engines.node floor (>=26).
 
 on:
   push:

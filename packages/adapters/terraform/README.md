@@ -69,7 +69,7 @@ corpus is not proven equivalent.
 
 ## Develop
 
-Requires Node.js `>=22`, Go (the version in [`go.mod`](go.mod)), and Terraform on
+Requires Node.js `>=26`, Go (the version in [`go.mod`](go.mod)), and Terraform on
 `PATH`. Run from the repository root:
 
 ```shell

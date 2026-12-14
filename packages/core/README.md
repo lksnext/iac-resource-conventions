@@ -22,7 +22,7 @@ and deferred decisions.
 
 ### Node.js requirement
 
-This package's `engines.node` (`>=22`) matches the repository's single, unified Node.js
+This package's `engines.node` (`>=26`) matches the repository's single, unified Node.js
 version policy — see
 [IMPLEMENTATION.md#status](https://github.com/lksnext/iac-resource-conventions/blob/main/IMPLEMENTATION.md#status)
 for the full rationale.
