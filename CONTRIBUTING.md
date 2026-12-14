@@ -106,6 +106,7 @@ npm run licenses:production
 npm run licenses:report
 npm run provider:test
 npm run provider:vulncheck
+npm run provider:licenses
 npm run provider:build
 npm run provider:package
 npm run provider:smoke-test
@@ -129,7 +130,10 @@ validation. `provider:test`, `provider:build`, `provider:package`, and `provider
 test, build, and package the
 experimental Terraform provider; they need Go and Terraform and are not part of `validate`.
 `provider:vulncheck` checks the provider's Go code for known reachable vulnerabilities; it
-needs Go.
+needs Go. `provider:licenses` checks the licenses of the Go modules linked into the provider
+and that its `THIRD_PARTY_NOTICES` is current (see
+[`packages/adapters/terraform/README.md#third-party-licenses`](packages/adapters/terraform/README.md#third-party-licenses));
+it needs Go.
 
 ## Project Architecture
 
@@ -313,6 +317,11 @@ every environment `validate` runs in. It instead runs once, on Linux only, in it
 see [Continuous Integration](#continuous-integration) below — and can be run locally at any time
 with `npm run licenses:check` / `npm run licenses:production`.
 
+The Go modules linked into the experimental Terraform provider are outside npm's view.
+`npm run provider:licenses` checks them against their own allowlist and keeps the notices the
+release zips ship; see
+[`packages/adapters/terraform/README.md#third-party-licenses`](packages/adapters/terraform/README.md#third-party-licenses).
+
 ## Git Hooks
 
 Running `npm install` (or `npm ci`) automatically installs [Husky](https://typicode.github.io/husky/)
@@ -356,8 +365,9 @@ workflow](.github/workflows/ci.yml):
 - A `package-smoke-test` job installs the packed `core`, `catalog`, and `cli` tarballs into a
   disposable project and runs the installed CLI.
 - A `terraform-provider` job runs `npm run provider:test`, `provider:vulncheck`,
-  `provider:build`, the release packaging for every platform, and `provider:smoke-test`
-  once, on Linux only, with Go and Terraform installed.
+  `provider:licenses`, `provider:build`, the release packaging for every platform, and
+  `provider:smoke-test` on Linux, macOS, and Windows with the current Terraform release, and
+  on Linux with Terraform 1.5.7, with Go and Terraform installed.
 
 A pull request is expected to pass CI before it can be merged; see [Repository
 Governance](#repository-governance) below.

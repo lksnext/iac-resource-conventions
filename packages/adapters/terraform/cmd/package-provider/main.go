@@ -3,7 +3,9 @@
 // (https://developer.hashicorp.com/terraform/internals/provider-network-mirror-protocol)
 // listing each zip with its h1 hash. The h1 hash is computed with the same library
 // Terraform uses, so the fragment can be served by a network mirror as the
-// <version>.json document.
+// <version>.json document. Each zip carries the binary at its root, as Terraform
+// requires, plus LICENSE, NOTICE, and THIRD_PARTY_NOTICES (see
+// scripts/check-go-licenses.mjs at the repository root).
 //
 // Usage, from the module root, after `npm run build -w @lksnext/iac-conventions-terraform`:
 //
@@ -40,6 +42,20 @@ const (
 
 var defaultPlatforms = []string{"linux_amd64", "linux_arm64", "darwin_amd64", "darwin_arm64", "windows_amd64"}
 
+// Files shipped next to the binary in every zip. The repository root is three levels up
+// from the module root the tool runs in.
+var noticeFiles = []zipEntry{
+	{name: "LICENSE", path: filepath.Join("..", "..", "..", "LICENSE"), mode: 0o644},
+	{name: "NOTICE", path: filepath.Join("..", "..", "..", "NOTICE"), mode: 0o644},
+	{name: "THIRD_PARTY_NOTICES", path: "THIRD_PARTY_NOTICES", mode: 0o644},
+}
+
+type zipEntry struct {
+	name string
+	path string
+	mode os.FileMode
+}
+
 type archive struct {
 	URL    string   `json:"url"`
 	Hashes []string `json:"hashes"`
@@ -70,6 +86,12 @@ func main() {
 		platforms = []string{runtime.GOOS + "_" + runtime.GOARCH}
 	}
 
+	for _, entry := range noticeFiles {
+		if _, err := os.Stat(entry.path); err != nil {
+			log.Fatalf("%s must be shipped in every package: %v", entry.name, err)
+		}
+	}
+
 	if err := os.MkdirAll(*outDir, 0o755); err != nil {
 		log.Fatal(err)
 	}
@@ -97,7 +119,8 @@ func main() {
 
 		zipName := fmt.Sprintf("terraform-provider-%s_%s_%s.zip", providerType, *version, platform)
 		zipPath := filepath.Join(*outDir, zipName)
-		if err := writeZip(zipPath, binaryPath, binaryName); err != nil {
+		entries := append([]zipEntry{{name: binaryName, path: binaryPath, mode: 0o755}}, noticeFiles...)
+		if err := writeZip(zipPath, entries); err != nil {
 			log.Fatalf("%s: %v", platform, err)
 		}
 		h1, err := dirhash.HashZip(zipPath, dirhash.Hash1)
@@ -140,9 +163,9 @@ func build(goos, goarch, version, output string) error {
 	return cmd.Run()
 }
 
-// writeZip stores the binary at the root of the zip, as a provider package requires.
-// Fixed metadata keeps the zip reproducible for identical binaries.
-func writeZip(zipPath, binaryPath, binaryName string) error {
+// writeZip stores every entry at the root of the zip, as a provider package requires of
+// the binary. Fixed metadata keeps the zip reproducible for identical contents.
+func writeZip(zipPath string, entries []zipEntry) error {
 	out, err := os.Create(zipPath)
 	if err != nil {
 		return err
@@ -150,24 +173,31 @@ func writeZip(zipPath, binaryPath, binaryName string) error {
 	defer out.Close()
 
 	w := zip.NewWriter(out)
-	header := &zip.FileHeader{Name: binaryName, Method: zip.Deflate, Modified: time.Unix(0, 0).UTC()}
-	header.SetMode(0o755)
-	entry, err := w.CreateHeader(header)
-	if err != nil {
-		return err
-	}
-	in, err := os.Open(binaryPath)
-	if err != nil {
-		return err
-	}
-	defer in.Close()
-	if _, err := io.Copy(entry, in); err != nil {
-		return err
+	for _, entry := range entries {
+		if err := addZipEntry(w, entry); err != nil {
+			return fmt.Errorf("%s: %w", entry.name, err)
+		}
 	}
 	if err := w.Close(); err != nil {
 		return err
 	}
 	return out.Close()
+}
+
+func addZipEntry(w *zip.Writer, entry zipEntry) error {
+	header := &zip.FileHeader{Name: entry.name, Method: zip.Deflate, Modified: time.Unix(0, 0).UTC()}
+	header.SetMode(entry.mode)
+	dst, err := w.CreateHeader(header)
+	if err != nil {
+		return err
+	}
+	src, err := os.Open(entry.path)
+	if err != nil {
+		return err
+	}
+	defer src.Close()
+	_, err = io.Copy(dst, src)
+	return err
 }
 
 func sha256File(path string) (string, error) {
