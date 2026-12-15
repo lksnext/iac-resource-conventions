@@ -133,6 +133,13 @@ identitypool
 # aws-workload-compact abbreviation for an IAM inline role policy (aws_iam_role_policy)
 rolepolicy
 
+# Lowercase Azure tag keys projected by the Azure workload packs, following Microsoft's
+# Cloud Adoption Framework (packages/catalog/src/convention-packs/azure-tag-projections.ts)
+businessunit
+managedby
+costcenter
+untaggable
+
 # Terraform resource type segment (`aws_apigatewayv2_api`) and the aws-workload-compact
 # abbreviation `apiv2`
 apigatewayv

@@ -182,6 +182,21 @@ than a single pack attempting to cover every Azure Resource Type in this catalog
 — see [`docs/architecture/resource-definition-catalog.md#azure-portability-slice`](resource-definition-catalog.md#azure-portability-slice)
 for the corresponding Resource Definition slice these packs name.
 
+The three packs share one tag projection, `AZURE_TAG_PROJECTIONS`
+([`packages/catalog/src/convention-packs/azure-tag-projections.ts`](../../packages/catalog/src/convention-packs/azure-tag-projections.ts)),
+reproduced from `azure-workload-default`'s "Metadata projection" section, which the
+other two artifacts declare identical to. Its keys are lowercase, as Microsoft's Cloud
+Adoption Framework recommends for tag names: `app`, `env`, `region`, `service`,
+`component`, `businessunit`, `owner`, `managedby`, and `costcenter`. It differs from
+`aws-workload-default`'s projection in key spelling and in two Azure-only tags (`region`
+from `deployment.location`, `businessunit` from `organizational.business_unit`), not in
+meaning; the artifact carries the attribute-by-attribute correspondence. There is no
+`Name` tag, since every Azure type in the catalog accepts a name. Values are projected as
+resolved (`region: westeurope`, not `weu`), a tag with no resolved value is omitted, and
+the protected attributes are never projected. The model has no "supports tags"
+capability, so the packs project tags for an untaggable `azure_subnet` as well; the
+caller must not apply them.
+
 ## AWS path pack
 
 `aws-ssm-parameter-path` renders hierarchical `aws_ssm_parameter` names, such as

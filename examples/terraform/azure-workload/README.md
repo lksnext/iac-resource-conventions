@@ -36,7 +36,10 @@ Each request follows the same `terraform-external` protocol as
 [`../external/main.tf`](../external/main.tf): a `{ naming_request,
 evaluation_context }` document is encoded with `jsonencode(...)` into
 `query.request_json`, and `result.name` / `result.valid` / `result.result_json` are
-read back as outputs.
+read back as outputs. `result.tags_json` carries the tags the Azure packs project
+(`app`, `env`, `region`, `service`, and so on, following Microsoft's Cloud Adoption
+Framework); the `resource_group_tags` output decodes it, ready for an `azurerm`
+resource's `tags` argument.
 
 ## Migration notes: preserving an existing hand-written naming scheme is not required
 

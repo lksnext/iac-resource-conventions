@@ -112,7 +112,11 @@ setup instructions. A second example,
 shows the same pattern for `azure_resource_group`, `azure_virtual_network`, and
 `azure_key_vault`, selecting `azure-workload-default` and `azure-workload-compact`
 respectively — the same bridge, protocol, and limitations apply regardless of platform
-or Convention Pack.
+or Convention Pack. The Azure packs project lowercase tags (`app`, `env`, `region`,
+`service`, `component`, `businessunit`, `owner`, `managedby`, `costcenter`), following
+Microsoft's Cloud Adoption Framework; `tags_json` carries them the same way, for the
+`tags` argument of an `azurerm` resource. An `azurerm_subnet` has no `tags` argument, so
+do not pass them to it.
 
 ### Setting the evaluation context once
 

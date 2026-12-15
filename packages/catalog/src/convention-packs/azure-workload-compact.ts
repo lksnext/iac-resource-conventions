@@ -1,5 +1,6 @@
 import type { ConventionPack } from "@lksnext/iac-conventions-core";
 import { deepFreeze } from "../internal/deep-freeze.js";
+import { AZURE_TAG_PROJECTIONS } from "./azure-tag-projections.js";
 
 /**
  * `azure-workload-compact` — a shorter-name variant of `azure-workload-default` (see
@@ -24,9 +25,10 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  * Artifact at `specification/convention-packs/azure-workload-compact.md`.
  *
  * Field-by-field mapping to the artifact:
- * - `identity_defaults`, `required_attributes`, `override_policy` — identical to
- *   `azure-workload-default`, since this pack narrows only the naming projection, not
- *   identity defaults, required attributes, or override policy.
+ * - `identity_defaults`, `required_attributes`, `override_policy`, `tag_projections` —
+ *   identical to `azure-workload-default`, since this pack narrows only the naming
+ *   projection, not identity defaults, required attributes, override policy, or
+ *   metadata projection (`tag_projections` is the shared `AZURE_TAG_PROJECTIONS`).
  * - `naming_component_order`, `separator`, `casing` — "Naming projection": the
  *   reduced four-component order, still hyphen-separated and lowercased.
  * - `abbreviations` — reuses the same `functional.resource_type` and
@@ -66,4 +68,5 @@ export const AZURE_WORKLOAD_COMPACT: ConventionPack = deepFreeze({
     protected_attributes: ["organizational.organization", "deployment.deployment_scope"],
     overridable_attributes: ["deployment.location"],
   },
+  tag_projections: AZURE_TAG_PROJECTIONS,
 });
