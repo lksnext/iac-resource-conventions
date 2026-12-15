@@ -206,11 +206,19 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_cognito_user_pool_domain: "telemetry-platform-ingestion-prod",
     aws_dynamodb_table: "telemetry-platform-ingestion-prod-aws-dynamodb-table",
     aws_ecr_repository: "telemetry-platform/ingestion",
+    aws_iam_group: "telemetry-platform-ingestion-prod-aws-iam-group",
+    aws_iam_group_policy: "telemetry-platform-ingestion-prod-aws-iam-group-policy",
+    aws_iam_instance_profile: "telemetry-platform-ingestion-prod-aws-iam-instance-profile",
     aws_iam_openid_connect_provider:
       "telemetry-platform-ingestion-prod-aws-iam-openid-connect-provider",
     aws_iam_policy: "telemetry-platform-ingestion-prod-aws-iam-policy",
     aws_iam_role: "telemetry-platform-ingestion-prod-aws-iam-role",
     aws_iam_role_policy: "telemetry-platform-ingestion-prod-aws-iam-role-policy",
+    aws_iam_saml_provider: "telemetry-platform-ingestion-prod-aws-iam-saml-provider",
+    aws_iam_server_certificate: "telemetry-platform-ingestion-prod-aws-iam-server-certificate",
+    aws_iam_user: "telemetry-platform-ingestion-prod-aws-iam-user",
+    aws_iam_user_policy: "telemetry-platform-ingestion-prod-aws-iam-user-policy",
+    aws_iam_virtual_mfa_device: "telemetry-platform-ingestion-prod-aws-iam-virtual-mfa-device",
     aws_kinesis_firehose_delivery_stream:
       "telemetry-platform-ingestion-prod-aws-kinesis-firehose-delivery-stream",
     aws_kinesis_stream: "telemetry-platform-ingestion-prod-aws-kinesis-stream",
@@ -260,10 +268,18 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_cognito_user_pool_domain: "telemetry-platform-ingestion-prod",
     aws_dynamodb_table: "telemetry-platform-ingestion-prod-ddb",
     aws_ecr_repository: "telemetry-platform/ingestion",
+    aws_iam_group: "telemetry-platform-ingestion-prod-iamgroup",
+    aws_iam_group_policy: "telemetry-platform-ingestion-prod-grouppolicy",
+    aws_iam_instance_profile: "telemetry-platform-ingestion-prod-profile",
     aws_iam_openid_connect_provider: "telemetry-platform-ingestion-prod-oidc",
     aws_iam_policy: "telemetry-platform-ingestion-prod-policy",
     aws_iam_role: "telemetry-platform-ingestion-prod-role",
     aws_iam_role_policy: "telemetry-platform-ingestion-prod-rolepolicy",
+    aws_iam_saml_provider: "telemetry-platform-ingestion-prod-saml",
+    aws_iam_server_certificate: "telemetry-platform-ingestion-prod-servercert",
+    aws_iam_user: "telemetry-platform-ingestion-prod-user",
+    aws_iam_user_policy: "telemetry-platform-ingestion-prod-userpolicy",
+    aws_iam_virtual_mfa_device: "telemetry-platform-ingestion-prod-mfa",
     aws_kinesis_firehose_delivery_stream: "telemetry-platform-ingestion-prod-firehose",
     aws_kinesis_stream: "telemetry-platform-ingestion-prod-kinesis",
     aws_kinesisanalyticsv2_application: "telemetry-platform-ingestion-prod-flink",
@@ -426,9 +442,17 @@ test("integration: AWS Resource Definitions still declare _ wherever AWS allows 
     "aws_cognito_user_group",
     "aws_cognito_user_pool",
     "aws_dynamodb_table",
+    "aws_iam_group",
+    "aws_iam_group_policy",
+    "aws_iam_instance_profile",
     "aws_iam_policy",
     "aws_iam_role",
     "aws_iam_role_policy",
+    "aws_iam_saml_provider",
+    "aws_iam_server_certificate",
+    "aws_iam_user",
+    "aws_iam_user_policy",
+    "aws_iam_virtual_mfa_device",
     "aws_kinesis_firehose_delivery_stream",
     "aws_kinesis_stream",
     "aws_kinesisanalyticsv2_application",
@@ -902,10 +926,15 @@ test("integration: aws_dynamodb_table tags reject @, which the shared AWS tag co
   assert.equal(evaluateTagged("aws_s3_bucket", governance).validation.valid, true);
 });
 
-// --- aws_iam_policy, aws_iam_role_policy --------------------------------------------------
+// --- aws_iam_policy, aws_iam_role_policy, aws_iam_user_policy, aws_iam_group_policy ------
 
 test("integration: IAM policies enforce their 128-character maximum and the IAM name alphabet", () => {
-  for (const resourceType of ["aws_iam_policy", "aws_iam_role_policy"]) {
+  for (const resourceType of [
+    "aws_iam_policy",
+    "aws_iam_role_policy",
+    "aws_iam_user_policy",
+    "aws_iam_group_policy",
+  ]) {
     assertEnforcesMaxLength(resourceType, 128);
     assert.equal(evaluateDefault(resourceType, "a.b+c@d").validation.valid, true, resourceType);
     assert.deepEqual(
@@ -918,11 +947,15 @@ test("integration: IAM policies enforce their 128-character maximum and the IAM 
     getResourceDefinition("aws_iam_policy").identity_constraints.uniqueness_scope,
     "account",
   );
-  assert.equal(
-    getResourceDefinition("aws_iam_role_policy").identity_constraints.uniqueness_scope,
-    "role",
-  );
-  assert.equal(getResourceDefinition("aws_iam_role_policy").tag_constraints, undefined);
+  for (const [resourceType, scope] of [
+    ["aws_iam_role_policy", "role"],
+    ["aws_iam_user_policy", "user"],
+    ["aws_iam_group_policy", "group"],
+  ]) {
+    const definition = getResourceDefinition(resourceType);
+    assert.equal(definition.identity_constraints.uniqueness_scope, scope, resourceType);
+    assert.equal(definition.tag_constraints, undefined, resourceType);
+  }
 });
 
 // --- aws_iam_role ------------------------------------------------------------------------
@@ -935,6 +968,44 @@ test("integration: aws_iam_role accepts a period in its name", () => {
   assert.equal(evaluateDefault("aws_iam_role", "a.b").validation.valid, true);
 });
 
+// --- IAM users, groups, instance profiles, and identity resources ------------------------
+
+test("integration: IAM users, groups, and instance profiles enforce their maximum lengths", () => {
+  assertEnforcesMaxLength("aws_iam_user", 64);
+  assertEnforcesMaxLength("aws_iam_group", 128);
+  assertEnforcesMaxLength("aws_iam_instance_profile", 128);
+  assertEnforcesMaxLength("aws_iam_server_certificate", 128);
+  assertEnforcesMaxLength("aws_iam_saml_provider", 128);
+  for (const resourceType of ["aws_iam_user", "aws_iam_group", "aws_iam_instance_profile"]) {
+    const { identity_constraints } = getResourceDefinition(resourceType);
+    assert.equal(identity_constraints.uniqueness_scope, "account", resourceType);
+    assert.equal(identity_constraints.global, true, resourceType);
+    assert.equal(evaluateDefault(resourceType, "a.b+c@d").validation.valid, true, resourceType);
+  }
+  assert.equal(getResourceDefinition("aws_iam_group").tag_constraints, undefined);
+});
+
+test("integration: aws_iam_saml_provider follows its published pattern, which is narrower than IAM's", () => {
+  assert.equal(evaluateDefault("aws_iam_saml_provider", "a.b_c").validation.valid, true);
+  assert.deepEqual(failureCodes(evaluateDefault("aws_iam_saml_provider", "a+b")), [
+    "character-constraint",
+  ]);
+  assert.deepEqual(failureCodes(evaluateDefault("aws_iam_saml_provider", "a@b")), [
+    "character-constraint",
+  ]);
+});
+
+test("integration: aws_iam_virtual_mfa_device publishes no maximum length", () => {
+  const { rendering_constraints } = getResourceDefinition("aws_iam_virtual_mfa_device");
+
+  assert.equal(rendering_constraints.max_length, undefined);
+  assert.equal(rendering_constraints.min_length, 1);
+  assert.equal(
+    evaluateDefault("aws_iam_virtual_mfa_device", "x".repeat(200)).validation.valid,
+    true,
+  );
+});
+
 test("integration: IAM, SQS, DynamoDB, and API Gateway reserve the aws: prefix for tag values", () => {
   const governance = { managed_by: "aws:cloudformation" };
 
@@ -942,6 +1013,11 @@ test("integration: IAM, SQS, DynamoDB, and API Gateway reserve the aws: prefix f
     "aws_iam_role",
     "aws_iam_openid_connect_provider",
     "aws_iam_policy",
+    "aws_iam_user",
+    "aws_iam_instance_profile",
+    "aws_iam_saml_provider",
+    "aws_iam_server_certificate",
+    "aws_iam_virtual_mfa_device",
     "aws_sqs_queue",
     "aws_dynamodb_table",
     ...API_GATEWAY_TYPES,

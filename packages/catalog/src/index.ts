@@ -35,10 +35,18 @@ import { AWS_COGNITO_USER_POOL_CLIENT } from "./aws/cognito-user-pool-client.js"
 import { AWS_COGNITO_USER_POOL_DOMAIN } from "./aws/cognito-user-pool-domain.js";
 import { AWS_DYNAMODB_TABLE } from "./aws/dynamodb-table.js";
 import { AWS_ECR_REPOSITORY } from "./aws/ecr-repository.js";
+import { AWS_IAM_GROUP } from "./aws/iam-group.js";
+import { AWS_IAM_GROUP_POLICY } from "./aws/iam-group-policy.js";
+import { AWS_IAM_INSTANCE_PROFILE } from "./aws/iam-instance-profile.js";
 import { AWS_IAM_OPENID_CONNECT_PROVIDER } from "./aws/iam-openid-connect-provider.js";
 import { AWS_IAM_POLICY } from "./aws/iam-policy.js";
 import { AWS_IAM_ROLE } from "./aws/iam-role.js";
 import { AWS_IAM_ROLE_POLICY } from "./aws/iam-role-policy.js";
+import { AWS_IAM_SAML_PROVIDER } from "./aws/iam-saml-provider.js";
+import { AWS_IAM_SERVER_CERTIFICATE } from "./aws/iam-server-certificate.js";
+import { AWS_IAM_USER } from "./aws/iam-user.js";
+import { AWS_IAM_USER_POLICY } from "./aws/iam-user-policy.js";
+import { AWS_IAM_VIRTUAL_MFA_DEVICE } from "./aws/iam-virtual-mfa-device.js";
 import { AWS_KINESIS_FIREHOSE_DELIVERY_STREAM } from "./aws/kinesis-firehose-delivery-stream.js";
 import { AWS_KINESIS_STREAM } from "./aws/kinesis-stream.js";
 import { AWS_KINESISANALYTICSV2_APPLICATION } from "./aws/kinesisanalyticsv2-application.js";
@@ -100,10 +108,18 @@ const resourceDefinitions: Readonly<Record<ResourceType, ResourceDefinition>> = 
   [AWS_COGNITO_USER_POOL_DOMAIN.resource_type]: AWS_COGNITO_USER_POOL_DOMAIN,
   [AWS_DYNAMODB_TABLE.resource_type]: AWS_DYNAMODB_TABLE,
   [AWS_ECR_REPOSITORY.resource_type]: AWS_ECR_REPOSITORY,
+  [AWS_IAM_GROUP.resource_type]: AWS_IAM_GROUP,
+  [AWS_IAM_GROUP_POLICY.resource_type]: AWS_IAM_GROUP_POLICY,
+  [AWS_IAM_INSTANCE_PROFILE.resource_type]: AWS_IAM_INSTANCE_PROFILE,
   [AWS_IAM_OPENID_CONNECT_PROVIDER.resource_type]: AWS_IAM_OPENID_CONNECT_PROVIDER,
   [AWS_IAM_POLICY.resource_type]: AWS_IAM_POLICY,
   [AWS_IAM_ROLE.resource_type]: AWS_IAM_ROLE,
   [AWS_IAM_ROLE_POLICY.resource_type]: AWS_IAM_ROLE_POLICY,
+  [AWS_IAM_SAML_PROVIDER.resource_type]: AWS_IAM_SAML_PROVIDER,
+  [AWS_IAM_SERVER_CERTIFICATE.resource_type]: AWS_IAM_SERVER_CERTIFICATE,
+  [AWS_IAM_USER.resource_type]: AWS_IAM_USER,
+  [AWS_IAM_USER_POLICY.resource_type]: AWS_IAM_USER_POLICY,
+  [AWS_IAM_VIRTUAL_MFA_DEVICE.resource_type]: AWS_IAM_VIRTUAL_MFA_DEVICE,
   [AWS_KINESIS_FIREHOSE_DELIVERY_STREAM.resource_type]: AWS_KINESIS_FIREHOSE_DELIVERY_STREAM,
   [AWS_KINESIS_STREAM.resource_type]: AWS_KINESIS_STREAM,
   [AWS_KINESISANALYTICSV2_APPLICATION.resource_type]: AWS_KINESISANALYTICSV2_APPLICATION,

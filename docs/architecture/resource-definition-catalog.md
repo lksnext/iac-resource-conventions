@@ -502,6 +502,49 @@ Findings:
 - **Not added: SQL applications.** The Kinesis Data Analytics v1 API for SQL
   applications is deprecated and is not modeled.
 
+### IAM resource types
+
+Eight more resource types complete the IAM resources that take a name, alongside
+`aws_iam_role`, `aws_iam_policy`, `aws_iam_role_policy`, and
+`aws_iam_openid_connect_provider`. Each constraint is cited next to its definition
+under `packages/catalog/src/aws/`.
+
+| Resource type | Name | Notes |
+| --- | --- | --- |
+| `aws_iam_user` | 1–64 characters; pattern `[\w+=,.@-]+` | Unique per account, case-insensitive; global. |
+| `aws_iam_group` | 1–128 characters; pattern `[\w+=,.@-]+` | Unique per account, case-insensitive; global. Cannot be tagged. |
+| `aws_iam_instance_profile` | 1–128 characters; pattern `[\w+=,.@-]+` | Unique per account, case-insensitive; global. |
+| `aws_iam_user_policy` | 1–128 characters; pattern `[\w+=,.@-]+` | Inline policy; unique within its user. Cannot be tagged. |
+| `aws_iam_group_policy` | 1–128 characters; pattern `[\w+=,.@-]+` | Inline policy; unique within its group. Cannot be tagged. |
+| `aws_iam_saml_provider` | 1–128 characters; pattern `[\w._-]+` | Unique per account (Derived from its ARN); global. |
+| `aws_iam_server_certificate` | 1–128 characters; pattern `[\w+=,.@-]+` | Unique per account (Derived: `GetServerCertificate` takes the name alone); global. |
+| `aws_iam_virtual_mfa_device` | At least 1 character; pattern `[\w+=,.@-]+` | No maximum length is published; unique per account; global. |
+
+Findings:
+
+- **No naming override.** Each name is a flat identifier in the IAM alphabet, which
+  the AWS workload packs already produce. `aws-workload-compact` abbreviates the
+  resource types as `user`, `iamgroup`, `profile`, `userpolicy`, `grouppolicy`,
+  `saml`, `servercert`, and `mfa`. An IAM group is `iamgroup` because `group`
+  already abbreviates `aws_cognito_user_group`.
+- **The SAML provider's pattern is narrower than its prose.** `CreateSAMLProvider`
+  describes `+ = , @` as allowed but publishes `[\w._-]+`; the pattern is modeled, so
+  every name reported valid is accepted under both readings.
+- **Paths (gap).** Users, groups, instance profiles, server certificates, and virtual
+  MFA devices also take a `Path` of up to 512 characters, and a server certificate for
+  CloudFront needs a path beginning with `/cloudfront/`. As for `aws_iam_role`, no
+  model field represents a path; the caller sets it.
+- **Not added: service-linked roles.** The owning service sets the role name; a caller
+  can at most add a `CustomSuffix`, which some services reject, so there is no name
+  for a Convention Pack to generate.
+- **Not added: the account alias.** An account has one alias, unique in the
+  partition, and it names the account itself, the deployment scope a workload is
+  deployed into, so it is not a workload resource a pack names.
+- **Not added: resources without an AWS name.** Policy attachments, group
+  memberships, access keys, login profiles, SSH keys, signing certificates, and the
+  password policy have no name, or only a Terraform-side `name`
+  (`aws_iam_policy_attachment`, `aws_iam_group_membership`) that AWS never sees.
+
 ### Tag constraints (AWS)
 
 Specification v1.5 also lets a Resource Definition declare `tag_constraints`. Every
@@ -533,12 +576,15 @@ ECR publishes only the maximum key and value lengths and the 50-tag limit, so it
 character set is Derived too. SNS, Managed Service for Apache Flink, and a Lambda
 layer likewise publish only the lengths and the 50-tag limit, so they use the shared
 constraints with a Derived character set.
-`aws_iam_openid_connect_provider` and `aws_iam_policy` use the IAM constraints;
+`aws_iam_openid_connect_provider`, `aws_iam_policy`, `aws_iam_user`,
+`aws_iam_instance_profile`, `aws_iam_saml_provider`, `aws_iam_server_certificate`, and
+`aws_iam_virtual_mfa_device` use the IAM constraints;
 `aws_api_gateway_stage` uses the API Gateway constraints; `aws_cloudwatch_metric_alarm`
 uses the shared constraints. `aws_cognito_user_pool_client`, `aws_cognito_user_group`,
 `aws_cognito_user_pool_domain`, `aws_api_gateway_authorizer`,
-`aws_cloudfront_origin_access_control`, `aws_iam_role_policy`, and `aws_kms_alias` cannot
-be tagged and declare no `tag_constraints`.
+`aws_cloudfront_origin_access_control`, `aws_iam_group`, `aws_iam_role_policy`,
+`aws_iam_user_policy`, `aws_iam_group_policy`, and `aws_kms_alias` cannot be tagged and
+declare no `tag_constraints`.
 
 ## Azure portability slice
 
