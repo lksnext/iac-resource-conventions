@@ -1533,3 +1533,76 @@ test("integration: azure-workload-underscore produces a hyphen-free name for azu
   assert.equal(result.validation.valid, true);
   assert.ok(!result.outputs.name.includes("-"), "expected no hyphens in a compute gallery name");
 });
+
+// --- Azure tags ---------------------------------------------------------------------------
+
+// The Azure workload packs project no tags yet (their artifacts leave the tag keys to a
+// later iteration), so the Azure tag constraints are exercised through a pack that does.
+function evaluateAzureTagged(resourceType, governance, extraTagKeys = []) {
+  return evaluate({
+    naming_request: {
+      convention: "azure-tagging-test",
+      resource_type: resourceType,
+      functional: { service: "platform" },
+      governance,
+    },
+    convention_pack: {
+      ...getConventionPack("azure-workload-default"),
+      id: "azure-tagging-test",
+      tag_projections: {
+        Owner: "governance.owner",
+        ...Object.fromEntries(extraTagKeys.map((key) => [key, "organizational.system"])),
+      },
+    },
+    evaluation_context: {
+      shared_organizational_context: { system: "workload" },
+      shared_deployment_context: { environment: "production", location: "westeurope" },
+    },
+    resource_definition: getResourceDefinition(resourceType),
+  });
+}
+
+test("integration: Azure resources enforce the 256-character tag value limit and accept any character", () => {
+  for (const resourceType of [
+    "azure_resource_group",
+    "azure_virtual_network",
+    "azure_log_analytics_workspace",
+  ]) {
+    const atLimit = evaluateAzureTagged(resourceType, { owner: "o".repeat(256) });
+    const tooLong = evaluateAzureTagged(resourceType, { owner: "o".repeat(257) });
+    const punctuated = evaluateAzureTagged(resourceType, {
+      owner: "Platform Team (Europe) <ops@example.com>",
+    });
+
+    assert.equal(atLimit.validation.valid, true, resourceType);
+    assert.deepEqual(failureCodes(tooLong), ["tag-value-length"], resourceType);
+    assert.equal(punctuated.validation.valid, true, resourceType);
+    assert.equal(
+      punctuated.outputs.metadata.tags.Owner,
+      "Platform Team (Europe) <ops@example.com>",
+    );
+  }
+});
+
+test("integration: Azure resources enforce the 512-character tag key limit and the 50-tag maximum", () => {
+  const longKey = "k".repeat(512);
+  assert.equal(evaluateAzureTagged("azure_virtual_network", {}, [longKey]).validation.valid, true);
+  assert.deepEqual(
+    failureCodes(evaluateAzureTagged("azure_virtual_network", {}, [`${longKey}k`])),
+    ["tag-key-length"],
+  );
+
+  const keys = (count) => Array.from({ length: count }, (_, i) => `Key${i}`);
+  assert.equal(evaluateAzureTagged("azure_virtual_network", {}, keys(50)).validation.valid, true);
+  assert.deepEqual(failureCodes(evaluateAzureTagged("azure_virtual_network", {}, keys(51))), [
+    "tag-count",
+  ]);
+});
+
+test("integration: an azure_subnet declares no tag constraints, so its projected tags are not validated", () => {
+  const result = evaluateAzureTagged("azure_subnet", { owner: "o".repeat(300) });
+
+  assert.equal(getResourceDefinition("azure_subnet").tag_constraints, undefined);
+  assert.equal(result.validation.valid, true);
+  assert.equal(result.outputs.metadata.tags.Owner.length, 300);
+});

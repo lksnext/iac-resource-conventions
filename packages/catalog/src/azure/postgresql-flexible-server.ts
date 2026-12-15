@@ -1,5 +1,6 @@
 import type { ResourceDefinition } from "@lksnext/iac-conventions-core";
 import { deepFreeze } from "../internal/deep-freeze.js";
+import { AZURE_TAG_CONSTRAINTS } from "./tag-constraints.js";
 
 /**
  * Azure Database for PostgreSQL Flexible Server
@@ -51,6 +52,8 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  *   existing identity attribute), never through a randomly generated suffix invented
  *   by this catalog or the Reference Evaluator.
  * - **Placement** — regional; location chosen by the deployment.
+ * - **Tags** — {@link AZURE_TAG_CONSTRAINTS} (see `./tag-constraints.ts`); the tag support
+ *   table lists `flexibleServers` as supporting tags. Evidence: Explicit.
  */
 export const AZURE_POSTGRESQL_FLEXIBLE_SERVER: ResourceDefinition = deepFreeze({
   resource_type: "azure_postgresql_flexible_server",
@@ -75,4 +78,5 @@ export const AZURE_POSTGRESQL_FLEXIBLE_SERVER: ResourceDefinition = deepFreeze({
     ends_with: { classes: ["ascii_lowercase", "ascii_digits"] },
   },
   placement_constraints: [{ statement: "regional; location chosen by the deployment" }],
+  tag_constraints: AZURE_TAG_CONSTRAINTS,
 });

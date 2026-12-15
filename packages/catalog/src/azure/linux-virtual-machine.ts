@@ -1,5 +1,6 @@
 import type { ResourceDefinition } from "@lksnext/iac-conventions-core";
 import { deepFreeze } from "../internal/deep-freeze.js";
+import { AZURE_TAG_CONSTRAINTS } from "./tag-constraints.js";
 
 /**
  * Azure Linux Virtual Machine (`Microsoft.Compute/virtualMachines`, Linux host name
@@ -45,6 +46,8 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  *   `forbidden_suffixes: ["-"]`. Evidence: Explicit. No documented start restriction
  *   beyond the allowed character set itself, so no `starts_with` is modeled.
  * - **Placement** — regional; location chosen by the deployment.
+ * - **Tags** — {@link AZURE_TAG_CONSTRAINTS} (see `./tag-constraints.ts`); the tag support
+ *   table lists `virtualMachines` as supporting tags. Evidence: Explicit.
  */
 export const AZURE_LINUX_VIRTUAL_MACHINE: ResourceDefinition = deepFreeze({
   resource_type: "azure_linux_virtual_machine",
@@ -67,4 +70,5 @@ export const AZURE_LINUX_VIRTUAL_MACHINE: ResourceDefinition = deepFreeze({
     forbidden_suffixes: ["-"],
   },
   placement_constraints: [{ statement: "regional; location chosen by the deployment" }],
+  tag_constraints: AZURE_TAG_CONSTRAINTS,
 });

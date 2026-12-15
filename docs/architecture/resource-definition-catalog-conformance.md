@@ -255,6 +255,12 @@ documents the rule in prose only and the evaluator does not report it. The rule 
 absent from the cited AWS API reference, so it is recorded as console behavior rather than
 as Explicit evidence.
 
+A *deny-list* of characters is likewise unrepresented. Azure forbids `<`, `>`, `%`, `&`, `\`,
+`?`, and `/` in a tag name and allows everything else; `ResourceNameCharacterSet` can only
+enumerate what is allowed, and no finite allow-list equals "every character but these seven".
+`AZURE_TAG_CONSTRAINTS` therefore declares lengths and the tag count only, and documents the
+seven characters in prose.
+
 ## Conditional-constraint requirements gap
 
 Real evidence from this catalog motivates, but does not design, a future

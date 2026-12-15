@@ -46,6 +46,9 @@ full naming component set), and `azure-workload-underscore` (for
 [`specification/convention-packs/`](https://github.com/lksnext/iac-resource-conventions/blob/main/specification/convention-packs/)
 for the normative Specification Artifacts these packs implement. As with the AWS
 slice, this is a deliberately small, evidence-backed set — not broad Azure coverage.
+Every Azure type except `azure_subnet`, which cannot be tagged, declares Azure's tag limits
+(50 tags, 512-character names, 256-character values); see
+[`docs/architecture/resource-definition-catalog.md#tag-constraints-azure`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#tag-constraints-azure).
 
 `aws_ssm_parameter` (under `src/aws/`) was added for the first Terraform consumer of
 the `terraform-external` bridge, with every constraint cited from the Systems Manager

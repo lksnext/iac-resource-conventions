@@ -1,5 +1,6 @@
 import type { ResourceDefinition } from "@lksnext/iac-conventions-core";
 import { deepFreeze } from "../internal/deep-freeze.js";
+import { AZURE_TAG_CONSTRAINTS } from "./tag-constraints.js";
 
 /**
  * Azure Log Analytics Workspace (`Microsoft.OperationalInsights/workspaces`).
@@ -23,6 +24,8 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  *   `ascii_digits` classes, plus `-` literal), `starts_with`/`ends_with`
  *   (`ascii_letters` + `ascii_digits`, excluding the hyphen). Evidence: Explicit.
  * - **Placement** — regional; location chosen by the deployment.
+ * - **Tags** — {@link AZURE_TAG_CONSTRAINTS} (see `./tag-constraints.ts`); the tag support
+ *   table lists `workspaces` as supporting tags. Evidence: Explicit.
  */
 export const AZURE_LOG_ANALYTICS_WORKSPACE: ResourceDefinition = deepFreeze({
   resource_type: "azure_log_analytics_workspace",
@@ -47,4 +50,5 @@ export const AZURE_LOG_ANALYTICS_WORKSPACE: ResourceDefinition = deepFreeze({
     ends_with: { classes: ["ascii_letters", "ascii_digits"] },
   },
   placement_constraints: [{ statement: "regional; location chosen by the deployment" }],
+  tag_constraints: AZURE_TAG_CONSTRAINTS,
 });
