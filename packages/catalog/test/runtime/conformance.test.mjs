@@ -428,7 +428,10 @@ test("every taggable AWS Resource Definition declares the AWS tag constraints", 
     "aws_cognito_user_group",
     "aws_cognito_user_pool_client",
     "aws_cognito_user_pool_domain",
+    "aws_iam_group",
+    "aws_iam_group_policy",
     "aws_iam_role_policy",
+    "aws_iam_user_policy",
     "aws_kms_alias",
   ];
   for (const resourceType of withoutTags) {

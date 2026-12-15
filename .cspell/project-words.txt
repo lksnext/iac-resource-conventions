@@ -133,6 +133,13 @@ identitypool
 # aws-workload-compact abbreviation for an IAM inline role policy (aws_iam_role_policy)
 rolepolicy
 
+# aws-workload-compact abbreviations for IAM groups, inline user and group policies, and
+# server certificates
+iamgroup
+grouppolicy
+userpolicy
+servercert
+
 # Lowercase Azure tag keys projected by the Azure workload packs, following Microsoft's
 # Cloud Adoption Framework (packages/catalog/src/convention-packs/azure-tag-projections.ts)
 businessunit

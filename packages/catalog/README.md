@@ -99,6 +99,11 @@ Five more serve event-driven workloads: `aws_lambda_layer_version`,
 `aws_sns_topic` (standard topics). A dead-letter queue is an `aws_sqs_queue` with its
 own `functional.component`, and a DynamoDB stream has no name of its own; see
 [`docs/architecture/resource-definition-catalog.md#event-driven-workload-slice`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#event-driven-workload-slice).
+Eight more complete the IAM resources that take a name: `aws_iam_user`,
+`aws_iam_group`, `aws_iam_instance_profile`, `aws_iam_user_policy`,
+`aws_iam_group_policy`, `aws_iam_saml_provider`, `aws_iam_server_certificate`, and
+`aws_iam_virtual_mfa_device`; see
+[`docs/architecture/resource-definition-catalog.md#iam-resource-types`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#iam-resource-types).
 
 ## Intended responsibilities
 

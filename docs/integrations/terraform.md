@@ -435,6 +435,8 @@ name as a path, start an `aws_kms_alias` name with `alias/`, and render an
   `aws_sns_topic`, `aws_kinesis_stream`, `aws_kinesis_firehose_delivery_stream`,
   `aws_kinesisanalyticsv2_application`, `aws_lambda_function`,
   `aws_lambda_layer_version`, `aws_iam_role`, `aws_iam_policy`, `aws_iam_role_policy`,
+  `aws_iam_user_policy`, `aws_iam_group_policy`, `aws_iam_instance_profile`,
+  `aws_iam_saml_provider`, `aws_iam_virtual_mfa_device`,
   `aws_cloudwatch_log_group`, `aws_cloudwatch_metric_alarm`, `aws_kms_alias`,
   `aws_secretsmanager_secret`, `aws_ssm_parameter`, `aws_lb`, `aws_ecr_repository`,
   `aws_api_gateway_stage`, `aws_cognito_user_pool_domain`, and `aws_cognito_user_group`.
@@ -445,6 +447,10 @@ name as a path, start an `aws_kms_alias` name with `alias/`, and render an
   Cognito domain changes the sign-in URL every app client uses.
   Check the provider documentation for the version you use, since this behavior can
   change.
+- **Resources renamed in place** (`aws_iam_user`, `aws_iam_group`,
+  `aws_iam_server_certificate`) — the provider calls IAM's update operation, so a
+  changed name keeps the resource, but anything that refers to the old name or ARN
+  must be updated.
 - **Resources that accept no name** (`aws_acm_certificate`, `aws_kms_key`,
   `aws_cloudfront_distribution`, `aws_iam_openid_connect_provider`) carry the generated
   name as the `Name` tag, so a changed name is an in-place tag update.
