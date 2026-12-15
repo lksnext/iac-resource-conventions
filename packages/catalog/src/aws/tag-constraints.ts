@@ -148,3 +148,54 @@ export const AWS_API_GATEWAY_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreez
   key: TAG_KEY,
   value: { ...TAG_VALUE, forbidden_prefixes: ["aws:"] },
 });
+
+const KINESIS_TAG_CHARACTERS = {
+  classes: ["unicode_letters", "unicode_numbers", "unicode_separators"],
+  literals: ["_", ".", "/", "=", "+", "-", "@"],
+} as const;
+
+/**
+ * Amazon Kinesis Data Streams tag limits.
+ *
+ * Sources (retrieved 2026-12):
+ * - {@link https://docs.aws.amazon.com/streams/latest/dev/tagging.html} ("Tag
+ *   restrictions") — "The maximum number of tags for each resource is 50", "Tag keys
+ *   must be between 1 and 128 Unicode characters in length", "Tag keys must consist of
+ *   the following characters: Unicode letters, digits, white space, and the following
+ *   special characters: `_ . / = + - @`" (no `:`, unlike {@link AWS_TAG_CONSTRAINTS}),
+ *   the same set for values, and "You can't start a tag key with `aws:`".
+ *   Evidence: Explicit.
+ * - {@link https://docs.aws.amazon.com/kinesis/latest/APIReference/API_CreateStream.html}
+ *   (`Tags`) — "Value Length Constraints: Minimum length of 0. Maximum length of 256."
+ *   The developer guide says 255; as for `aws_lb` (see `./lb.ts`), the API's limit is
+ *   modeled. Evidence: Explicit.
+ */
+export const AWS_KINESIS_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
+  max_count: 50,
+  key: { ...TAG_KEY, character_constraints: KINESIS_TAG_CHARACTERS },
+  value: { ...TAG_VALUE, character_constraints: KINESIS_TAG_CHARACTERS },
+});
+
+const FIREHOSE_TAG_CHARACTERS = {
+  classes: ["unicode_letters", "unicode_numbers", "unicode_separators"],
+  literals: ["_", ".", ":", "/", "=", "+", "-", "@", "%"],
+} as const;
+
+/**
+ * Amazon Data Firehose tag limits.
+ *
+ * Source (retrieved 2026-12):
+ * {@link https://docs.aws.amazon.com/firehose/latest/APIReference/API_Tag.html} ("Tag")
+ * — key "Minimum length of 1. Maximum length of 128", pattern
+ * `^(?!aws:)[\p{L}\p{Z}\p{N}_.:\/=+\-@%]*$`; value "Minimum length of 0. Maximum length
+ * of 256", pattern `^[\p{L}\p{Z}\p{N}_.:\/=+\-@%]*$`. The published patterns add `%`
+ * to the shared set. `CreateDeliveryStream` states "You can specify up to 50 tags when
+ * creating a Firehose stream." Evidence: Explicit. The developer guide's restrictions
+ * page gives a 255-character value and omits `:` and `%`; the API is modeled, as for
+ * `aws_lb` (see `./lb.ts`).
+ */
+export const AWS_FIREHOSE_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
+  max_count: 50,
+  key: { ...TAG_KEY, character_constraints: FIREHOSE_TAG_CHARACTERS },
+  value: { ...TAG_VALUE, character_constraints: FIREHOSE_TAG_CHARACTERS },
+});

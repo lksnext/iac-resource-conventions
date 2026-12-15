@@ -39,12 +39,17 @@ import { AWS_IAM_OPENID_CONNECT_PROVIDER } from "./aws/iam-openid-connect-provid
 import { AWS_IAM_POLICY } from "./aws/iam-policy.js";
 import { AWS_IAM_ROLE } from "./aws/iam-role.js";
 import { AWS_IAM_ROLE_POLICY } from "./aws/iam-role-policy.js";
+import { AWS_KINESIS_FIREHOSE_DELIVERY_STREAM } from "./aws/kinesis-firehose-delivery-stream.js";
+import { AWS_KINESIS_STREAM } from "./aws/kinesis-stream.js";
+import { AWS_KINESISANALYTICSV2_APPLICATION } from "./aws/kinesisanalyticsv2-application.js";
 import { AWS_KMS_ALIAS } from "./aws/kms-alias.js";
 import { AWS_KMS_KEY } from "./aws/kms-key.js";
 import { AWS_LAMBDA_FUNCTION } from "./aws/lambda-function.js";
+import { AWS_LAMBDA_LAYER_VERSION } from "./aws/lambda-layer-version.js";
 import { AWS_LB } from "./aws/lb.js";
 import { AWS_S3_BUCKET } from "./aws/s3-bucket.js";
 import { AWS_SECRETSMANAGER_SECRET } from "./aws/secretsmanager-secret.js";
+import { AWS_SNS_TOPIC } from "./aws/sns-topic.js";
 import { AWS_SQS_QUEUE } from "./aws/sqs-queue.js";
 import { AWS_SSM_PARAMETER } from "./aws/ssm-parameter.js";
 import { AZURE_COMPUTE_GALLERY } from "./azure/compute-gallery.js";
@@ -99,12 +104,17 @@ const resourceDefinitions: Readonly<Record<ResourceType, ResourceDefinition>> = 
   [AWS_IAM_POLICY.resource_type]: AWS_IAM_POLICY,
   [AWS_IAM_ROLE.resource_type]: AWS_IAM_ROLE,
   [AWS_IAM_ROLE_POLICY.resource_type]: AWS_IAM_ROLE_POLICY,
+  [AWS_KINESIS_FIREHOSE_DELIVERY_STREAM.resource_type]: AWS_KINESIS_FIREHOSE_DELIVERY_STREAM,
+  [AWS_KINESIS_STREAM.resource_type]: AWS_KINESIS_STREAM,
+  [AWS_KINESISANALYTICSV2_APPLICATION.resource_type]: AWS_KINESISANALYTICSV2_APPLICATION,
   [AWS_KMS_ALIAS.resource_type]: AWS_KMS_ALIAS,
   [AWS_KMS_KEY.resource_type]: AWS_KMS_KEY,
   [AWS_LAMBDA_FUNCTION.resource_type]: AWS_LAMBDA_FUNCTION,
+  [AWS_LAMBDA_LAYER_VERSION.resource_type]: AWS_LAMBDA_LAYER_VERSION,
   [AWS_LB.resource_type]: AWS_LB,
   [AWS_S3_BUCKET.resource_type]: AWS_S3_BUCKET,
   [AWS_SECRETSMANAGER_SECRET.resource_type]: AWS_SECRETSMANAGER_SECRET,
+  [AWS_SNS_TOPIC.resource_type]: AWS_SNS_TOPIC,
   [AWS_SQS_QUEUE.resource_type]: AWS_SQS_QUEUE,
   [AWS_SSM_PARAMETER.resource_type]: AWS_SSM_PARAMETER,
   [AZURE_COMPUTE_GALLERY.resource_type]: AZURE_COMPUTE_GALLERY,
