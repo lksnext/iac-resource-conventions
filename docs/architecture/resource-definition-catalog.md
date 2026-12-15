@@ -451,6 +451,57 @@ Findings:
   (`\p{M}` combining marks and non-ASCII punctuation are left out) and never admits
   what AWS forbids.
 
+### Event-driven workload slice
+
+Five resource types were added for event-driven workloads: a Lambda layer, a Kinesis
+data stream, a Firehose stream, a Managed Service for Apache Flink application, and
+an SNS topic. Lambda functions, DynamoDB tables, and SQS queues were already
+cataloged. Each constraint is cited next to its definition under
+`packages/catalog/src/aws/`.
+
+| Resource type | Name | Notes |
+| --- | --- | --- |
+| `aws_lambda_layer_version` | 1–140 characters; letters, digits, `-`, `_` | The layer name, shared by every version; unique per account and Region (Derived). |
+| `aws_kinesis_stream` | 1–128 characters; pattern `[a-zA-Z0-9_.-]+` | Unique per account and Region. |
+| `aws_kinesis_firehose_delivery_stream` | 1–64 characters; pattern `[a-zA-Z0-9_.-]+` | Unique per account and Region. |
+| `aws_kinesisanalyticsv2_application` | 1–128 characters; pattern `[a-zA-Z0-9_.-]+` | Managed Service for Apache Flink (the v2 API); unique per account and Region (Derived). |
+| `aws_sns_topic` | 1–256 characters; letters, digits, `_`, `-` | Standard topics only; unique per account and Region (Derived). |
+
+Findings:
+
+- **No naming override.** Every name in this slice is a flat identifier with the
+  alphabet and length the AWS workload packs already produce, so none needed its own
+  naming projection. `aws-workload-compact` abbreviates the resource types as
+  `layer`, `kinesis`, `firehose`, `flink`, and `sns`.
+- **A dead-letter queue is an `aws_sqs_queue`.** AWS places no naming rule on a
+  dead-letter queue beyond those of any queue of the same type ("The dead-letter
+  queue must be in the same AWS account and Region as the source queue"; a standard
+  queue uses a standard dead-letter queue). It is therefore the same resource type
+  with its own functional identity, not a resource type of its own: under
+  `aws-workload-compact`, `functional.component: dlq` names the dead-letter queue of
+  `telemetry-platform-ingestion-prod-sqs` as `telemetry-platform-ingestion-prod-dlq-sqs`,
+  and the `Component` tag distinguishes the two.
+- **FIFO topics are out of scope.** A FIFO topic name must end with `.fifo`, and a
+  period is not otherwise allowed, so `aws_sns_topic` covers standard topics only, the
+  same `ResourceType` boundary as `aws_sqs_queue`.
+- **A layer, not a layer version.** `PublishLayerVersion` names the layer; AWS assigns
+  the version number, and a repeated name publishes a new version of the same layer.
+  Tags belong to the layer, through `TagResource` with the unversioned ARN; Terraform's
+  `aws_lambda_layer_version` resource has no `tags` argument, so a Terraform caller
+  cannot apply the projected tags through it.
+- **The 64-character Firehose limit and `aws-workload-default`.** The default pack's
+  full resource type, `aws-kinesis-firehose-delivery-stream`, is 36 characters, so the
+  shared fixture renders 70 characters and is reported invalid with `max-length`. As
+  for `aws_cloudfront_origin_access_control`, nothing truncates it;
+  `aws-workload-compact` (`-firehose`, 42 characters) is the recommended pack.
+- **Not added: DynamoDB Streams.** A stream has no user-supplied name: enabling
+  `StreamSpecification` on a table makes DynamoDB create "a new stream with a unique
+  stream descriptor", an ARN ending in a service-assigned timestamp label
+  (`.../table/TestTable/stream/2015-05-11T21:21:33.291`). There is nothing to name, and
+  Terraform has no separate stream resource, so no Resource Definition is declared.
+- **Not added: SQL applications.** The Kinesis Data Analytics v1 API for SQL
+  applications is deprecated and is not modeled.
+
 ### Tag constraints (AWS)
 
 Specification v1.5 also lets a Resource Definition declare `tag_constraints`. Every
@@ -462,7 +513,7 @@ for values on `aws_iam_role`). The character set is Explicit for ACM, IAM, and S
 Manager, whose `Tag` APIs publish the pattern `[\p{L}\p{Z}\p{N}_.:/=+\-@]`, and
 Derived for S3 and Lambda, which defer to the general AWS tag requirements.
 
-Five services document different limits, declared separately in the same file:
+Seven services document different limits, declared separately in the same file:
 
 - **DynamoDB** does not allow `@`, and reserves `aws:` for tag values as well as keys.
 - **Cognito** (user pools and identity pools) allows only ASCII letters, digits,
@@ -471,12 +522,17 @@ Five services document different limits, declared separately in the same file:
 - **Elastic Load Balancing** reserves `aws:` for tag values as well as keys, like IAM.
 - **API Gateway** (REST, HTTP, and WebSocket APIs) uses the shared character set and
   reserves `aws:` for tag values as well as keys.
+- **Kinesis Data Streams** does not allow `:`; its developer guide gives a
+  255-character value, its API 256, and the API is modeled, as for `aws_lb`.
+- **Amazon Data Firehose** publishes patterns that add `%` to the shared set.
 
 CloudFront and CloudWatch Logs publish the shared pattern, so their entries use the
 shared constraints. KMS and Secrets Manager publish only the key and value lengths and
 otherwise defer to the general AWS tag requirements, so their character set is Derived.
 ECR publishes only the maximum key and value lengths and the 50-tag limit, so its
-character set is Derived too.
+character set is Derived too. SNS, Managed Service for Apache Flink, and a Lambda
+layer likewise publish only the lengths and the 50-tag limit, so they use the shared
+constraints with a Derived character set.
 `aws_iam_openid_connect_provider` and `aws_iam_policy` use the IAM constraints;
 `aws_api_gateway_stage` uses the API Gateway constraints; `aws_cloudwatch_metric_alarm`
 uses the shared constraints. `aws_cognito_user_pool_client`, `aws_cognito_user_group`,

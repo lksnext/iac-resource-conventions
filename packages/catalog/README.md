@@ -93,6 +93,12 @@ Eight more complete the serverless control plane: `aws_api_gateway_authorizer`,
 `aws_ecr_repository` accepts namespaced OCI repository paths and is named by the AWS
 workload packs as `<system>/<service>[/<component>]`, for example `cloud/backend`; see
 [`docs/architecture/resource-definition-catalog.md#ecr-repository-aws_ecr_repository`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#ecr-repository-aws_ecr_repository).
+Five more serve event-driven workloads: `aws_lambda_layer_version`,
+`aws_kinesis_stream`, `aws_kinesis_firehose_delivery_stream`,
+`aws_kinesisanalyticsv2_application` (Managed Service for Apache Flink), and
+`aws_sns_topic` (standard topics). A dead-letter queue is an `aws_sqs_queue` with its
+own `functional.component`, and a DynamoDB stream has no name of its own; see
+[`docs/architecture/resource-definition-catalog.md#event-driven-workload-slice`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#event-driven-workload-slice).
 
 ## Intended responsibilities
 

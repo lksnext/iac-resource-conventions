@@ -110,6 +110,7 @@ test("integration: a catalog-looked-up ConventionPack and ResourceDefinition can
 const TOO_LONG_FOR_FIXTURE = {
   aws_lb: ["aws-workload-default", "aws-workload-compact"],
   aws_cloudfront_origin_access_control: ["aws-workload-default"],
+  aws_kinesis_firehose_delivery_stream: ["aws-workload-default"],
 };
 const fitsFixture = (resourceType, convention) =>
   !(TOO_LONG_FOR_FIXTURE[resourceType] ?? []).includes(convention);
@@ -210,12 +211,19 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_iam_policy: "telemetry-platform-ingestion-prod-aws-iam-policy",
     aws_iam_role: "telemetry-platform-ingestion-prod-aws-iam-role",
     aws_iam_role_policy: "telemetry-platform-ingestion-prod-aws-iam-role-policy",
+    aws_kinesis_firehose_delivery_stream:
+      "telemetry-platform-ingestion-prod-aws-kinesis-firehose-delivery-stream",
+    aws_kinesis_stream: "telemetry-platform-ingestion-prod-aws-kinesis-stream",
+    aws_kinesisanalyticsv2_application:
+      "telemetry-platform-ingestion-prod-aws-kinesisanalyticsv2-application",
     aws_kms_alias: "alias/telemetry-platform-ingestion-prod",
     aws_kms_key: "telemetry-platform-ingestion-prod-aws-kms-key",
     aws_lambda_function: "telemetry-platform-ingestion-prod-aws-lambda-function",
+    aws_lambda_layer_version: "telemetry-platform-ingestion-prod-aws-lambda-layer-version",
     aws_lb: "telemetry-platform-ingestion-prod-aws-lb",
     aws_s3_bucket: FIXTURE_BUCKET_NAME,
     aws_secretsmanager_secret: "telemetry-platform/prod/ingestion",
+    aws_sns_topic: "telemetry-platform-ingestion-prod-aws-sns-topic",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-aws-sqs-queue",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
   };
@@ -256,12 +264,17 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_iam_policy: "telemetry-platform-ingestion-prod-policy",
     aws_iam_role: "telemetry-platform-ingestion-prod-role",
     aws_iam_role_policy: "telemetry-platform-ingestion-prod-rolepolicy",
+    aws_kinesis_firehose_delivery_stream: "telemetry-platform-ingestion-prod-firehose",
+    aws_kinesis_stream: "telemetry-platform-ingestion-prod-kinesis",
+    aws_kinesisanalyticsv2_application: "telemetry-platform-ingestion-prod-flink",
     aws_kms_alias: "alias/telemetry-platform-ingestion-prod",
     aws_kms_key: "telemetry-platform-ingestion-prod-kms",
     aws_lambda_function: "telemetry-platform-ingestion-prod-lambda",
+    aws_lambda_layer_version: "telemetry-platform-ingestion-prod-layer",
     aws_lb: "telemetry-platform-ingestion-prod-lb",
     aws_s3_bucket: FIXTURE_BUCKET_NAME,
     aws_secretsmanager_secret: "telemetry-platform/prod/ingestion",
+    aws_sns_topic: "telemetry-platform-ingestion-prod-sns",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-sqs",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
   };
@@ -416,9 +429,14 @@ test("integration: AWS Resource Definitions still declare _ wherever AWS allows 
     "aws_iam_policy",
     "aws_iam_role",
     "aws_iam_role_policy",
+    "aws_kinesis_firehose_delivery_stream",
+    "aws_kinesis_stream",
+    "aws_kinesisanalyticsv2_application",
     "aws_kms_alias",
     "aws_lambda_function",
+    "aws_lambda_layer_version",
     "aws_secretsmanager_secret",
+    "aws_sns_topic",
     "aws_sqs_queue",
     "aws_ssm_parameter",
   ]) {
@@ -1316,6 +1334,97 @@ test("integration: aws_sqs_queue enforces its 80-character maximum", () => {
 
 test("integration: aws_sqs_queue rejects a period, so a FIFO queue name is out of scope", () => {
   assert.deepEqual(failureCodes(evaluateDefault("aws_sqs_queue", "a.b")), ["character-constraint"]);
+});
+
+test("integration: a dead-letter queue is an aws_sqs_queue with its own functional component", () => {
+  const evaluateQueue = (convention, component) =>
+    evaluate({
+      naming_request: {
+        convention,
+        resource_type: "aws_sqs_queue",
+        functional: { service: "ingestion", ...(component === undefined ? {} : { component }) },
+      },
+      convention_pack: getConventionPack(convention),
+      evaluation_context: fixtureContext("aws_sqs_queue"),
+      resource_definition: getResourceDefinition("aws_sqs_queue"),
+    });
+
+  const expected = {
+    "aws-workload-default": [
+      "telemetry-platform-ingestion-prod-aws-sqs-queue",
+      "telemetry-platform-ingestion-prod-dlq-aws-sqs-queue",
+    ],
+    "aws-workload-compact": [
+      "telemetry-platform-ingestion-prod-sqs",
+      "telemetry-platform-ingestion-prod-dlq-sqs",
+    ],
+  };
+  for (const [convention, [sourceName, dlqName]] of Object.entries(expected)) {
+    const source = evaluateQueue(convention);
+    const dlq = evaluateQueue(convention, "dlq");
+
+    assert.equal(source.outputs.name, sourceName, convention);
+    assert.equal(dlq.outputs.name, dlqName, convention);
+    assert.equal(dlq.validation.valid, true, convention);
+    assert.equal(dlq.resource_identity.functional.resource_type, "aws_sqs_queue", convention);
+    assert.equal(dlq.outputs.metadata.tags.Component, "dlq", convention);
+    assert.equal(dlq.outputs.metadata.tags.Service, source.outputs.metadata.tags.Service);
+  }
+});
+
+// --- Event-driven workload slice ---------------------------------------------------------
+
+test("integration: the event-driven resource types enforce their published maximum lengths", () => {
+  assertEnforcesMaxLength("aws_lambda_layer_version", 140);
+  assertEnforcesMaxLength("aws_kinesis_stream", 128);
+  assertEnforcesMaxLength("aws_kinesis_firehose_delivery_stream", 64);
+  assertEnforcesMaxLength("aws_kinesisanalyticsv2_application", 128);
+  assertEnforcesMaxLength("aws_sns_topic", 256);
+});
+
+test("integration: aws_sns_topic rejects a period, so a FIFO topic name is out of scope", () => {
+  assert.deepEqual(failureCodes(evaluateDefault("aws_sns_topic", "a.b")), ["character-constraint"]);
+});
+
+test("integration: the Kinesis stream, Firehose stream, and Flink application accept a period", () => {
+  for (const resourceType of [
+    "aws_kinesis_stream",
+    "aws_kinesis_firehose_delivery_stream",
+    "aws_kinesisanalyticsv2_application",
+  ]) {
+    assert.equal(evaluateCompact(resourceType, "a.b").validation.valid, true, resourceType);
+  }
+});
+
+test("integration: aws_kinesis_firehose_delivery_stream's 64-character limit fits the compact pack only", () => {
+  const compact = evaluateCompact("aws_kinesis_firehose_delivery_stream");
+  const byDefault = evaluateDefault("aws_kinesis_firehose_delivery_stream");
+
+  assert.equal(compact.outputs.name.length, 42);
+  assert.equal(compact.validation.valid, true);
+  assert.equal(byDefault.outputs.name.length, 70);
+  assert.deepEqual(failureCodes(byDefault), ["max-length"]);
+});
+
+test("integration: Kinesis and Firehose tag values follow their own published character sets", () => {
+  const owner = "Platform Team (Europe)";
+  assert.deepEqual(failureCodes(evaluateTagged("aws_kinesis_stream", { owner })), [
+    "tag-value-character",
+  ]);
+  assert.equal(
+    evaluateTagged("aws_kinesis_stream", { owner: "platform@example.com" }).validation.valid,
+    true,
+  );
+  assert.deepEqual(failureCodes(evaluateTagged("aws_kinesis_stream", { owner: "a:b" })), [
+    "tag-value-character",
+  ]);
+  assert.equal(
+    evaluateTagged("aws_kinesis_firehose_delivery_stream", { owner: "100%:a" }).validation.valid,
+    true,
+  );
+  assert.deepEqual(failureCodes(evaluateTagged("aws_sns_topic", { owner: "100%" })), [
+    "tag-value-character",
+  ]);
 });
 
 // --- aws_ssm_parameter -------------------------------------------------------------------

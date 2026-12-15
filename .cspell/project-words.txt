@@ -145,6 +145,11 @@ untaggable
 apigatewayv
 apiv
 
+# Terraform resource type segment (`aws_kinesisanalyticsv2_application`) and Apache
+# Flink, the engine behind Amazon Managed Service for Apache Flink
+kinesisanalyticsv
+Flink
+
 # aws-workload-compact AWS Region abbreviations (for example `apne1`, `usgw1`)
 apne
 usge

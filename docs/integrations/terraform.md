@@ -432,11 +432,14 @@ name as a path, start an `aws_kms_alias` name with `alias/`, and render an
 
 - **Resources that take a name** — for these AWS resources the provider treats a name
   change as a replacement: `aws_s3_bucket`, `aws_dynamodb_table`, `aws_sqs_queue`,
-  `aws_lambda_function`, `aws_iam_role`, `aws_iam_policy`, `aws_iam_role_policy`,
+  `aws_sns_topic`, `aws_kinesis_stream`, `aws_kinesis_firehose_delivery_stream`,
+  `aws_kinesisanalyticsv2_application`, `aws_lambda_function`,
+  `aws_lambda_layer_version`, `aws_iam_role`, `aws_iam_policy`, `aws_iam_role_policy`,
   `aws_cloudwatch_log_group`, `aws_cloudwatch_metric_alarm`, `aws_kms_alias`,
   `aws_secretsmanager_secret`, `aws_ssm_parameter`, `aws_lb`, `aws_ecr_repository`,
   `aws_api_gateway_stage`, `aws_cognito_user_pool_domain`, and `aws_cognito_user_group`.
-  Replacing a bucket, table, or queue destroys its data unless it is migrated first.
+  Replacing a bucket, table, queue, or stream destroys its data unless it is migrated
+  first.
   Replacing an API Gateway stage changes its invoke URL
   (`https://<api-id>.execute-api.<region>.amazonaws.com/<stage>`), and replacing a
   Cognito domain changes the sign-in URL every app client uses.
