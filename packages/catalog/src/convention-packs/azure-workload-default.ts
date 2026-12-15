@@ -1,5 +1,6 @@
 import type { ConventionPack } from "@lksnext/iac-conventions-core";
 import { deepFreeze } from "../internal/deep-freeze.js";
+import { AZURE_TAG_PROJECTIONS } from "./azure-tag-projections.js";
 
 /**
  * `azure-workload-default` — an effective Convention Pack for Azure workload
@@ -33,10 +34,14 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  *   `aws-workload-default`'s own policy for the same reasons.
  * - `override_policy.overridable_attributes` — "Override policy": `location` may be
  *   overridden for legacy resources.
+ * - `tag_projections` — "Metadata projection", reproduced verbatim from the artifact's
+ *   own YAML example (Specification v1.3), as the shared `AZURE_TAG_PROJECTIONS`
+ *   (see `./azure-tag-projections.ts`); lowercase keys, following Microsoft's Cloud
+ *   Adoption Framework.
  *
  * `governance_defaults` and `context_authority_rules` are intentionally omitted, the
  * same as `aws-workload-default` (see `./aws-workload-default.ts`): the artifact does
- * not define a concrete default Governance Profile or metadata/tag key mapping.
+ * not define a concrete default Governance Profile.
  */
 export const AZURE_WORKLOAD_DEFAULT: ConventionPack = deepFreeze({
   id: "azure-workload-default",
@@ -90,4 +95,5 @@ export const AZURE_WORKLOAD_DEFAULT: ConventionPack = deepFreeze({
     protected_attributes: ["organizational.organization", "deployment.deployment_scope"],
     overridable_attributes: ["deployment.location"],
   },
+  tag_projections: AZURE_TAG_PROJECTIONS,
 });

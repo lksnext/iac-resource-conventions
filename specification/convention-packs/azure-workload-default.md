@@ -158,9 +158,70 @@ the name `rg-workload-platform-prod-weu`.
 `azure-workload-default` projects resolved Resource Identity and Governance Context
 attributes onto Azure resource tags, following the same conceptual mapping
 `aws-workload-default` uses for AWS Tags (see
-[`aws-workload-default.md`](./aws-workload-default.md#metadata-projection)). This
-document does not define actual Azure tag key names, value formats, or casing; those
-concrete mappings are left for a later iteration of this Convention Pack.
+[`aws-workload-default.md`](./aws-workload-default.md#metadata-projection)): Organizational,
+Deployment, and Functional Identity attributes identify what a resource belongs to, where it
+runs, and what it does; Governance Context attributes identify who owns, manages, and pays
+for it. As in `aws-workload-default`, `managed_by` is not fixed to a tool by the pack.
+
+The tag keys follow Microsoft's Cloud Adoption Framework tagging guidance, which recommends
+lowercase tag names (Azure tag names are case-insensitive for operations, tag values are
+not) and uses `app`, `env`, `region`, `costcenter`, and `businessunit` as examples. The pack
+declares the following `tag_projections` (Specification v1.3; see
+[`convention-pack.md#tag-projections`](../convention-pack.md#tag-projections)):
+
+```yaml
+tag_projections:
+  app: organizational.system
+  env: deployment.environment
+  region: deployment.location
+  service: functional.service
+  component: functional.component
+  businessunit: organizational.business_unit
+  owner: governance.owner
+  managedby: governance.managed_by
+  costcenter: governance.cost_center
+```
+
+Every tag value is the resolved value, exactly as resolved: unlike the generated name, it is
+not abbreviated, lowercased, or character-replaced (`deployment.location: westeurope`
+produces `region: westeurope`, not `weu`; `deployment.environment: production` produces
+`env: production`, not `prod`). A tag whose attribute has no resolved value is omitted. The
+protected attributes `organizational.organization` and `deployment.deployment_scope` are not
+projected. There is no `Name` tag: every Azure Resource Type in the catalog accepts a name,
+so the generated name is never carried in a tag.
+
+The projection corresponds to `aws-workload-default`'s as follows; the two differ in key
+spelling and in the two Azure-only tags, not in meaning:
+
+| Attribute | `aws-workload-default` | `azure-workload-default` |
+| --- | --- | --- |
+| `organizational.system` | `Project` | `app` |
+| `deployment.environment` | `Environment` | `env` |
+| `deployment.location` | not projected | `region` |
+| `functional.service` | `Service` | `service` |
+| `functional.component` | `Component` | `component` |
+| `organizational.business_unit` | not projected | `businessunit` |
+| `governance.owner` | `Owner` | `owner` |
+| `governance.managed_by` | `ManagedBy` | `managedby` |
+| `governance.cost_center` | `CostCenter` | `costcenter` |
+| `outputs.name` | `Name`, only when the resource accepts no name | not projected |
+
+For example, a `production` `azure_resource_group` for the `platform` service of the
+`workload` system, deployed to `westeurope` and owned by `platform-team`, generates these
+tags:
+
+```yaml
+app: workload
+env: production
+region: westeurope
+service: platform
+owner: platform-team
+```
+
+Projected tags are validated against the Resource Definition's `tag_constraints`
+(Specification v1.5). An Azure resource type that cannot be tagged, such as `azure_subnet`,
+declares none; the pack still projects its tags, and the adapter or caller must not apply
+them to that resource.
 
 ## Override policy
 

@@ -340,6 +340,36 @@ test("azure-workload-default: separator and casing", () => {
   assert.equal(pack.casing, "lower");
 });
 
+test("azure-workload-default: tag_projections match the artifact's Metadata projection example, in order", () => {
+  const pack = getConventionPack("azure-workload-default");
+  assert.deepEqual(Object.entries(pack.tag_projections), [
+    ["app", "organizational.system"],
+    ["env", "deployment.environment"],
+    ["region", "deployment.location"],
+    ["service", "functional.service"],
+    ["component", "functional.component"],
+    ["businessunit", "organizational.business_unit"],
+    ["owner", "governance.owner"],
+    ["managedby", "governance.managed_by"],
+    ["costcenter", "governance.cost_center"],
+  ]);
+  // CAF recommends lowercase tag names; no Name tag, since every Azure type accepts a name.
+  for (const key of Object.keys(pack.tag_projections)) {
+    assert.equal(key, key.toLowerCase(), key);
+  }
+  // The protected attributes are never projected.
+  for (const source of Object.values(pack.tag_projections)) {
+    assert.ok(!pack.override_policy.protected_attributes.includes(source), source);
+  }
+});
+
+test("every Azure pack shares azure-workload-default's tag_projections", () => {
+  const base = getConventionPack("azure-workload-default").tag_projections;
+  for (const id of ["azure-workload-compact", "azure-workload-underscore"]) {
+    assert.deepEqual(getConventionPack(id).tag_projections, base, id);
+  }
+});
+
 // --- Fidelity: azure-workload-compact matches
 // specification/convention-packs/azure-workload-compact.md --------------------------
 

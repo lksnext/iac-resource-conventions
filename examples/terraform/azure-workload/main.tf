@@ -105,6 +105,13 @@ output "resource_group_name" {
   value       = data.external.resource_group.result.name
 }
 
+# The Azure packs project lowercase tags (app, env, region, service, ...), following
+# Microsoft's Cloud Adoption Framework; pass them to an azurerm resource's `tags`.
+output "resource_group_tags" {
+  description = "The tags azure-workload-default projects for the azure_resource_group resource."
+  value       = jsondecode(data.external.resource_group.result.tags_json)
+}
+
 output "virtual_network_name" {
   description = "The canonical name generated for the azure_virtual_network resource."
   value       = data.external.virtual_network.result.name

@@ -1,5 +1,6 @@
 import type { ConventionPack } from "@lksnext/iac-conventions-core";
 import { deepFreeze } from "../internal/deep-freeze.js";
+import { AZURE_TAG_PROJECTIONS } from "./azure-tag-projections.js";
 
 /**
  * `azure-workload-underscore` — an underscore-separated variant of
@@ -22,8 +23,9 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  *
  * Field-by-field mapping to the artifact:
  * - `identity_defaults`, `required_attributes`, `naming_component_order`,
- *   `override_policy` — identical in shape to `azure-workload-default`; only
- *   `separator` changes.
+ *   `override_policy`, `tag_projections` — identical in shape to
+ *   `azure-workload-default` (`tag_projections` is the shared `AZURE_TAG_PROJECTIONS`);
+ *   only `separator` changes.
  * - `separator: "_"` — "Naming projection": the sole difference from
  *   `azure-workload-default`, chosen because every candidate abbreviation and
  *   resolved value used by this pack's current consumer is itself hyphen-free, so no
@@ -78,4 +80,5 @@ export const AZURE_WORKLOAD_UNDERSCORE: ConventionPack = deepFreeze({
     protected_attributes: ["organizational.organization", "deployment.deployment_scope"],
     overridable_attributes: ["deployment.location"],
   },
+  tag_projections: AZURE_TAG_PROJECTIONS,
 });

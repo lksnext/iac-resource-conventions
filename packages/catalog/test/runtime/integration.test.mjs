@@ -1536,8 +1536,7 @@ test("integration: azure-workload-underscore produces a hyphen-free name for azu
 
 // --- Azure tags ---------------------------------------------------------------------------
 
-// The Azure workload packs project no tags yet (their artifacts leave the tag keys to a
-// later iteration), so the Azure tag constraints are exercised through a pack that does.
+// The limit tests need arbitrary tag keys and values, so they evaluate a pack with custom projections.
 function evaluateAzureTagged(resourceType, governance, extraTagKeys = []) {
   return evaluate({
     naming_request: {
@@ -1557,6 +1556,19 @@ function evaluateAzureTagged(resourceType, governance, extraTagKeys = []) {
     evaluation_context: {
       shared_organizational_context: { system: "workload" },
       shared_deployment_context: { environment: "production", location: "westeurope" },
+    },
+    resource_definition: getResourceDefinition(resourceType),
+  });
+}
+
+function evaluateAzure(convention, resourceType, { request = {}, context = {} } = {}) {
+  return evaluate({
+    naming_request: { convention, resource_type: resourceType, ...request },
+    convention_pack: getConventionPack(convention),
+    evaluation_context: {
+      shared_organizational_context: { system: "workload" },
+      shared_deployment_context: { environment: "production", location: "westeurope" },
+      ...context,
     },
     resource_definition: getResourceDefinition(resourceType),
   });
@@ -1584,6 +1596,86 @@ test("integration: Azure resources enforce the 256-character tag value limit and
   }
 });
 
+test("integration: the Azure packs project lowercase CAF-style tags with the resolved, unabbreviated values", () => {
+  const expected = {
+    app: "workload",
+    env: "production",
+    region: "westeurope",
+    service: "platform",
+    component: "Ingress_Gateway",
+    businessunit: "payments",
+    owner: "platform-team",
+    managedby: "terraform",
+    costcenter: "cc-42",
+  };
+  const options = {
+    request: {
+      functional: { service: "platform", component: "Ingress_Gateway" },
+      governance: { owner: "platform-team", managed_by: "terraform", cost_center: "cc-42" },
+    },
+    context: {
+      shared_organizational_context: {
+        organization: "acme",
+        business_unit: "payments",
+        system: "workload",
+      },
+      shared_deployment_context: {
+        environment: "production",
+        location: "westeurope",
+        deployment_scope: "sub-payments-prod",
+      },
+    },
+  };
+
+  const byPack = {
+    "azure-workload-default": evaluateAzure(
+      "azure-workload-default",
+      "azure_resource_group",
+      options,
+    ),
+    "azure-workload-compact": evaluateAzure("azure-workload-compact", "azure_key_vault", options),
+    "azure-workload-underscore": evaluateAzure(
+      "azure-workload-underscore",
+      "azure_compute_gallery",
+      options,
+    ),
+  };
+  for (const [convention, result] of Object.entries(byPack)) {
+    assert.deepEqual(result.outputs.metadata.tags, expected, convention);
+    assert.equal(result.validation.valid, true, convention);
+    // The name abbreviates and lowercases; the tags keep the resolved values.
+    assert.ok(result.outputs.name.includes("prod"), convention);
+    assert.ok(!result.outputs.name.includes("production"), convention);
+  }
+  assert.equal(byPack["azure-workload-default"].outputs.name, "rg-workload-platform-prod-weu");
+  assert.equal(
+    byPack["azure-workload-default"].resource_identity.organizational.organization,
+    "acme",
+  );
+  assert.equal(
+    byPack["azure-workload-default"].resource_identity.deployment.deployment_scope,
+    "sub-payments-prod",
+  );
+});
+
+test("integration: an Azure tag whose attribute is unresolved is omitted, and a Name tag is never added", () => {
+  const minimal = evaluateAzure("azure-workload-default", "azure_resource_group");
+
+  assert.deepEqual(minimal.outputs.metadata.tags, {
+    app: "workload",
+    env: "production",
+    region: "westeurope",
+  });
+  assert.equal(minimal.validation.valid, true);
+  for (const resourceType of listResourceTypes().filter((type) => type.startsWith("azure_"))) {
+    assert.equal(getResourceDefinition(resourceType).accepts_name, undefined, resourceType);
+    assert.ok(
+      !("Name" in evaluateAzure("azure-workload-default", resourceType).outputs.metadata.tags),
+      resourceType,
+    );
+  }
+});
+
 test("integration: Azure resources enforce the 512-character tag key limit and the 50-tag maximum", () => {
   const longKey = "k".repeat(512);
   assert.equal(evaluateAzureTagged("azure_virtual_network", {}, [longKey]).validation.valid, true);
@@ -1605,4 +1697,16 @@ test("integration: an azure_subnet declares no tag constraints, so its projected
   assert.equal(getResourceDefinition("azure_subnet").tag_constraints, undefined);
   assert.equal(result.validation.valid, true);
   assert.equal(result.outputs.metadata.tags.Owner.length, 300);
+});
+
+test("integration: the Azure packs project a subnet's tags too, since the model has no tag-support capability", () => {
+  // A subnet has no tags property in Azure. The pack cannot know that, so it projects the
+  // tags, and the caller must not apply them; a subnet declares no tag_constraints.
+  const subnet = evaluateAzure("azure-workload-default", "azure_subnet", {
+    request: { governance: { owner: "platform-team" } },
+  });
+
+  assert.equal(getResourceDefinition("azure_subnet").tag_constraints, undefined);
+  assert.equal(subnet.validation.valid, true);
+  assert.equal(subnet.outputs.metadata.tags.owner, "platform-team");
 });

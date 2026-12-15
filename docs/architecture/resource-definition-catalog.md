@@ -542,12 +542,12 @@ Findings:
 - **No reserved prefix.** Unlike AWS's `aws:`, Azure documents none, so no
   `forbidden_prefixes` is declared. Tag names are case-insensitive for operations, which no
   model field represents.
-- **Not exercised by the Azure packs yet.** The three Azure Convention Packs project no
-  tags: their artifacts leave the Azure tag keys to a later iteration (see
-  [`azure-workload-default.md#metadata-projection`](../../specification/convention-packs/azure-workload-default.md#metadata-projection)).
-  The constraints are therefore validated only for a pack that declares `tag_projections`,
-  which is how the integration tests exercise them. Defining the Azure tag keys is a
-  Convention Pack decision, not a Resource Definition one.
+- **Limited exercise by the Azure packs.** The three Azure Convention Packs project nine
+  short tags (see
+  [`azure-workload-default.md#metadata-projection`](../../specification/convention-packs/azure-workload-default.md#metadata-projection)),
+  which stay well below the key-length and tag-count limits. The integration tests therefore
+  exercise those limits through a pack with custom `tag_projections`. Defining the Azure tag
+  keys is a Convention Pack decision, not a Resource Definition one.
 - **Storage accounts** have a 128-character tag-name limit; that resource type is not in the
   catalog, so the shared constant does not model it.
 

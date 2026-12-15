@@ -118,7 +118,7 @@ data "conventions_name" "repository" {
 	})
 }
 
-func TestNameWithoutAnyContextOrTags(t *testing.T) {
+func TestNameWithoutAnyProviderContext(t *testing.T) {
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
 		Steps: []resource.TestStep{{
@@ -137,7 +137,10 @@ data "conventions_name" "vault" {
 			Check: resource.ComposeAggregateTestCheckFunc(
 				resource.TestCheckResourceAttr("data.conventions_name.vault", "name", "kv-workload-prod"),
 				resource.TestCheckResourceAttr("data.conventions_name.vault", "valid", "true"),
-				resource.TestCheckResourceAttr("data.conventions_name.vault", "tags.%", "0"),
+				// The Azure packs project lowercase tags for the attributes that resolved.
+				resource.TestCheckResourceAttr("data.conventions_name.vault", "tags.%", "2"),
+				resource.TestCheckResourceAttr("data.conventions_name.vault", "tags.app", "workload"),
+				resource.TestCheckResourceAttr("data.conventions_name.vault", "tags.env", "production"),
 			),
 		}},
 	})
