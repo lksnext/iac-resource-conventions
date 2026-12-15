@@ -24,6 +24,11 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  *   with alphanumeric or underscore." Modeled identically. Evidence: Explicit.
  * - **Placement** — regional; inherited from the parent virtual network's location,
  *   not independently chosen.
+ * - **Tags (none)** — a subnet is a child of its virtual network with no `tags` property;
+ *   `virtualNetworks/subnets` is absent from Microsoft's tag support table
+ *   ({@link https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-support}).
+ *   No `tag_constraints` is declared and projected tags must not be applied to it; tag
+ *   the virtual network instead.
  */
 export const AZURE_SUBNET: ResourceDefinition = deepFreeze({
   resource_type: "azure_subnet",

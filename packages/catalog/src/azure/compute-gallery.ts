@@ -1,5 +1,6 @@
 import type { ResourceDefinition } from "@lksnext/iac-conventions-core";
 import { deepFreeze } from "../internal/deep-freeze.js";
+import { AZURE_TAG_CONSTRAINTS } from "./tag-constraints.js";
 
 /**
  * Azure Compute Gallery, formerly Shared Image Gallery (`Microsoft.Compute/galleries`).
@@ -31,6 +32,8 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  *   invalid rendered name (see
  *   `specification/resource-definition.md#validation-and-normalization-remain-separate`).
  * - **Placement** — regional; location chosen by the deployment.
+ * - **Tags** — {@link AZURE_TAG_CONSTRAINTS} (see `./tag-constraints.ts`); the tag support
+ *   table lists `galleries` as supporting tags. Evidence: Explicit.
  */
 export const AZURE_COMPUTE_GALLERY: ResourceDefinition = deepFreeze({
   resource_type: "azure_compute_gallery",
@@ -55,4 +58,5 @@ export const AZURE_COMPUTE_GALLERY: ResourceDefinition = deepFreeze({
     ends_with: { classes: ["ascii_letters", "ascii_digits"] },
   },
   placement_constraints: [{ statement: "regional; location chosen by the deployment" }],
+  tag_constraints: AZURE_TAG_CONSTRAINTS,
 });

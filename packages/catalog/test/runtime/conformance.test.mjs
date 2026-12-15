@@ -454,6 +454,26 @@ test("every taggable AWS Resource Definition declares the AWS tag constraints", 
   );
 });
 
+test("every taggable Azure Resource Definition declares the Azure tag constraints", () => {
+  assert.equal(getResourceDefinition("azure_subnet").tag_constraints, undefined);
+
+  const taggable = listResourceTypes().filter(
+    (type) => type.startsWith("azure_") && type !== "azure_subnet",
+  );
+  assert.equal(taggable.length, 8);
+  for (const resourceType of taggable) {
+    const tags = getResourceDefinition(resourceType).tag_constraints;
+    assert.equal(tags.max_count, 50, resourceType);
+    assert.equal(tags.key.max_length, 512, resourceType);
+    assert.equal(tags.value.max_length, 256, resourceType);
+    // Azure forbids seven characters in a tag name (a deny-list) and reserves no prefix;
+    // neither is expressible, so no character or prefix constraint must be declared.
+    assert.equal(tags.key.character_constraints, undefined, resourceType);
+    assert.equal(tags.key.forbidden_prefixes, undefined, resourceType);
+    assert.equal(tags.value.character_constraints, undefined, resourceType);
+  }
+});
+
 // --- Negative fixtures: registration-level invariants --------------------------------
 
 test("a mismatched catalog key and resource_type is reported", () => {

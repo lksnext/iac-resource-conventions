@@ -522,6 +522,35 @@ example name is consistent with it), not by an explicit `flexibleServers`-specif
 item in Microsoft's naming-rules table — recorded as **Derived**, not **Explicit**,
 evidence in that definition's own provenance comment.
 
+### Tag constraints (Azure)
+
+Every Azure Resource Definition except `azure_subnet` declares the shared
+`AZURE_TAG_CONSTRAINTS` ([`packages/catalog/src/azure/tag-constraints.ts`](../../packages/catalog/src/azure/tag-constraints.ts)):
+at most 50 tags, a tag name of 1–512 characters, and a tag value of up to 256 characters,
+from Microsoft's tag limitations. Each definition cites its row of Microsoft's tag support
+table. A subnet is a child of its virtual network with no `tags` property and is absent from
+that table, so it declares no `tag_constraints`; tag the virtual network instead.
+
+Findings:
+
+- **Forbidden characters (gap).** Azure forbids seven characters in a tag name (`<`, `>`,
+  `%`, `&`, `\`, `?`, `/`) and none in a value: a deny-list. `ResourceNameCharacterSet` is an
+  allow-list, and any allow-list narrow enough to exclude the seven would also reject names
+  Azure accepts, so no `character_constraints` is declared and a key containing one of them
+  is not reported (see
+  [`resource-definition-catalog-conformance.md#reserved-pattern-gap`](resource-definition-catalog-conformance.md#reserved-pattern-gap)).
+- **No reserved prefix.** Unlike AWS's `aws:`, Azure documents none, so no
+  `forbidden_prefixes` is declared. Tag names are case-insensitive for operations, which no
+  model field represents.
+- **Not exercised by the Azure packs yet.** The three Azure Convention Packs project no
+  tags: their artifacts leave the Azure tag keys to a later iteration (see
+  [`azure-workload-default.md#metadata-projection`](../../specification/convention-packs/azure-workload-default.md#metadata-projection)).
+  The constraints are therefore validated only for a pack that declares `tag_projections`,
+  which is how the integration tests exercise them. Defining the Azure tag keys is a
+  Convention Pack decision, not a Resource Definition one.
+- **Storage accounts** have a 128-character tag-name limit; that resource type is not in the
+  catalog, so the shared constant does not model it.
+
 ## Testing strategy
 
 - **Package boundary** —

@@ -1,5 +1,6 @@
 import type { ResourceDefinition } from "@lksnext/iac-conventions-core";
 import { deepFreeze } from "../internal/deep-freeze.js";
+import { AZURE_TAG_CONSTRAINTS } from "./tag-constraints.js";
 
 /**
  * Azure Resource Group (`Microsoft.Resources/resourceGroups`).
@@ -38,6 +39,8 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  *   Evidence: Explicit. No documented start restriction beyond the allowed character
  *   set itself, so no `starts_with` is modeled.
  * - **Placement** — regional; the deployment chooses the Azure region.
+ * - **Tags** — {@link AZURE_TAG_CONSTRAINTS} (see `./tag-constraints.ts`); the tag support
+ *   table lists `resourceGroups` as supporting tags. Evidence: Explicit.
  */
 export const AZURE_RESOURCE_GROUP: ResourceDefinition = deepFreeze({
   resource_type: "azure_resource_group",
@@ -61,4 +64,5 @@ export const AZURE_RESOURCE_GROUP: ResourceDefinition = deepFreeze({
     forbidden_suffixes: ["."],
   },
   placement_constraints: [{ statement: "regional; location chosen by the deployment" }],
+  tag_constraints: AZURE_TAG_CONSTRAINTS,
 });

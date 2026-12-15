@@ -1,5 +1,6 @@
 import type { ResourceDefinition } from "@lksnext/iac-conventions-core";
 import { deepFreeze } from "../internal/deep-freeze.js";
+import { AZURE_TAG_CONSTRAINTS } from "./tag-constraints.js";
 
 /**
  * Azure Network Security Group (`Microsoft.Network/networkSecurityGroups`).
@@ -22,6 +23,8 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  *   "Alphanumerics, underscores, periods, and hyphens. Start with alphanumeric. End
  *   with alphanumeric or underscore." Modeled identically. Evidence: Explicit.
  * - **Placement** — regional; location chosen by the deployment.
+ * - **Tags** — {@link AZURE_TAG_CONSTRAINTS} (see `./tag-constraints.ts`); the tag support
+ *   table lists `networkSecurityGroups` as supporting tags. Evidence: Explicit.
  */
 export const AZURE_NETWORK_SECURITY_GROUP: ResourceDefinition = deepFreeze({
   resource_type: "azure_network_security_group",
@@ -46,4 +49,5 @@ export const AZURE_NETWORK_SECURITY_GROUP: ResourceDefinition = deepFreeze({
     ends_with: { classes: ["ascii_letters", "ascii_digits"], literals: ["_"] },
   },
   placement_constraints: [{ statement: "regional; location chosen by the deployment" }],
+  tag_constraints: AZURE_TAG_CONSTRAINTS,
 });
