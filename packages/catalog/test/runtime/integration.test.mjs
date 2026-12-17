@@ -279,6 +279,8 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_db_security_group: "telemetry-platform-ingestion-prod-aws-db-security-group",
     aws_db_snapshot: "telemetry-platform-ingestion-prod-aws-db-snapshot",
     aws_db_snapshot_copy: "telemetry-platform-ingestion-prod-aws-db-snapshot-copy",
+    aws_db_snapshot_tenant_database:
+      "telemetry-platform-ingestion-prod-aws-db-snapshot-tenant-database",
     aws_db_subnet_group: "telemetry-platform-ingestion-prod-aws-db-subnet-group",
     aws_dsql_cluster: "telemetry-platform-ingestion-prod-aws-dsql-cluster",
     aws_dsql_stream: "telemetry-platform-ingestion-prod-aws-dsql-stream",
@@ -343,6 +345,8 @@ test("integration: aws-workload-default names every AWS resource type in the cat
       "telemetry-platform-ingestion-prod-aws-rds-cluster-automated-backup",
     aws_rds_cluster_endpoint: "telemetry-platform-ingestion-prod-aws-rds-cluster-endpoint",
     aws_rds_cluster_group: "telemetry-platform-ingestion-prod-aws-rds-cluster-group",
+    aws_rds_cluster_group_automated_backup:
+      "telemetry-platform-ingestion-prod-aws-rds-cluster-group-automated-backup",
     aws_rds_cluster_group_snapshot:
       "telemetry-platform-ingestion-prod-aws-rds-cluster-group-snapshot",
     aws_rds_cluster_instance: "telemetry-platform-ingestion-prod-aws-rds-cluster-instance",
@@ -450,6 +454,7 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_db_security_group: "telemetry-platform-ingestion-prod-dbsecurity",
     aws_db_snapshot: "telemetry-platform-ingestion-prod-snap",
     aws_db_snapshot_copy: "telemetry-platform-ingestion-prod-snapcopy",
+    aws_db_snapshot_tenant_database: "telemetry-platform-ingestion-prod-tenantsnap",
     aws_db_subnet_group: "telemetry-platform-ingestion-prod-dbsubnet",
     aws_dsql_cluster: "telemetry-platform-ingestion-prod-dsql",
     aws_dsql_stream: "telemetry-platform-ingestion-prod-dsqlstream",
@@ -503,6 +508,7 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_rds_cluster_automated_backup: "telemetry-platform-ingestion-prod-clusterbackup",
     aws_rds_cluster_endpoint: "telemetry-platform-ingestion-prod-clusterep",
     aws_rds_cluster_group: "telemetry-platform-ingestion-prod-dbgroup",
+    aws_rds_cluster_group_automated_backup: "telemetry-platform-ingestion-prod-groupbackup",
     aws_rds_cluster_group_snapshot: "telemetry-platform-ingestion-prod-groupsnap",
     aws_rds_cluster_instance: "telemetry-platform-ingestion-prod-auroradb",
     aws_rds_cluster_parameter_group: "telemetry-platform-ingestion-prod-clusterparam",
@@ -2164,6 +2170,9 @@ test("resources identified by AWS carry the generated name in a direct Name tag"
     "aws_dynamodb_table_replica",
     "aws_db_instance_automated_backup",
     "aws_rds_cluster_automated_backup",
+    "aws_rds_cluster_group_automated_backup",
+    "aws_db_snapshot_tenant_database",
+
     "aws_db_proxy_default_target_group",
     "aws_dsql_cluster",
     "aws_dsql_stream",

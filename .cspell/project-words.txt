@@ -258,3 +258,5 @@ proxyep
 proxytarget
 reserveddb
 snapcopy
+groupbackup
+tenantsnap

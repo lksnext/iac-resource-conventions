@@ -888,6 +888,7 @@ tags to project. Legacy RTMP streaming distributions are discontinued.
 | `aws_db_security_group` | `DBSecurityGroupName` | Yes | `dbsecurity` |
 | `aws_db_snapshot` | `DBSnapshotIdentifier` | Yes | `snap` |
 | `aws_db_snapshot_copy` | `TargetDBSnapshotIdentifier` | Yes | `snapcopy` |
+| `aws_db_snapshot_tenant_database` | Name tag | Yes | `tenantsnap` |
 | `aws_db_subnet_group` | `DBSubnetGroupName` | Yes | `dbsubnet` |
 | `aws_dsql_cluster` | Name tag | Yes | `dsql` |
 | `aws_dsql_stream` | Name tag | Yes | `dsqlstream` |
@@ -903,6 +904,7 @@ tags to project. Legacy RTMP streaming distributions are discontinued.
 | `aws_rds_cluster_automated_backup` | Name tag | Yes | `clusterbackup` |
 | `aws_rds_cluster_endpoint` | `DBClusterEndpointIdentifier` | Yes | `clusterep` |
 | `aws_rds_cluster_group` | `DBClusterGroupIdentifier` | Yes | `dbgroup` |
+| `aws_rds_cluster_group_automated_backup` | Name tag | Yes | `groupbackup` |
 | `aws_rds_cluster_group_snapshot` | `DBClusterGroupSnapshotIdentifier` | Yes | `groupsnap` |
 | `aws_rds_cluster_instance` | `DBInstanceIdentifier` | Yes | `auroradb` |
 | `aws_rds_cluster_parameter_group` | `DBClusterParameterGroupName` | Yes | `clusterparam` |
@@ -928,6 +930,8 @@ Use `aws_rds_cluster` for Aurora (63 characters) and `aws_rds_multi_az_cluster` 
 RDS Multi-AZ DB cluster (52 characters). Both supply the same API field.
 Read replicas use the DB instance definition. A snapshot copy names the destination.
 RDS assigns identifiers to automated backups. Use the Name tag on the backup itself.
+Oracle tenant databases in snapshots initially carry the tenant’s tags. To label a specific
+snapshot tenant database or a cluster group automated backup, apply the Name tag to its ARN.
 The default proxy target group also uses a Name tag. Aurora DSQL assigns cluster and
 stream identifiers and accepts a separate tag set on each. An Aurora data group endpoint
 name is an optional field on its parent data group.

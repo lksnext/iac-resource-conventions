@@ -154,6 +154,7 @@ abbreviations:
     aws_db_security_group: dbsecurity
     aws_db_snapshot: snap
     aws_db_snapshot_copy: snapcopy
+    aws_db_snapshot_tenant_database: tenantsnap
     aws_db_subnet_group: dbsubnet
     aws_dsql_cluster: dsql
     aws_dsql_stream: dsqlstream
@@ -206,6 +207,7 @@ abbreviations:
     aws_rds_cluster_automated_backup: clusterbackup
     aws_rds_cluster_endpoint: clusterep
     aws_rds_cluster_group: dbgroup
+    aws_rds_cluster_group_automated_backup: groupbackup
     aws_rds_cluster_group_snapshot: groupsnap
     aws_rds_cluster_instance: auroradb
     aws_rds_cluster_parameter_group: clusterparam

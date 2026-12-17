@@ -79,6 +79,7 @@ import { AWS_DB_PROXY_ENDPOINT } from "./aws/db-proxy-endpoint.js";
 import { AWS_DB_SECURITY_GROUP } from "./aws/db-security-group.js";
 import { AWS_DB_SNAPSHOT } from "./aws/db-snapshot.js";
 import { AWS_DB_SNAPSHOT_COPY } from "./aws/db-snapshot-copy.js";
+import { AWS_DB_SNAPSHOT_TENANT_DATABASE } from "./aws/db-snapshot-tenant-database.js";
 import { AWS_DB_SUBNET_GROUP } from "./aws/db-subnet-group.js";
 import { AWS_DSQL_CLUSTER } from "./aws/dsql-cluster.js";
 import { AWS_DSQL_STREAM } from "./aws/dsql-stream.js";
@@ -132,6 +133,7 @@ import { AWS_RDS_CLUSTER } from "./aws/rds-cluster.js";
 import { AWS_RDS_CLUSTER_AUTOMATED_BACKUP } from "./aws/rds-cluster-automated-backup.js";
 import { AWS_RDS_CLUSTER_ENDPOINT } from "./aws/rds-cluster-endpoint.js";
 import { AWS_RDS_CLUSTER_GROUP } from "./aws/rds-cluster-group.js";
+import { AWS_RDS_CLUSTER_GROUP_AUTOMATED_BACKUP } from "./aws/rds-cluster-group-automated-backup.js";
 import { AWS_RDS_CLUSTER_GROUP_SNAPSHOT } from "./aws/rds-cluster-group-snapshot.js";
 import { AWS_RDS_CLUSTER_INSTANCE } from "./aws/rds-cluster-instance.js";
 import { AWS_RDS_CLUSTER_PARAMETER_GROUP } from "./aws/rds-cluster-parameter-group.js";
@@ -249,6 +251,7 @@ const resourceDefinitions: Readonly<Record<ResourceType, ResourceDefinition>> = 
   [AWS_DB_SECURITY_GROUP.resource_type]: AWS_DB_SECURITY_GROUP,
   [AWS_DB_SNAPSHOT.resource_type]: AWS_DB_SNAPSHOT,
   [AWS_DB_SNAPSHOT_COPY.resource_type]: AWS_DB_SNAPSHOT_COPY,
+  [AWS_DB_SNAPSHOT_TENANT_DATABASE.resource_type]: AWS_DB_SNAPSHOT_TENANT_DATABASE,
   [AWS_DB_SUBNET_GROUP.resource_type]: AWS_DB_SUBNET_GROUP,
   [AWS_DSQL_CLUSTER.resource_type]: AWS_DSQL_CLUSTER,
   [AWS_DSQL_STREAM.resource_type]: AWS_DSQL_STREAM,
@@ -302,6 +305,7 @@ const resourceDefinitions: Readonly<Record<ResourceType, ResourceDefinition>> = 
   [AWS_RDS_CLUSTER_AUTOMATED_BACKUP.resource_type]: AWS_RDS_CLUSTER_AUTOMATED_BACKUP,
   [AWS_RDS_CLUSTER_ENDPOINT.resource_type]: AWS_RDS_CLUSTER_ENDPOINT,
   [AWS_RDS_CLUSTER_GROUP.resource_type]: AWS_RDS_CLUSTER_GROUP,
+  [AWS_RDS_CLUSTER_GROUP_AUTOMATED_BACKUP.resource_type]: AWS_RDS_CLUSTER_GROUP_AUTOMATED_BACKUP,
   [AWS_RDS_CLUSTER_GROUP_SNAPSHOT.resource_type]: AWS_RDS_CLUSTER_GROUP_SNAPSHOT,
   [AWS_RDS_CLUSTER_INSTANCE.resource_type]: AWS_RDS_CLUSTER_INSTANCE,
   [AWS_RDS_CLUSTER_PARAMETER_GROUP.resource_type]: AWS_RDS_CLUSTER_PARAMETER_GROUP,
