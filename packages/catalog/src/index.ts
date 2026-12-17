@@ -64,7 +64,30 @@ import { AWS_COGNITO_USER_GROUP } from "./aws/cognito-user-group.js";
 import { AWS_COGNITO_USER_POOL } from "./aws/cognito-user-pool.js";
 import { AWS_COGNITO_USER_POOL_CLIENT } from "./aws/cognito-user-pool-client.js";
 import { AWS_COGNITO_USER_POOL_DOMAIN } from "./aws/cognito-user-pool-domain.js";
+import { AWS_DAX_CLUSTER } from "./aws/dax-cluster.js";
+import { AWS_DAX_PARAMETER_GROUP } from "./aws/dax-parameter-group.js";
+import { AWS_DAX_SUBNET_GROUP } from "./aws/dax-subnet-group.js";
+import { AWS_DB_CLUSTER_SNAPSHOT } from "./aws/db-cluster-snapshot.js";
+import { AWS_DB_EVENT_SUBSCRIPTION } from "./aws/db-event-subscription.js";
+import { AWS_DB_INSTANCE } from "./aws/db-instance.js";
+import { AWS_DB_INSTANCE_AUTOMATED_BACKUP } from "./aws/db-instance-automated-backup.js";
+import { AWS_DB_OPTION_GROUP } from "./aws/db-option-group.js";
+import { AWS_DB_PARAMETER_GROUP } from "./aws/db-parameter-group.js";
+import { AWS_DB_PROXY } from "./aws/db-proxy.js";
+import { AWS_DB_PROXY_DEFAULT_TARGET_GROUP } from "./aws/db-proxy-default-target-group.js";
+import { AWS_DB_PROXY_ENDPOINT } from "./aws/db-proxy-endpoint.js";
+import { AWS_DB_SECURITY_GROUP } from "./aws/db-security-group.js";
+import { AWS_DB_SNAPSHOT } from "./aws/db-snapshot.js";
+import { AWS_DB_SNAPSHOT_COPY } from "./aws/db-snapshot-copy.js";
+import { AWS_DB_SUBNET_GROUP } from "./aws/db-subnet-group.js";
+import { AWS_DSQL_CLUSTER } from "./aws/dsql-cluster.js";
+import { AWS_DSQL_STREAM } from "./aws/dsql-stream.js";
+import { AWS_DYNAMODB_BACKUP } from "./aws/dynamodb-backup.js";
+import { AWS_DYNAMODB_GLOBAL_SECONDARY_INDEX } from "./aws/dynamodb-global-secondary-index.js";
+import { AWS_DYNAMODB_GLOBAL_TABLE } from "./aws/dynamodb-global-table.js";
+import { AWS_DYNAMODB_LOCAL_SECONDARY_INDEX } from "./aws/dynamodb-local-secondary-index.js";
 import { AWS_DYNAMODB_TABLE } from "./aws/dynamodb-table.js";
+import { AWS_DYNAMODB_TABLE_REPLICA } from "./aws/dynamodb-table-replica.js";
 import { AWS_ECR_REPOSITORY } from "./aws/ecr-repository.js";
 import { AWS_IAM_GROUP } from "./aws/iam-group.js";
 import { AWS_IAM_GROUP_POLICY } from "./aws/iam-group-policy.js";
@@ -102,6 +125,27 @@ import { AWS_LAMBDA_RUNTIME_VERSION } from "./aws/lambda-runtime-version.js";
 import { AWS_LAMBDA_WEB_FUNCTION } from "./aws/lambda-web-function.js";
 import { AWS_LAMBDA_WEB_FUNCTION_ENDPOINT } from "./aws/lambda-web-function-endpoint.js";
 import { AWS_LB } from "./aws/lb.js";
+import { AWS_RDS_BLUE_GREEN_DEPLOYMENT } from "./aws/rds-blue-green-deployment.js";
+import { AWS_RDS_BRANCH } from "./aws/rds-branch.js";
+import { AWS_RDS_CAPACITY_RESERVATION } from "./aws/rds-capacity-reservation.js";
+import { AWS_RDS_CLUSTER } from "./aws/rds-cluster.js";
+import { AWS_RDS_CLUSTER_AUTOMATED_BACKUP } from "./aws/rds-cluster-automated-backup.js";
+import { AWS_RDS_CLUSTER_ENDPOINT } from "./aws/rds-cluster-endpoint.js";
+import { AWS_RDS_CLUSTER_GROUP } from "./aws/rds-cluster-group.js";
+import { AWS_RDS_CLUSTER_GROUP_SNAPSHOT } from "./aws/rds-cluster-group-snapshot.js";
+import { AWS_RDS_CLUSTER_INSTANCE } from "./aws/rds-cluster-instance.js";
+import { AWS_RDS_CLUSTER_PARAMETER_GROUP } from "./aws/rds-cluster-parameter-group.js";
+import { AWS_RDS_CLUSTER_SNAPSHOT_COPY } from "./aws/rds-cluster-snapshot-copy.js";
+import { AWS_RDS_CUSTOM_DB_ENGINE_VERSION } from "./aws/rds-custom-db-engine-version.js";
+import { AWS_RDS_DATA_GROUP } from "./aws/rds-data-group.js";
+import { AWS_RDS_DATA_GROUP_ENDPOINT } from "./aws/rds-data-group-endpoint.js";
+import { AWS_RDS_EXPORT_TASK } from "./aws/rds-export-task.js";
+import { AWS_RDS_GLOBAL_CLUSTER } from "./aws/rds-global-cluster.js";
+import { AWS_RDS_INTEGRATION } from "./aws/rds-integration.js";
+import { AWS_RDS_MULTI_AZ_CLUSTER } from "./aws/rds-multi-az-cluster.js";
+import { AWS_RDS_RESERVED_INSTANCE } from "./aws/rds-reserved-instance.js";
+import { AWS_RDS_SHARD_GROUP } from "./aws/rds-shard-group.js";
+import { AWS_RDS_TENANT_DATABASE } from "./aws/rds-tenant-database.js";
 import { AWS_S3_BUCKET } from "./aws/s3-bucket.js";
 import { AWS_SECRETSMANAGER_SECRET } from "./aws/secretsmanager-secret.js";
 import { AWS_SNS_TOPIC } from "./aws/sns-topic.js";
@@ -190,7 +234,30 @@ const resourceDefinitions: Readonly<Record<ResourceType, ResourceDefinition>> = 
   [AWS_COGNITO_USER_POOL.resource_type]: AWS_COGNITO_USER_POOL,
   [AWS_COGNITO_USER_POOL_CLIENT.resource_type]: AWS_COGNITO_USER_POOL_CLIENT,
   [AWS_COGNITO_USER_POOL_DOMAIN.resource_type]: AWS_COGNITO_USER_POOL_DOMAIN,
+  [AWS_DAX_CLUSTER.resource_type]: AWS_DAX_CLUSTER,
+  [AWS_DAX_PARAMETER_GROUP.resource_type]: AWS_DAX_PARAMETER_GROUP,
+  [AWS_DAX_SUBNET_GROUP.resource_type]: AWS_DAX_SUBNET_GROUP,
+  [AWS_DB_CLUSTER_SNAPSHOT.resource_type]: AWS_DB_CLUSTER_SNAPSHOT,
+  [AWS_DB_EVENT_SUBSCRIPTION.resource_type]: AWS_DB_EVENT_SUBSCRIPTION,
+  [AWS_DB_INSTANCE.resource_type]: AWS_DB_INSTANCE,
+  [AWS_DB_INSTANCE_AUTOMATED_BACKUP.resource_type]: AWS_DB_INSTANCE_AUTOMATED_BACKUP,
+  [AWS_DB_OPTION_GROUP.resource_type]: AWS_DB_OPTION_GROUP,
+  [AWS_DB_PARAMETER_GROUP.resource_type]: AWS_DB_PARAMETER_GROUP,
+  [AWS_DB_PROXY.resource_type]: AWS_DB_PROXY,
+  [AWS_DB_PROXY_DEFAULT_TARGET_GROUP.resource_type]: AWS_DB_PROXY_DEFAULT_TARGET_GROUP,
+  [AWS_DB_PROXY_ENDPOINT.resource_type]: AWS_DB_PROXY_ENDPOINT,
+  [AWS_DB_SECURITY_GROUP.resource_type]: AWS_DB_SECURITY_GROUP,
+  [AWS_DB_SNAPSHOT.resource_type]: AWS_DB_SNAPSHOT,
+  [AWS_DB_SNAPSHOT_COPY.resource_type]: AWS_DB_SNAPSHOT_COPY,
+  [AWS_DB_SUBNET_GROUP.resource_type]: AWS_DB_SUBNET_GROUP,
+  [AWS_DSQL_CLUSTER.resource_type]: AWS_DSQL_CLUSTER,
+  [AWS_DSQL_STREAM.resource_type]: AWS_DSQL_STREAM,
+  [AWS_DYNAMODB_BACKUP.resource_type]: AWS_DYNAMODB_BACKUP,
+  [AWS_DYNAMODB_GLOBAL_SECONDARY_INDEX.resource_type]: AWS_DYNAMODB_GLOBAL_SECONDARY_INDEX,
+  [AWS_DYNAMODB_GLOBAL_TABLE.resource_type]: AWS_DYNAMODB_GLOBAL_TABLE,
+  [AWS_DYNAMODB_LOCAL_SECONDARY_INDEX.resource_type]: AWS_DYNAMODB_LOCAL_SECONDARY_INDEX,
   [AWS_DYNAMODB_TABLE.resource_type]: AWS_DYNAMODB_TABLE,
+  [AWS_DYNAMODB_TABLE_REPLICA.resource_type]: AWS_DYNAMODB_TABLE_REPLICA,
   [AWS_ECR_REPOSITORY.resource_type]: AWS_ECR_REPOSITORY,
   [AWS_IAM_GROUP.resource_type]: AWS_IAM_GROUP,
   [AWS_IAM_GROUP_POLICY.resource_type]: AWS_IAM_GROUP_POLICY,
@@ -228,6 +295,27 @@ const resourceDefinitions: Readonly<Record<ResourceType, ResourceDefinition>> = 
   [AWS_LAMBDA_WEB_FUNCTION.resource_type]: AWS_LAMBDA_WEB_FUNCTION,
   [AWS_LAMBDA_WEB_FUNCTION_ENDPOINT.resource_type]: AWS_LAMBDA_WEB_FUNCTION_ENDPOINT,
   [AWS_LB.resource_type]: AWS_LB,
+  [AWS_RDS_BLUE_GREEN_DEPLOYMENT.resource_type]: AWS_RDS_BLUE_GREEN_DEPLOYMENT,
+  [AWS_RDS_BRANCH.resource_type]: AWS_RDS_BRANCH,
+  [AWS_RDS_CAPACITY_RESERVATION.resource_type]: AWS_RDS_CAPACITY_RESERVATION,
+  [AWS_RDS_CLUSTER.resource_type]: AWS_RDS_CLUSTER,
+  [AWS_RDS_CLUSTER_AUTOMATED_BACKUP.resource_type]: AWS_RDS_CLUSTER_AUTOMATED_BACKUP,
+  [AWS_RDS_CLUSTER_ENDPOINT.resource_type]: AWS_RDS_CLUSTER_ENDPOINT,
+  [AWS_RDS_CLUSTER_GROUP.resource_type]: AWS_RDS_CLUSTER_GROUP,
+  [AWS_RDS_CLUSTER_GROUP_SNAPSHOT.resource_type]: AWS_RDS_CLUSTER_GROUP_SNAPSHOT,
+  [AWS_RDS_CLUSTER_INSTANCE.resource_type]: AWS_RDS_CLUSTER_INSTANCE,
+  [AWS_RDS_CLUSTER_PARAMETER_GROUP.resource_type]: AWS_RDS_CLUSTER_PARAMETER_GROUP,
+  [AWS_RDS_CLUSTER_SNAPSHOT_COPY.resource_type]: AWS_RDS_CLUSTER_SNAPSHOT_COPY,
+  [AWS_RDS_CUSTOM_DB_ENGINE_VERSION.resource_type]: AWS_RDS_CUSTOM_DB_ENGINE_VERSION,
+  [AWS_RDS_DATA_GROUP.resource_type]: AWS_RDS_DATA_GROUP,
+  [AWS_RDS_DATA_GROUP_ENDPOINT.resource_type]: AWS_RDS_DATA_GROUP_ENDPOINT,
+  [AWS_RDS_EXPORT_TASK.resource_type]: AWS_RDS_EXPORT_TASK,
+  [AWS_RDS_GLOBAL_CLUSTER.resource_type]: AWS_RDS_GLOBAL_CLUSTER,
+  [AWS_RDS_INTEGRATION.resource_type]: AWS_RDS_INTEGRATION,
+  [AWS_RDS_MULTI_AZ_CLUSTER.resource_type]: AWS_RDS_MULTI_AZ_CLUSTER,
+  [AWS_RDS_RESERVED_INSTANCE.resource_type]: AWS_RDS_RESERVED_INSTANCE,
+  [AWS_RDS_SHARD_GROUP.resource_type]: AWS_RDS_SHARD_GROUP,
+  [AWS_RDS_TENANT_DATABASE.resource_type]: AWS_RDS_TENANT_DATABASE,
   [AWS_S3_BUCKET.resource_type]: AWS_S3_BUCKET,
   [AWS_SECRETSMANAGER_SECRET.resource_type]: AWS_SECRETSMANAGER_SECRET,
   [AWS_SNS_TOPIC.resource_type]: AWS_SNS_TOPIC,

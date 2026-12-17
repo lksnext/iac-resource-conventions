@@ -423,6 +423,15 @@ test("malformed tag_constraints are reported", () => {
 
 test("every taggable AWS Resource Definition declares the AWS tag constraints", () => {
   const withoutTags = [
+    "aws_dax_parameter_group",
+    "aws_dax_subnet_group",
+    "aws_dynamodb_backup",
+    "aws_dynamodb_global_secondary_index",
+    "aws_dynamodb_global_table",
+    "aws_dynamodb_local_secondary_index",
+    "aws_rds_data_group_endpoint",
+    "aws_rds_export_task",
+
     "aws_cloudfront_cache_policy",
     "aws_cloudfront_field_level_encryption_profile",
     "aws_cloudfront_key_group",
@@ -466,7 +475,8 @@ test("every taggable AWS Resource Definition declares the AWS tag constraints", 
     assert.equal(tags.max_count, 50, resourceType);
     assert.equal(tags.key.max_length, 128, resourceType);
     assert.equal(tags.value.max_length, 256, resourceType);
-    assert.deepEqual(tags.key.forbidden_prefixes, ["aws:"], resourceType);
+    const prefixes = /^(aws_db_|aws_rds_)/.test(resourceType) ? ["aws:", "rds:"] : ["aws:"];
+    assert.deepEqual(tags.key.forbidden_prefixes, prefixes, resourceType);
   }
   assert.deepEqual(getResourceDefinition("aws_iam_role").tag_constraints.value.forbidden_prefixes, [
     "aws:",

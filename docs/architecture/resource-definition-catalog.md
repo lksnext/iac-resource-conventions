@@ -868,3 +868,77 @@ API routes, path parts, mappings, deployment versions, portal page titles, polic
 documents and function revisions use caller-supplied protocol or content values or
 service-assigned identifiers. They have no independent infrastructure name or direct
 tags to project. Legacy RTMP streaming distributions are discontinued.
+
+## DynamoDB, RDS and Aurora
+
+| Catalog resource type | Name destination | Direct tags | Compact |
+| --- | --- | --- | --- |
+| `aws_dax_cluster` | `ClusterName` | Yes | `dax` |
+| `aws_dax_parameter_group` | `ParameterGroupName` | No | `daxparam` |
+| `aws_dax_subnet_group` | `SubnetGroupName` | No | `daxsubnet` |
+| `aws_db_cluster_snapshot` | `DBClusterSnapshotIdentifier` | Yes | `clustersnap` |
+| `aws_db_event_subscription` | `SubscriptionName` | Yes | `dbevent` |
+| `aws_db_instance` | `DBInstanceIdentifier` | Yes | `dbi` |
+| `aws_db_instance_automated_backup` | Name tag | Yes | `autobackup` |
+| `aws_db_option_group` | `OptionGroupName` | Yes | `dboption` |
+| `aws_db_parameter_group` | `DBParameterGroupName` | Yes | `dbparam` |
+| `aws_db_proxy` | `DBProxyName` | Yes | `dbproxy` |
+| `aws_db_proxy_default_target_group` | Name tag | Yes | `proxytarget` |
+| `aws_db_proxy_endpoint` | `DBProxyEndpointName` | Yes | `proxyep` |
+| `aws_db_security_group` | `DBSecurityGroupName` | Yes | `dbsecurity` |
+| `aws_db_snapshot` | `DBSnapshotIdentifier` | Yes | `snap` |
+| `aws_db_snapshot_copy` | `TargetDBSnapshotIdentifier` | Yes | `snapcopy` |
+| `aws_db_subnet_group` | `DBSubnetGroupName` | Yes | `dbsubnet` |
+| `aws_dsql_cluster` | Name tag | Yes | `dsql` |
+| `aws_dsql_stream` | Name tag | Yes | `dsqlstream` |
+| `aws_dynamodb_backup` | `BackupName` | No | `ddbbackup` |
+| `aws_dynamodb_global_secondary_index` | `IndexName` | No | `gsi` |
+| `aws_dynamodb_global_table` | `GlobalTableName` | No | `globalddb` |
+| `aws_dynamodb_local_secondary_index` | `IndexName` | No | `lsi` |
+| `aws_dynamodb_table_replica` | Name tag | Yes | `replica` |
+| `aws_rds_blue_green_deployment` | `BlueGreenDeploymentName` | Yes | `bluegreen` |
+| `aws_rds_branch` | `BranchName` | Yes | `dbbranch` |
+| `aws_rds_capacity_reservation` | `DBCapacityReservationName` | Yes | `dbcapacity` |
+| `aws_rds_cluster` | `DBClusterIdentifier` | Yes | `aurora` |
+| `aws_rds_cluster_automated_backup` | Name tag | Yes | `clusterbackup` |
+| `aws_rds_cluster_endpoint` | `DBClusterEndpointIdentifier` | Yes | `clusterep` |
+| `aws_rds_cluster_group` | `DBClusterGroupIdentifier` | Yes | `dbgroup` |
+| `aws_rds_cluster_group_snapshot` | `DBClusterGroupSnapshotIdentifier` | Yes | `groupsnap` |
+| `aws_rds_cluster_instance` | `DBInstanceIdentifier` | Yes | `auroradb` |
+| `aws_rds_cluster_parameter_group` | `DBClusterParameterGroupName` | Yes | `clusterparam` |
+| `aws_rds_cluster_snapshot_copy` | `TargetDBClusterSnapshotIdentifier` | Yes | `clustersnapcopy` |
+| `aws_rds_custom_db_engine_version` | `EngineVersion` | Yes | `cev` |
+| `aws_rds_data_group` | `DataGroupName` | Yes | `datagroup` |
+| `aws_rds_data_group_endpoint` | `DataGroupEndpointName` | No | `dataep` |
+| `aws_rds_export_task` | `ExportTaskIdentifier` | No | `dbexport` |
+| `aws_rds_global_cluster` | `GlobalClusterIdentifier` | Yes | `globaldb` |
+| `aws_rds_integration` | `IntegrationName` | Yes | `dbintegration` |
+| `aws_rds_multi_az_cluster` | `DBClusterIdentifier` | Yes | `multiaz` |
+| `aws_rds_reserved_instance` | `ReservedDBInstanceId` | Yes | `reserveddb` |
+| `aws_rds_shard_group` | `DBShardGroupIdentifier` | Yes | `shard` |
+| `aws_rds_tenant_database` | `TenantDBName` | Yes | `pdb` |
+
+Use one DynamoDB global table name for all replica Regions. Apply table tags separately
+in each Region. Secondary indexes inherit table tags. The backup entry describes native
+on-demand DynamoDB backups. A DAX cluster projects its short service and environment.
+DynamoDB items, streams, export jobs and replication settings have no independently
+configurable infrastructure name or direct tags.
+
+Use `aws_rds_cluster` for Aurora (63 characters) and `aws_rds_multi_az_cluster` for an
+RDS Multi-AZ DB cluster (52 characters). Both supply the same API field.
+Read replicas use the DB instance definition. A snapshot copy names the destination.
+RDS assigns identifiers to automated backups. Use the Name tag on the backup itself.
+The default proxy target group also uses a Name tag. Aurora DSQL assigns cluster and
+stream identifiers and accepts a separate tag set on each. An Aurora data group endpoint
+name is an optional field on its parent data group.
+
+RDS and DAX reject consecutive hyphens in standard database identifiers. The current
+model validates their alphabet and endpoints. AWS also checks engine-specific reserved
+words, reserved group names such as `default`, and the numeric engine-version prefix for
+custom engine versions. Use the complete custom version string as the service, for
+example `19.sales_1`, or a short service such as `sales` for an Oracle tenant database.
+
+See the [DynamoDB naming rules](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.NamingRulesDataTypes.html),
+[RDS cluster API](https://docs.aws.amazon.com/AmazonRDS/latest/APIReference/API_CreateDBCluster.html),
+[RDS tag rules](https://docs.aws.amazon.com/AmazonRDS/latest/APIReference/API_Tag.html)
+and [Aurora DSQL tagging guide](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/CHAP_tagging.html).

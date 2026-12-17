@@ -211,3 +211,23 @@ export const AWS_FIREHOSE_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
   key: { ...TAG_KEY, character_constraints: FIREHOSE_TAG_CHARACTERS },
   value: { ...TAG_VALUE, character_constraints: FIREHOSE_TAG_CHARACTERS },
 });
+
+/** {@link https://docs.aws.amazon.com/AmazonRDS/latest/APIReference/API_Tag.html} */
+export const AWS_RDS_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
+  max_count: 50,
+  key: { ...TAG_KEY, forbidden_prefixes: ["aws:", "rds:"] },
+  value: { ...TAG_VALUE, min_length: 1, forbidden_prefixes: ["aws:", "rds:"] },
+});
+
+/** {@link https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_dax_Tag.html} */
+export const AWS_DAX_TAG_CONSTRAINTS: ResourceTagConstraints = AWS_IAM_TAG_CONSTRAINTS;
+
+/**
+ * {@link https://docs.aws.amazon.com/aurora-dsql/latest/userguide/CHAP_tagging.html}
+ * {@link https://docs.aws.amazon.com/aurora-dsql/latest/APIReference/API_TagResource.html}
+ */
+export const AWS_DSQL_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
+  max_count: 50,
+  key: { ...TAG_KEY, character_constraints: ASCII_TAG_CHARACTERS },
+  value: { ...TAG_VALUE, character_constraints: ASCII_TAG_CHARACTERS },
+});

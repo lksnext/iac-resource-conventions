@@ -139,7 +139,30 @@ abbreviations:
     aws_cognito_user_pool: userpool
     aws_cognito_user_pool_client: client
     aws_cognito_user_pool_domain: domain
+    aws_dax_cluster: dax
+    aws_dax_parameter_group: daxparam
+    aws_dax_subnet_group: daxsubnet
+    aws_db_cluster_snapshot: clustersnap
+    aws_db_event_subscription: dbevent
+    aws_db_instance: dbi
+    aws_db_instance_automated_backup: autobackup
+    aws_db_option_group: dboption
+    aws_db_parameter_group: dbparam
+    aws_db_proxy: dbproxy
+    aws_db_proxy_default_target_group: proxytarget
+    aws_db_proxy_endpoint: proxyep
+    aws_db_security_group: dbsecurity
+    aws_db_snapshot: snap
+    aws_db_snapshot_copy: snapcopy
+    aws_db_subnet_group: dbsubnet
+    aws_dsql_cluster: dsql
+    aws_dsql_stream: dsqlstream
+    aws_dynamodb_backup: ddbbackup
+    aws_dynamodb_global_secondary_index: gsi
+    aws_dynamodb_global_table: globalddb
+    aws_dynamodb_local_secondary_index: lsi
     aws_dynamodb_table: ddb
+    aws_dynamodb_table_replica: replica
     aws_iam_group: iamgroup
     aws_iam_group_policy: grouppolicy
     aws_iam_instance_profile: profile
@@ -176,6 +199,27 @@ abbreviations:
     aws_lambda_web_function: webfn
     aws_lambda_web_function_endpoint: webep
     aws_lb: lb
+    aws_rds_blue_green_deployment: bluegreen
+    aws_rds_branch: dbbranch
+    aws_rds_capacity_reservation: dbcapacity
+    aws_rds_cluster: aurora
+    aws_rds_cluster_automated_backup: clusterbackup
+    aws_rds_cluster_endpoint: clusterep
+    aws_rds_cluster_group: dbgroup
+    aws_rds_cluster_group_snapshot: groupsnap
+    aws_rds_cluster_instance: auroradb
+    aws_rds_cluster_parameter_group: clusterparam
+    aws_rds_cluster_snapshot_copy: clustersnapcopy
+    aws_rds_custom_db_engine_version: cev
+    aws_rds_data_group: datagroup
+    aws_rds_data_group_endpoint: dataep
+    aws_rds_export_task: dbexport
+    aws_rds_global_cluster: globaldb
+    aws_rds_integration: dbintegration
+    aws_rds_multi_az_cluster: multiaz
+    aws_rds_reserved_instance: reserveddb
+    aws_rds_shard_group: shard
+    aws_rds_tenant_database: pdb
     aws_s3_bucket: s3
     aws_secretsmanager_secret: secret
     aws_sns_topic: sns
@@ -323,3 +367,13 @@ separator and removes `_` and `-` from components to generate an alphanumeric mo
 The remaining characters are subject to validation. For `aws_apigatewayv2_stage`, use the
 same environment and optional instance projection as `aws_api_gateway_stage` (for example
 `prod-blue`). The caller selects the AWS-managed `$default` stage explicitly.
+
+## Database resource names
+
+For a DAX cluster, join the service, environment and optional instance with hyphens.
+This projection fits short workload identities within the 20-character cluster limit.
+For an Oracle tenant database or an Aurora PostgreSQL data group, use the service
+alone as the database name. Supply a short alphanumeric service beginning with a letter.
+For an RDS custom engine version, use the service alone and preserve underscores.
+Supply the complete engine version, including its engine-specific numeric prefix.
+All four overrides require `functional.service`.

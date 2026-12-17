@@ -212,3 +212,13 @@ separator and removes `_` and `-` from components to generate an alphanumeric mo
 The remaining characters are subject to validation. For `aws_apigatewayv2_stage`, use the
 same environment and optional instance projection as `aws_api_gateway_stage` (for example
 `prod-blue`). The caller selects the AWS-managed `$default` stage explicitly.
+
+## Database resource names
+
+For a DAX cluster, join the service, environment and optional instance with hyphens.
+This projection fits short workload identities within the 20-character cluster limit.
+For an Oracle tenant database or an Aurora PostgreSQL data group, use the service
+alone as the database name. Supply a short alphanumeric service beginning with a letter.
+For an RDS custom engine version, use the service alone and preserve underscores.
+Supply the complete engine version, including its engine-specific numeric prefix.
+All four overrides require `functional.service`.
