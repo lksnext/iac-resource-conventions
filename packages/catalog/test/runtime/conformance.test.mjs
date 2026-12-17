@@ -432,6 +432,8 @@ test("every taggable AWS Resource Definition declares the AWS tag constraints", 
     "aws_iam_group_policy",
     "aws_iam_role_policy",
     "aws_iam_user_policy",
+    "aws_identitystore_user",
+    "aws_identitystore_group",
     "aws_kms_alias",
   ];
   for (const resourceType of withoutTags) {

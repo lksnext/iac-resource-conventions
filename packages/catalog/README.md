@@ -186,3 +186,6 @@ npm run build --workspace=@lksnext/iac-conventions-catalog
 npm run typecheck --workspace=@lksnext/iac-conventions-catalog
 npm run test --workspace=@lksnext/iac-conventions-catalog
 ```
+
+For IAM Identity Center types and name field mappings, see the
+[Identity Center catalog coverage](../../docs/architecture/resource-definition-catalog.md#iam-identity-center).

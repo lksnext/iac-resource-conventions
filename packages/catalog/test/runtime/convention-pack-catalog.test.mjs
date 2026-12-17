@@ -437,6 +437,8 @@ test("aws-workload-compact: abbreviations match the artifact's Naming projection
       aws_iam_user: "user",
       aws_iam_user_policy: "userpolicy",
       aws_iam_virtual_mfa_device: "mfa",
+      aws_identitystore_group: "idgroup",
+      aws_identitystore_user: "iduser",
       aws_kinesis_firehose_delivery_stream: "firehose",
       aws_kinesis_stream: "kinesis",
       aws_kinesisanalyticsv2_application: "flink",
@@ -450,6 +452,10 @@ test("aws-workload-compact: abbreviations match the artifact's Naming projection
       aws_sns_topic: "sns",
       aws_sqs_queue: "sqs",
       aws_ssm_parameter: "param",
+      aws_sso_instance: "sso",
+      aws_ssoadmin_application: "ssoapp",
+      aws_ssoadmin_permission_set: "pset",
+      aws_ssoadmin_trusted_token_issuer: "issuer",
     },
   });
   assert.equal(Object.keys(locations).length, 38);

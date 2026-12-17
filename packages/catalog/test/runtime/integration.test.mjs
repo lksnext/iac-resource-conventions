@@ -108,6 +108,7 @@ test("integration: a catalog-looked-up ConventionPack and ResourceDefinition can
 
 /** Resource types whose limit the fixture's system and service exceed, per Convention Pack. */
 const TOO_LONG_FOR_FIXTURE = {
+  aws_ssoadmin_permission_set: ["aws-workload-default", "aws-workload-compact"],
   aws_lb: ["aws-workload-default", "aws-workload-compact"],
   aws_cloudfront_origin_access_control: ["aws-workload-default"],
   aws_kinesis_firehose_delivery_stream: ["aws-workload-default"],
@@ -219,6 +220,8 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_iam_user: "telemetry-platform-ingestion-prod-aws-iam-user",
     aws_iam_user_policy: "telemetry-platform-ingestion-prod-aws-iam-user-policy",
     aws_iam_virtual_mfa_device: "telemetry-platform-ingestion-prod-aws-iam-virtual-mfa-device",
+    aws_identitystore_group: "telemetry-platform-ingestion-prod-aws-identitystore-group",
+    aws_identitystore_user: "telemetry-platform-ingestion-prod-aws-identitystore-user",
     aws_kinesis_firehose_delivery_stream:
       "telemetry-platform-ingestion-prod-aws-kinesis-firehose-delivery-stream",
     aws_kinesis_stream: "telemetry-platform-ingestion-prod-aws-kinesis-stream",
@@ -234,6 +237,11 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_sns_topic: "telemetry-platform-ingestion-prod-aws-sns-topic",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-aws-sqs-queue",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
+    aws_sso_instance: "telemetry-platform-ingestion-prod-aws-sso-instance",
+    aws_ssoadmin_application: "telemetry-platform-ingestion-prod-aws-ssoadmin-application",
+    aws_ssoadmin_permission_set: "telemetry-platform-ingestion-prod-aws-ssoadmin-permission-set",
+    aws_ssoadmin_trusted_token_issuer:
+      "telemetry-platform-ingestion-prod-aws-ssoadmin-trusted-token-issuer",
   };
   const awsTypes = listResourceTypes().filter((type) => type.startsWith("aws_"));
   assert.deepEqual(awsTypes, Object.keys(expected), "update this table for new AWS types");
@@ -280,6 +288,8 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_iam_user: "telemetry-platform-ingestion-prod-user",
     aws_iam_user_policy: "telemetry-platform-ingestion-prod-userpolicy",
     aws_iam_virtual_mfa_device: "telemetry-platform-ingestion-prod-mfa",
+    aws_identitystore_group: "telemetry-platform-ingestion-prod-idgroup",
+    aws_identitystore_user: "telemetry-platform-ingestion-prod-iduser",
     aws_kinesis_firehose_delivery_stream: "telemetry-platform-ingestion-prod-firehose",
     aws_kinesis_stream: "telemetry-platform-ingestion-prod-kinesis",
     aws_kinesisanalyticsv2_application: "telemetry-platform-ingestion-prod-flink",
@@ -293,6 +303,10 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_sns_topic: "telemetry-platform-ingestion-prod-sns",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-sqs",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
+    aws_sso_instance: "telemetry-platform-ingestion-prod-sso",
+    aws_ssoadmin_application: "telemetry-platform-ingestion-prod-ssoapp",
+    aws_ssoadmin_permission_set: "telemetry-platform-ingestion-prod-pset",
+    aws_ssoadmin_trusted_token_issuer: "telemetry-platform-ingestion-prod-issuer",
   };
   const awsTypes = listResourceTypes().filter((type) => type.startsWith("aws_"));
   assert.deepEqual(awsTypes, Object.keys(expected), "update this table for new AWS types");
@@ -1894,4 +1908,29 @@ test("integration: the Azure packs project a subnet's tags too, since the model 
   assert.equal(getResourceDefinition("azure_subnet").tag_constraints, undefined);
   assert.equal(subnet.validation.valid, true);
   assert.equal(subnet.outputs.metadata.tags.owner, "platform-team");
+});
+
+test("IAM Identity Center enforces the name length for each API field", () => {
+  assertEnforcesLiteralMaxLength("aws_identitystore_group", 1024);
+  assertEnforcesLiteralMaxLength("aws_identitystore_user", 128);
+  assertEnforcesLiteralMaxLength("aws_sso_instance", 255);
+  assertEnforcesLiteralMaxLength("aws_ssoadmin_application", 100);
+  assertEnforcesLiteralMaxLength("aws_ssoadmin_permission_set", 32);
+  assertEnforcesLiteralMaxLength("aws_ssoadmin_trusted_token_issuer", 255);
+});
+
+test("IAM Identity Center distinguishes application names from restricted administrative names", () => {
+  const name = "Finance / Reports";
+  assert.equal(evaluateLiteralName("aws_ssoadmin_application", name).validation.valid, true);
+  for (const resourceType of [
+    "aws_sso_instance",
+    "aws_ssoadmin_permission_set",
+    "aws_ssoadmin_trusted_token_issuer",
+  ]) {
+    assert.equal(evaluateLiteralName(resourceType, "Finance_2+Ops").validation.valid, true);
+    assert.equal(evaluateLiteralName(resourceType, name).validation.valid, false);
+  }
+  assert.deepEqual(failureCodes(evaluateTagged("aws_ssoadmin_application", { owner: "team#1" })), [
+    "tag-value-character",
+  ]);
 });

@@ -101,7 +101,7 @@ export const AWS_DYNAMODB_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
   },
 });
 
-const COGNITO_TAG_CHARACTERS = {
+const ASCII_TAG_CHARACTERS = {
   classes: ["ascii_letters", "ascii_digits"],
   literals: [" ", "_", ".", ":", "/", "=", "+", "-", "@"],
 } as const;
@@ -121,8 +121,20 @@ const COGNITO_TAG_CHARACTERS = {
  */
 export const AWS_COGNITO_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
   max_count: 50,
-  key: { ...TAG_KEY, character_constraints: COGNITO_TAG_CHARACTERS },
-  value: { ...TAG_VALUE, character_constraints: COGNITO_TAG_CHARACTERS },
+  key: { ...TAG_KEY, character_constraints: ASCII_TAG_CHARACTERS },
+  value: { ...TAG_VALUE, character_constraints: ASCII_TAG_CHARACTERS },
+});
+
+/**
+ * IAM Identity Center has the same ASCII tag restrictions as Cognito.
+ * The service quota is 50 user tags per resource, even though create requests
+ * accept up to 75 entries. See the Identity Center user guide:
+ * {@link https://docs.aws.amazon.com/singlesignon/latest/userguide/tagging.html#tagging-restrictions}
+ */
+export const AWS_IDENTITY_CENTER_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
+  max_count: 50,
+  key: { ...TAG_KEY, character_constraints: ASCII_TAG_CHARACTERS },
+  value: { ...TAG_VALUE, character_constraints: ASCII_TAG_CHARACTERS },
 });
 
 /**

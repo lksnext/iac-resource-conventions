@@ -47,6 +47,8 @@ import { AWS_IAM_SERVER_CERTIFICATE } from "./aws/iam-server-certificate.js";
 import { AWS_IAM_USER } from "./aws/iam-user.js";
 import { AWS_IAM_USER_POLICY } from "./aws/iam-user-policy.js";
 import { AWS_IAM_VIRTUAL_MFA_DEVICE } from "./aws/iam-virtual-mfa-device.js";
+import { AWS_IDENTITYSTORE_GROUP } from "./aws/identitystore-group.js";
+import { AWS_IDENTITYSTORE_USER } from "./aws/identitystore-user.js";
 import { AWS_KINESIS_FIREHOSE_DELIVERY_STREAM } from "./aws/kinesis-firehose-delivery-stream.js";
 import { AWS_KINESIS_STREAM } from "./aws/kinesis-stream.js";
 import { AWS_KINESISANALYTICSV2_APPLICATION } from "./aws/kinesisanalyticsv2-application.js";
@@ -60,6 +62,10 @@ import { AWS_SECRETSMANAGER_SECRET } from "./aws/secretsmanager-secret.js";
 import { AWS_SNS_TOPIC } from "./aws/sns-topic.js";
 import { AWS_SQS_QUEUE } from "./aws/sqs-queue.js";
 import { AWS_SSM_PARAMETER } from "./aws/ssm-parameter.js";
+import { AWS_SSO_INSTANCE } from "./aws/sso-instance.js";
+import { AWS_SSOADMIN_APPLICATION } from "./aws/ssoadmin-application.js";
+import { AWS_SSOADMIN_PERMISSION_SET } from "./aws/ssoadmin-permission-set.js";
+import { AWS_SSOADMIN_TRUSTED_TOKEN_ISSUER } from "./aws/ssoadmin-trusted-token-issuer.js";
 import { AZURE_COMPUTE_GALLERY } from "./azure/compute-gallery.js";
 import { AZURE_KEY_VAULT } from "./azure/key-vault.js";
 import { AZURE_LINUX_VIRTUAL_MACHINE } from "./azure/linux-virtual-machine.js";
@@ -120,6 +126,8 @@ const resourceDefinitions: Readonly<Record<ResourceType, ResourceDefinition>> = 
   [AWS_IAM_USER.resource_type]: AWS_IAM_USER,
   [AWS_IAM_USER_POLICY.resource_type]: AWS_IAM_USER_POLICY,
   [AWS_IAM_VIRTUAL_MFA_DEVICE.resource_type]: AWS_IAM_VIRTUAL_MFA_DEVICE,
+  [AWS_IDENTITYSTORE_GROUP.resource_type]: AWS_IDENTITYSTORE_GROUP,
+  [AWS_IDENTITYSTORE_USER.resource_type]: AWS_IDENTITYSTORE_USER,
   [AWS_KINESIS_FIREHOSE_DELIVERY_STREAM.resource_type]: AWS_KINESIS_FIREHOSE_DELIVERY_STREAM,
   [AWS_KINESIS_STREAM.resource_type]: AWS_KINESIS_STREAM,
   [AWS_KINESISANALYTICSV2_APPLICATION.resource_type]: AWS_KINESISANALYTICSV2_APPLICATION,
@@ -133,6 +141,10 @@ const resourceDefinitions: Readonly<Record<ResourceType, ResourceDefinition>> = 
   [AWS_SNS_TOPIC.resource_type]: AWS_SNS_TOPIC,
   [AWS_SQS_QUEUE.resource_type]: AWS_SQS_QUEUE,
   [AWS_SSM_PARAMETER.resource_type]: AWS_SSM_PARAMETER,
+  [AWS_SSO_INSTANCE.resource_type]: AWS_SSO_INSTANCE,
+  [AWS_SSOADMIN_APPLICATION.resource_type]: AWS_SSOADMIN_APPLICATION,
+  [AWS_SSOADMIN_PERMISSION_SET.resource_type]: AWS_SSOADMIN_PERMISSION_SET,
+  [AWS_SSOADMIN_TRUSTED_TOKEN_ISSUER.resource_type]: AWS_SSOADMIN_TRUSTED_TOKEN_ISSUER,
   [AZURE_COMPUTE_GALLERY.resource_type]: AZURE_COMPUTE_GALLERY,
   [AZURE_KEY_VAULT.resource_type]: AZURE_KEY_VAULT,
   [AZURE_LINUX_VIRTUAL_MACHINE.resource_type]: AZURE_LINUX_VIRTUAL_MACHINE,

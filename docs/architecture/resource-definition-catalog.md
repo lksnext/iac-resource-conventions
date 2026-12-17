@@ -774,3 +774,27 @@ which this validator does not replace.
 
 See [`IMPLEMENTATION.md`](../../IMPLEMENTATION.md#milestones)
 for the full milestone roadmap.
+
+## IAM Identity Center
+
+The catalog covers the four named IAM Identity Center administration resources and the
+two named directory objects. The [release notes](../release-notes/v0.1.0-alpha.6.md)
+list their canonical identifiers, API name fields and length limits.
+
+The canonical `aws_sso_instance` represents an account instance created through
+[CreateInstance](https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_CreateInstance.html).
+Terraform exposes this resource through the AWS Cloud Control provider as
+[`awscc_sso_instance`](https://registry.terraform.io/providers/hashicorp/awscc/latest/docs/resources/sso_instance).
+For customer-managed OAuth applications, permission sets and trusted token issuers, use the
+`name` argument of the corresponding `aws_ssoadmin_*` resource. These resources and the
+instance support tags under the [service limits](https://docs.aws.amazon.com/singlesignon/latest/userguide/tagging.html).
+
+Identity Store group names map to `display_name` and user login names map to `user_name`.
+Their APIs accept no tags. The evaluator checks their name lengths. The full Unicode
+character sets and the exact reserved names `Administrator` and `AWSAdministrators`
+are documented service constraints outside the current validation vocabulary.
+
+Account and application assignments, group memberships, policy attachments, permissions
+boundaries, inline policies, application scopes and grants, access control attributes
+and Region configuration refer to existing objects or protocol values. They have no
+independent resource name or user tags for these conventions to generate.

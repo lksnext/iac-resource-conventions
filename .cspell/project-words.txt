@@ -185,3 +185,12 @@ ftoa
 
 # Dependabot package-ecosystem name for Go modules (.github/dependabot.yml)
 gomod
+
+# IAM Identity Center resource identifiers and compact pack abbreviations
+awscc
+identitystore
+ssoadmin
+idgroup
+iduser
+ssoapp
+pset
