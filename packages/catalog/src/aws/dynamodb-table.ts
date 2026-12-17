@@ -1,5 +1,6 @@
 import type { ResourceDefinition } from "@lksnext/iac-conventions-core";
 import { deepFreeze } from "../internal/deep-freeze.js";
+import { DYNAMODB_NAME } from "./database-name-constraints.js";
 import { AWS_DYNAMODB_TAG_CONSTRAINTS } from "./tag-constraints.js";
 
 /**
@@ -38,16 +39,7 @@ export const AWS_DYNAMODB_TABLE: ResourceDefinition = deepFreeze({
     uniqueness_scope: "account, region",
     global: false,
   },
-  rendering_constraints: {
-    min_length: 3,
-    max_length: 255,
-    length_unit: "code_points",
-    allowed_characters_description: "letters, digits, underscores, hyphens, and periods only",
-    character_constraints: {
-      classes: ["ascii_letters", "ascii_digits"],
-      literals: ["_", "-", "."],
-    },
-  },
+  rendering_constraints: DYNAMODB_NAME,
   placement_constraints: [{ statement: "regional; location chosen by the deployment" }],
   tag_constraints: AWS_DYNAMODB_TAG_CONSTRAINTS,
 });

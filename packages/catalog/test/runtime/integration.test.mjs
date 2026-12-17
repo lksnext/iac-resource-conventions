@@ -108,6 +108,12 @@ test("integration: a catalog-looked-up ConventionPack and ResourceDefinition can
 
 /** Resource types whose limit the fixture's system and service exceed, per Convention Pack. */
 const TOO_LONG_FOR_FIXTURE = {
+  aws_rds_blue_green_deployment: ["aws-workload-default"],
+  aws_rds_multi_az_cluster: ["aws-workload-default"],
+
+  aws_cloudfront_connection_function: ["aws-workload-default"],
+
+  aws_ssoadmin_permission_set: ["aws-workload-default", "aws-workload-compact"],
   aws_lb: ["aws-workload-default", "aws-workload-compact"],
   aws_cloudfront_origin_access_control: ["aws-workload-default"],
   aws_kinesis_firehose_delivery_stream: ["aws-workload-default"],
@@ -132,7 +138,12 @@ function fixtureContext(resourceType) {
   };
 }
 
-function evaluateDefault(resourceType, service = "ingestion") {
+const databaseService = {
+  aws_rds_tenant_database: "sales",
+  aws_rds_custom_db_engine_version: "19.sales_1",
+};
+
+function evaluateDefault(resourceType, service = databaseService[resourceType] ?? "ingestion") {
   return evaluate({
     naming_request: {
       convention: "aws-workload-default",
@@ -145,7 +156,7 @@ function evaluateDefault(resourceType, service = "ingestion") {
   });
 }
 
-function evaluateCompact(resourceType, service = "ingestion") {
+function evaluateCompact(resourceType, service = databaseService[resourceType] ?? "ingestion") {
   return evaluate({
     naming_request: {
       convention: "aws-workload-compact",
@@ -190,13 +201,60 @@ function assertEnforcesMaxLength(resourceType, limit) {
 test("integration: aws-workload-default names every AWS resource type in the catalog", () => {
   const expected = {
     aws_acm_certificate: "telemetry-platform-ingestion-prod-aws-acm-certificate",
+    aws_api_gateway_api_key: "telemetry-platform-ingestion-prod-aws-api-gateway-api-key",
     aws_api_gateway_authorizer: "telemetry-platform-ingestion-prod-aws-api-gateway-authorizer",
+    aws_api_gateway_client_certificate:
+      "telemetry-platform-ingestion-prod-aws-api-gateway-client-certificate",
+    aws_api_gateway_domain_name: "telemetry-platform-ingestion-prod-aws-api-gateway-domain-name",
+    aws_api_gateway_domain_name_access_association:
+      "telemetry-platform-ingestion-prod-aws-api-gateway-domain-name-access-association",
+    // cspell:disable-next-line -- the API model name has no separators.
+    aws_api_gateway_model: "telemetryplatformingestionprodawsapigatewaymodel",
+    aws_api_gateway_request_validator:
+      "telemetry-platform-ingestion-prod-aws-api-gateway-request-validator",
     aws_api_gateway_rest_api: "telemetry-platform-ingestion-prod-aws-api-gateway-rest-api",
     aws_api_gateway_stage: "prod",
+    aws_api_gateway_usage_plan: "telemetry-platform-ingestion-prod-aws-api-gateway-usage-plan",
+    aws_api_gateway_vpc_link: "telemetry-platform-ingestion-prod-aws-api-gateway-vpc-link",
     aws_apigatewayv2_api: "telemetry-platform-ingestion-prod-aws-apigatewayv2-api",
+    aws_apigatewayv2_authorizer: "telemetry-platform-ingestion-prod-aws-apigatewayv2-authorizer",
+    aws_apigatewayv2_domain_name: "telemetry-platform-ingestion-prod-aws-apigatewayv2-domain-name",
+    // cspell:disable-next-line -- the API model name has no separators.
+    aws_apigatewayv2_model: "telemetryplatformingestionprodawsapigatewayv2model",
+    aws_apigatewayv2_portal: "telemetry-platform-ingestion-prod-aws-apigatewayv2-portal",
+    aws_apigatewayv2_portal_product:
+      "telemetry-platform-ingestion-prod-aws-apigatewayv2-portal-product",
+    aws_apigatewayv2_stage: "prod",
+    aws_apigatewayv2_vpc_link: "telemetry-platform-ingestion-prod-aws-apigatewayv2-vpc-link",
+    aws_cloudfront_anycast_ip_list:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-anycast-ip-list",
+    aws_cloudfront_cache_policy: "telemetry-platform-ingestion-prod-aws-cloudfront-cache-policy",
+    aws_cloudfront_connection_function:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-connection-function",
+    aws_cloudfront_connection_group:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-connection-group",
     aws_cloudfront_distribution: "telemetry-platform-ingestion-prod-aws-cloudfront-distribution",
+    aws_cloudfront_distribution_tenant:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-distribution-tenant",
+    aws_cloudfront_field_level_encryption_profile:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-field-level-encryption-profile",
+    aws_cloudfront_function: "telemetry-platform-ingestion-prod-aws-cloudfront-function",
+    aws_cloudfront_key_group: "telemetry-platform-ingestion-prod-aws-cloudfront-key-group",
+    aws_cloudfront_key_value_store:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-key-value-store",
+    aws_cloudfront_multitenant_distribution:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-multitenant-distribution",
     aws_cloudfront_origin_access_control:
       "telemetry-platform-ingestion-prod-aws-cloudfront-origin-access-control",
+    aws_cloudfront_origin_request_policy:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-origin-request-policy",
+    aws_cloudfront_public_key: "telemetry-platform-ingestion-prod-aws-cloudfront-public-key",
+    aws_cloudfront_realtime_log_config:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-realtime-log-config",
+    aws_cloudfront_response_headers_policy:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-response-headers-policy",
+    aws_cloudfront_trust_store: "telemetry-platform-ingestion-prod-aws-cloudfront-trust-store",
+    aws_cloudfront_vpc_origin: "telemetry-platform-ingestion-prod-aws-cloudfront-vpc-origin",
     aws_cloudwatch_log_group: "telemetry-platform-ingestion-prod-aws-cloudwatch-log-group",
     aws_cloudwatch_metric_alarm: "telemetry-platform-ingestion-prod-aws-cloudwatch-metric-alarm",
     aws_cognito_identity_pool: "telemetry-platform-ingestion-prod-aws-cognito-identity-pool",
@@ -204,7 +262,36 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_cognito_user_pool: "telemetry-platform-ingestion-prod-aws-cognito-user-pool",
     aws_cognito_user_pool_client: "telemetry-platform-ingestion-prod-aws-cognito-user-pool-client",
     aws_cognito_user_pool_domain: "telemetry-platform-ingestion-prod",
+    aws_dax_cluster: "ingestion-prod",
+    aws_dax_parameter_group: "telemetry-platform-ingestion-prod-aws-dax-parameter-group",
+    aws_dax_subnet_group: "telemetry-platform-ingestion-prod-aws-dax-subnet-group",
+    aws_db_cluster_snapshot: "telemetry-platform-ingestion-prod-aws-db-cluster-snapshot",
+    aws_db_event_subscription: "telemetry-platform-ingestion-prod-aws-db-event-subscription",
+    aws_db_instance: "telemetry-platform-ingestion-prod-aws-db-instance",
+    aws_db_instance_automated_backup:
+      "telemetry-platform-ingestion-prod-aws-db-instance-automated-backup",
+    aws_db_option_group: "telemetry-platform-ingestion-prod-aws-db-option-group",
+    aws_db_parameter_group: "telemetry-platform-ingestion-prod-aws-db-parameter-group",
+    aws_db_proxy: "telemetry-platform-ingestion-prod-aws-db-proxy",
+    aws_db_proxy_default_target_group:
+      "telemetry-platform-ingestion-prod-aws-db-proxy-default-target-group",
+    aws_db_proxy_endpoint: "telemetry-platform-ingestion-prod-aws-db-proxy-endpoint",
+    aws_db_security_group: "telemetry-platform-ingestion-prod-aws-db-security-group",
+    aws_db_snapshot: "telemetry-platform-ingestion-prod-aws-db-snapshot",
+    aws_db_snapshot_copy: "telemetry-platform-ingestion-prod-aws-db-snapshot-copy",
+    aws_db_snapshot_tenant_database:
+      "telemetry-platform-ingestion-prod-aws-db-snapshot-tenant-database",
+    aws_db_subnet_group: "telemetry-platform-ingestion-prod-aws-db-subnet-group",
+    aws_dsql_cluster: "telemetry-platform-ingestion-prod-aws-dsql-cluster",
+    aws_dsql_stream: "telemetry-platform-ingestion-prod-aws-dsql-stream",
+    aws_dynamodb_backup: "telemetry-platform-ingestion-prod-aws-dynamodb-backup",
+    aws_dynamodb_global_secondary_index:
+      "telemetry-platform-ingestion-prod-aws-dynamodb-global-secondary-index",
+    aws_dynamodb_global_table: "telemetry-platform-ingestion-prod-aws-dynamodb-global-table",
+    aws_dynamodb_local_secondary_index:
+      "telemetry-platform-ingestion-prod-aws-dynamodb-local-secondary-index",
     aws_dynamodb_table: "telemetry-platform-ingestion-prod-aws-dynamodb-table",
+    aws_dynamodb_table_replica: "telemetry-platform-ingestion-prod-aws-dynamodb-table-replica",
     aws_ecr_repository: "telemetry-platform/ingestion",
     aws_iam_group: "telemetry-platform-ingestion-prod-aws-iam-group",
     aws_iam_group_policy: "telemetry-platform-ingestion-prod-aws-iam-group-policy",
@@ -219,6 +306,8 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_iam_user: "telemetry-platform-ingestion-prod-aws-iam-user",
     aws_iam_user_policy: "telemetry-platform-ingestion-prod-aws-iam-user-policy",
     aws_iam_virtual_mfa_device: "telemetry-platform-ingestion-prod-aws-iam-virtual-mfa-device",
+    aws_identitystore_group: "telemetry-platform-ingestion-prod-aws-identitystore-group",
+    aws_identitystore_user: "telemetry-platform-ingestion-prod-aws-identitystore-user",
     aws_kinesis_firehose_delivery_stream:
       "telemetry-platform-ingestion-prod-aws-kinesis-firehose-delivery-stream",
     aws_kinesis_stream: "telemetry-platform-ingestion-prod-aws-kinesis-stream",
@@ -226,14 +315,65 @@ test("integration: aws-workload-default names every AWS resource type in the cat
       "telemetry-platform-ingestion-prod-aws-kinesisanalyticsv2-application",
     aws_kms_alias: "alias/telemetry-platform-ingestion-prod",
     aws_kms_key: "telemetry-platform-ingestion-prod-aws-kms-key",
+    aws_lambda_alias: "telemetry-platform-ingestion-prod-aws-lambda-alias",
+    aws_lambda_capacity_provider: "telemetry-platform-ingestion-prod-aws-lambda-capacity-provider",
+    aws_lambda_code_signing_config:
+      "telemetry-platform-ingestion-prod-aws-lambda-code-signing-config",
+    aws_lambda_event_source_mapping:
+      "telemetry-platform-ingestion-prod-aws-lambda-event-source-mapping",
     aws_lambda_function: "telemetry-platform-ingestion-prod-aws-lambda-function",
+    aws_lambda_layer: "telemetry-platform-ingestion-prod-aws-lambda-layer",
     aws_lambda_layer_version: "telemetry-platform-ingestion-prod-aws-lambda-layer-version",
+    aws_lambda_layer_version_permission:
+      "telemetry-platform-ingestion-prod-aws-lambda-layer-version-permission",
+    aws_lambda_microvm_image: "telemetry-platform-ingestion-prod-aws-lambda-microvm-image",
+    aws_lambda_network_connector: "telemetry-platform-ingestion-prod-aws-lambda-network-connector",
+    aws_lambda_permission: "telemetry-platform-ingestion-prod-aws-lambda-permission",
+    aws_lambda_runtime: "telemetry-platform-ingestion-prod-aws-lambda-runtime",
+    aws_lambda_runtime_alias: "telemetry-platform-ingestion-prod-aws-lambda-runtime-alias",
+    aws_lambda_runtime_version: "telemetry-platform-ingestion-prod-aws-lambda-runtime-version",
+    aws_lambda_web_function: "telemetry-platform-ingestion-prod-aws-lambda-web-function",
+    aws_lambda_web_function_endpoint:
+      "telemetry-platform-ingestion-prod-aws-lambda-web-function-endpoint",
     aws_lb: "telemetry-platform-ingestion-prod-aws-lb",
+    aws_rds_blue_green_deployment:
+      "telemetry-platform-ingestion-prod-aws-rds-blue-green-deployment",
+    aws_rds_branch: "telemetry-platform-ingestion-prod-aws-rds-branch",
+    aws_rds_capacity_reservation: "telemetry-platform-ingestion-prod-aws-rds-capacity-reservation",
+    aws_rds_cluster: "telemetry-platform-ingestion-prod-aws-rds-cluster",
+    aws_rds_cluster_automated_backup:
+      "telemetry-platform-ingestion-prod-aws-rds-cluster-automated-backup",
+    aws_rds_cluster_endpoint: "telemetry-platform-ingestion-prod-aws-rds-cluster-endpoint",
+    aws_rds_cluster_group: "telemetry-platform-ingestion-prod-aws-rds-cluster-group",
+    aws_rds_cluster_group_automated_backup:
+      "telemetry-platform-ingestion-prod-aws-rds-cluster-group-automated-backup",
+    aws_rds_cluster_group_snapshot:
+      "telemetry-platform-ingestion-prod-aws-rds-cluster-group-snapshot",
+    aws_rds_cluster_instance: "telemetry-platform-ingestion-prod-aws-rds-cluster-instance",
+    aws_rds_cluster_parameter_group:
+      "telemetry-platform-ingestion-prod-aws-rds-cluster-parameter-group",
+    aws_rds_cluster_snapshot_copy:
+      "telemetry-platform-ingestion-prod-aws-rds-cluster-snapshot-copy",
+    aws_rds_custom_db_engine_version: "19.sales_1",
+    aws_rds_data_group: "ingestion",
+    aws_rds_data_group_endpoint: "telemetry-platform-ingestion-prod-aws-rds-data-group-endpoint",
+    aws_rds_export_task: "telemetry-platform-ingestion-prod-aws-rds-export-task",
+    aws_rds_global_cluster: "telemetry-platform-ingestion-prod-aws-rds-global-cluster",
+    aws_rds_integration: "telemetry-platform-ingestion-prod-aws-rds-integration",
+    aws_rds_multi_az_cluster: "telemetry-platform-ingestion-prod-aws-rds-multi-az-cluster",
+    aws_rds_reserved_instance: "telemetry-platform-ingestion-prod-aws-rds-reserved-instance",
+    aws_rds_shard_group: "telemetry-platform-ingestion-prod-aws-rds-shard-group",
+    aws_rds_tenant_database: "sales",
     aws_s3_bucket: FIXTURE_BUCKET_NAME,
     aws_secretsmanager_secret: "telemetry-platform/prod/ingestion",
     aws_sns_topic: "telemetry-platform-ingestion-prod-aws-sns-topic",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-aws-sqs-queue",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
+    aws_sso_instance: "telemetry-platform-ingestion-prod-aws-sso-instance",
+    aws_ssoadmin_application: "telemetry-platform-ingestion-prod-aws-ssoadmin-application",
+    aws_ssoadmin_permission_set: "telemetry-platform-ingestion-prod-aws-ssoadmin-permission-set",
+    aws_ssoadmin_trusted_token_issuer:
+      "telemetry-platform-ingestion-prod-aws-ssoadmin-trusted-token-issuer",
   };
   const awsTypes = listResourceTypes().filter((type) => type.startsWith("aws_"));
   assert.deepEqual(awsTypes, Object.keys(expected), "update this table for new AWS types");
@@ -253,12 +393,45 @@ test("integration: aws-workload-default names every AWS resource type in the cat
 test("integration: aws-workload-compact abbreviates every AWS resource type in the catalog", () => {
   const expected = {
     aws_acm_certificate: "telemetry-platform-ingestion-prod-acm",
+    aws_api_gateway_api_key: "telemetry-platform-ingestion-prod-apikey",
     aws_api_gateway_authorizer: "telemetry-platform-ingestion-prod-authorizer",
+    aws_api_gateway_client_certificate: "telemetry-platform-ingestion-prod-clientcert",
+    aws_api_gateway_domain_name: "telemetry-platform-ingestion-prod-domainv1",
+    aws_api_gateway_domain_name_access_association: "telemetry-platform-ingestion-prod-domainassoc",
+    // cspell:disable-next-line -- the API model name has no separators.
+    aws_api_gateway_model: "telemetryplatformingestionprodmodel",
+    aws_api_gateway_request_validator: "telemetry-platform-ingestion-prod-validator",
     aws_api_gateway_rest_api: "telemetry-platform-ingestion-prod-api",
     aws_api_gateway_stage: "prod",
+    aws_api_gateway_usage_plan: "telemetry-platform-ingestion-prod-plan",
+    aws_api_gateway_vpc_link: "telemetry-platform-ingestion-prod-vpclink",
     aws_apigatewayv2_api: "telemetry-platform-ingestion-prod-apiv2",
+    aws_apigatewayv2_authorizer: "telemetry-platform-ingestion-prod-authv2",
+    aws_apigatewayv2_domain_name: "telemetry-platform-ingestion-prod-domainv2",
+    // cspell:disable-next-line -- the API model name has no separators.
+    aws_apigatewayv2_model: "telemetryplatformingestionprodmodelv2",
+    aws_apigatewayv2_portal: "telemetry-platform-ingestion-prod-portal",
+    aws_apigatewayv2_portal_product: "telemetry-platform-ingestion-prod-product",
+    aws_apigatewayv2_stage: "prod",
+    aws_apigatewayv2_vpc_link: "telemetry-platform-ingestion-prod-linkv2",
+    aws_cloudfront_anycast_ip_list: "telemetry-platform-ingestion-prod-anycast",
+    aws_cloudfront_cache_policy: "telemetry-platform-ingestion-prod-cache",
+    aws_cloudfront_connection_function: "telemetry-platform-ingestion-prod-connfn",
+    aws_cloudfront_connection_group: "telemetry-platform-ingestion-prod-conngrp",
     aws_cloudfront_distribution: "telemetry-platform-ingestion-prod-cf",
+    aws_cloudfront_distribution_tenant: "telemetry-platform-ingestion-prod-tenant",
+    aws_cloudfront_field_level_encryption_profile: "telemetry-platform-ingestion-prod-fleprofile",
+    aws_cloudfront_function: "telemetry-platform-ingestion-prod-cffn",
+    aws_cloudfront_key_group: "telemetry-platform-ingestion-prod-keygrp",
+    aws_cloudfront_key_value_store: "telemetry-platform-ingestion-prod-kvs",
+    aws_cloudfront_multitenant_distribution: "telemetry-platform-ingestion-prod-mtcf",
     aws_cloudfront_origin_access_control: "telemetry-platform-ingestion-prod-oac",
+    aws_cloudfront_origin_request_policy: "telemetry-platform-ingestion-prod-originreq",
+    aws_cloudfront_public_key: "telemetry-platform-ingestion-prod-pubkey",
+    aws_cloudfront_realtime_log_config: "telemetry-platform-ingestion-prod-rtlog",
+    aws_cloudfront_response_headers_policy: "telemetry-platform-ingestion-prod-headers",
+    aws_cloudfront_trust_store: "telemetry-platform-ingestion-prod-trust",
+    aws_cloudfront_vpc_origin: "telemetry-platform-ingestion-prod-origin",
     aws_cloudwatch_log_group: "telemetry-platform-ingestion-prod-log",
     aws_cloudwatch_metric_alarm: "telemetry-platform-ingestion-prod-alarm",
     aws_cognito_identity_pool: "telemetry-platform-ingestion-prod-identitypool",
@@ -266,7 +439,31 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_cognito_user_pool: "telemetry-platform-ingestion-prod-userpool",
     aws_cognito_user_pool_client: "telemetry-platform-ingestion-prod-client",
     aws_cognito_user_pool_domain: "telemetry-platform-ingestion-prod",
+    aws_dax_cluster: "ingestion-prod",
+    aws_dax_parameter_group: "telemetry-platform-ingestion-prod-daxparam",
+    aws_dax_subnet_group: "telemetry-platform-ingestion-prod-daxsubnet",
+    aws_db_cluster_snapshot: "telemetry-platform-ingestion-prod-clustersnap",
+    aws_db_event_subscription: "telemetry-platform-ingestion-prod-dbevent",
+    aws_db_instance: "telemetry-platform-ingestion-prod-dbi",
+    aws_db_instance_automated_backup: "telemetry-platform-ingestion-prod-autobackup",
+    aws_db_option_group: "telemetry-platform-ingestion-prod-dboption",
+    aws_db_parameter_group: "telemetry-platform-ingestion-prod-dbparam",
+    aws_db_proxy: "telemetry-platform-ingestion-prod-dbproxy",
+    aws_db_proxy_default_target_group: "telemetry-platform-ingestion-prod-proxytarget",
+    aws_db_proxy_endpoint: "telemetry-platform-ingestion-prod-proxyep",
+    aws_db_security_group: "telemetry-platform-ingestion-prod-dbsecurity",
+    aws_db_snapshot: "telemetry-platform-ingestion-prod-snap",
+    aws_db_snapshot_copy: "telemetry-platform-ingestion-prod-snapcopy",
+    aws_db_snapshot_tenant_database: "telemetry-platform-ingestion-prod-tenantsnap",
+    aws_db_subnet_group: "telemetry-platform-ingestion-prod-dbsubnet",
+    aws_dsql_cluster: "telemetry-platform-ingestion-prod-dsql",
+    aws_dsql_stream: "telemetry-platform-ingestion-prod-dsqlstream",
+    aws_dynamodb_backup: "telemetry-platform-ingestion-prod-ddbbackup",
+    aws_dynamodb_global_secondary_index: "telemetry-platform-ingestion-prod-gsi",
+    aws_dynamodb_global_table: "telemetry-platform-ingestion-prod-globalddb",
+    aws_dynamodb_local_secondary_index: "telemetry-platform-ingestion-prod-lsi",
     aws_dynamodb_table: "telemetry-platform-ingestion-prod-ddb",
+    aws_dynamodb_table_replica: "telemetry-platform-ingestion-prod-replica",
     aws_ecr_repository: "telemetry-platform/ingestion",
     aws_iam_group: "telemetry-platform-ingestion-prod-iamgroup",
     aws_iam_group_policy: "telemetry-platform-ingestion-prod-grouppolicy",
@@ -280,19 +477,61 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_iam_user: "telemetry-platform-ingestion-prod-user",
     aws_iam_user_policy: "telemetry-platform-ingestion-prod-userpolicy",
     aws_iam_virtual_mfa_device: "telemetry-platform-ingestion-prod-mfa",
+    aws_identitystore_group: "telemetry-platform-ingestion-prod-idgroup",
+    aws_identitystore_user: "telemetry-platform-ingestion-prod-iduser",
     aws_kinesis_firehose_delivery_stream: "telemetry-platform-ingestion-prod-firehose",
     aws_kinesis_stream: "telemetry-platform-ingestion-prod-kinesis",
     aws_kinesisanalyticsv2_application: "telemetry-platform-ingestion-prod-flink",
     aws_kms_alias: "alias/telemetry-platform-ingestion-prod",
     aws_kms_key: "telemetry-platform-ingestion-prod-kms",
+    aws_lambda_alias: "telemetry-platform-ingestion-prod-alias",
+    aws_lambda_capacity_provider: "telemetry-platform-ingestion-prod-capacity",
+    aws_lambda_code_signing_config: "telemetry-platform-ingestion-prod-signing",
+    aws_lambda_event_source_mapping: "telemetry-platform-ingestion-prod-esm",
     aws_lambda_function: "telemetry-platform-ingestion-prod-lambda",
+    aws_lambda_layer: "telemetry-platform-ingestion-prod-fnlayer",
     aws_lambda_layer_version: "telemetry-platform-ingestion-prod-layer",
+    aws_lambda_layer_version_permission: "telemetry-platform-ingestion-prod-layersid",
+    aws_lambda_microvm_image: "telemetry-platform-ingestion-prod-vmimage",
+    aws_lambda_network_connector: "telemetry-platform-ingestion-prod-netconn",
+    aws_lambda_permission: "telemetry-platform-ingestion-prod-sid",
+    aws_lambda_runtime: "telemetry-platform-ingestion-prod-runtime",
+    aws_lambda_runtime_alias: "telemetry-platform-ingestion-prod-rtalias",
+    aws_lambda_runtime_version: "telemetry-platform-ingestion-prod-rtver",
+    aws_lambda_web_function: "telemetry-platform-ingestion-prod-webfn",
+    aws_lambda_web_function_endpoint: "telemetry-platform-ingestion-prod-webep",
     aws_lb: "telemetry-platform-ingestion-prod-lb",
+    aws_rds_blue_green_deployment: "telemetry-platform-ingestion-prod-bluegreen",
+    aws_rds_branch: "telemetry-platform-ingestion-prod-dbbranch",
+    aws_rds_capacity_reservation: "telemetry-platform-ingestion-prod-dbcapacity",
+    aws_rds_cluster: "telemetry-platform-ingestion-prod-aurora",
+    aws_rds_cluster_automated_backup: "telemetry-platform-ingestion-prod-clusterbackup",
+    aws_rds_cluster_endpoint: "telemetry-platform-ingestion-prod-clusterep",
+    aws_rds_cluster_group: "telemetry-platform-ingestion-prod-dbgroup",
+    aws_rds_cluster_group_automated_backup: "telemetry-platform-ingestion-prod-groupbackup",
+    aws_rds_cluster_group_snapshot: "telemetry-platform-ingestion-prod-groupsnap",
+    aws_rds_cluster_instance: "telemetry-platform-ingestion-prod-auroradb",
+    aws_rds_cluster_parameter_group: "telemetry-platform-ingestion-prod-clusterparam",
+    aws_rds_cluster_snapshot_copy: "telemetry-platform-ingestion-prod-clustersnapcopy",
+    aws_rds_custom_db_engine_version: "19.sales_1",
+    aws_rds_data_group: "ingestion",
+    aws_rds_data_group_endpoint: "telemetry-platform-ingestion-prod-dataep",
+    aws_rds_export_task: "telemetry-platform-ingestion-prod-dbexport",
+    aws_rds_global_cluster: "telemetry-platform-ingestion-prod-globaldb",
+    aws_rds_integration: "telemetry-platform-ingestion-prod-dbintegration",
+    aws_rds_multi_az_cluster: "telemetry-platform-ingestion-prod-multiaz",
+    aws_rds_reserved_instance: "telemetry-platform-ingestion-prod-reserveddb",
+    aws_rds_shard_group: "telemetry-platform-ingestion-prod-shard",
+    aws_rds_tenant_database: "sales",
     aws_s3_bucket: FIXTURE_BUCKET_NAME,
     aws_secretsmanager_secret: "telemetry-platform/prod/ingestion",
     aws_sns_topic: "telemetry-platform-ingestion-prod-sns",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-sqs",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
+    aws_sso_instance: "telemetry-platform-ingestion-prod-sso",
+    aws_ssoadmin_application: "telemetry-platform-ingestion-prod-ssoapp",
+    aws_ssoadmin_permission_set: "telemetry-platform-ingestion-prod-pset",
+    aws_ssoadmin_trusted_token_issuer: "telemetry-platform-ingestion-prod-issuer",
   };
   const awsTypes = listResourceTypes().filter((type) => type.startsWith("aws_"));
   assert.deepEqual(awsTypes, Object.keys(expected), "update this table for new AWS types");
@@ -1894,4 +2133,141 @@ test("integration: the Azure packs project a subnet's tags too, since the model 
   assert.equal(getResourceDefinition("azure_subnet").tag_constraints, undefined);
   assert.equal(subnet.validation.valid, true);
   assert.equal(subnet.outputs.metadata.tags.owner, "platform-team");
+});
+
+test("IAM Identity Center enforces the name length for each API field", () => {
+  assertEnforcesLiteralMaxLength("aws_identitystore_group", 1024);
+  assertEnforcesLiteralMaxLength("aws_identitystore_user", 128);
+  assertEnforcesLiteralMaxLength("aws_sso_instance", 255);
+  assertEnforcesLiteralMaxLength("aws_ssoadmin_application", 100);
+  assertEnforcesLiteralMaxLength("aws_ssoadmin_permission_set", 32);
+  assertEnforcesLiteralMaxLength("aws_ssoadmin_trusted_token_issuer", 255);
+});
+
+test("IAM Identity Center distinguishes application names from restricted administrative names", () => {
+  const name = "Finance / Reports";
+  assert.equal(evaluateLiteralName("aws_ssoadmin_application", name).validation.valid, true);
+  for (const resourceType of [
+    "aws_sso_instance",
+    "aws_ssoadmin_permission_set",
+    "aws_ssoadmin_trusted_token_issuer",
+  ]) {
+    assert.equal(evaluateLiteralName(resourceType, "Finance_2+Ops").validation.valid, true);
+    assert.equal(evaluateLiteralName(resourceType, name).validation.valid, false);
+  }
+  assert.deepEqual(failureCodes(evaluateTagged("aws_ssoadmin_application", { owner: "team#1" })), [
+    "tag-value-character",
+  ]);
+});
+
+test("resources identified by AWS carry the generated name in a direct Name tag", () => {
+  for (const resourceType of [
+    "aws_cloudfront_multitenant_distribution",
+    "aws_api_gateway_client_certificate",
+    "aws_api_gateway_domain_name_access_association",
+    "aws_lambda_code_signing_config",
+    "aws_lambda_event_source_mapping",
+    "aws_dynamodb_table_replica",
+    "aws_db_instance_automated_backup",
+    "aws_rds_cluster_automated_backup",
+    "aws_rds_cluster_group_automated_backup",
+    "aws_db_snapshot_tenant_database",
+
+    "aws_db_proxy_default_target_group",
+    "aws_dsql_cluster",
+    "aws_dsql_stream",
+  ]) {
+    assert.equal(getResourceDefinition(resourceType).accepts_name, false);
+    const { outputs, validation } = evaluateCompact(resourceType);
+    assert.equal(validation.valid, true);
+    assert.equal(outputs.metadata.tags.Name, outputs.name);
+  }
+});
+
+test("CloudFront validates tenant boundaries and the function name limit", () => {
+  assertEnforcesLiteralMaxLength("aws_cloudfront_function", 64);
+  for (const name of ["ab", "-ab", "ab.", "a_b"]) {
+    assert.equal(
+      evaluateLiteralName("aws_cloudfront_distribution_tenant", name).validation.valid,
+      false,
+    );
+  }
+  assert.equal(
+    evaluateLiteralName("aws_cloudfront_distribution_tenant", "a.b").validation.valid,
+    true,
+  );
+});
+
+test("API Gateway models use only alphanumerics and domains produce one DNS label", () => {
+  for (const type of ["aws_api_gateway_model", "aws_apigatewayv2_model"]) {
+    assert.match(evaluateCompact(type, "data_api-v2").outputs.name, /^[a-z0-9]+$/);
+    assert.equal(evaluateLiteralName(type, "payload-v2").validation.valid, false);
+  }
+  for (const type of ["aws_api_gateway_domain_name", "aws_apigatewayv2_domain_name"]) {
+    assertEnforcesLiteralMaxLength(type, 63);
+    assert.equal(evaluateLiteralName(type, "-api").validation.valid, false);
+  }
+});
+
+test("Lambda statement IDs and runtime names enforce different alphabets", () => {
+  assertEnforcesLiteralMaxLength("aws_lambda_permission", 100);
+  assert.equal(evaluateLiteralName("aws_lambda_permission", "Allow_1").validation.valid, true);
+  assert.equal(evaluateLiteralName("aws_lambda_runtime", "Allow_1").validation.valid, false);
+  assert.equal(evaluateLiteralName("aws_lambda_runtime", "app.v2").validation.valid, true);
+  assert.equal(evaluateLiteralName("aws_lambda_runtime", "app.").validation.valid, false);
+});
+
+test("DynamoDB indexes and backups accept table-name characters and enforce both bounds", () => {
+  for (const type of [
+    "aws_dynamodb_global_secondary_index",
+    "aws_dynamodb_local_secondary_index",
+    "aws_dynamodb_backup",
+    "aws_dynamodb_global_table",
+  ]) {
+    assertEnforcesLiteralMaxLength(type, 255);
+    assert.equal(evaluateLiteralName(type, "A_b.1-2").validation.valid, true);
+    for (const name of ["ab", "bad/name"]) {
+      assert.equal(evaluateLiteralName(type, name).validation.valid, false);
+    }
+  }
+});
+
+test("RDS and Aurora enforce the limits of each identifier", () => {
+  for (const [type, limit] of [
+    ["aws_rds_cluster", 63],
+    ["aws_rds_multi_az_cluster", 52],
+    ["aws_db_snapshot", 255],
+    ["aws_db_cluster_snapshot", 63],
+    ["aws_db_event_subscription", 254],
+    ["aws_rds_custom_db_engine_version", 60],
+    ["aws_dax_cluster", 20],
+    ["aws_rds_tenant_database", 8],
+    ["aws_rds_data_group", 36],
+  ])
+    assertEnforcesLiteralMaxLength(type, limit);
+  for (const name of ["1cluster", "cluster_", "cluster-"]) {
+    assert.equal(evaluateLiteralName("aws_rds_cluster", name).validation.valid, false);
+  }
+  for (const name of ["1sales", "sale-s"]) {
+    assert.equal(evaluateLiteralName("aws_rds_tenant_database", name).validation.valid, false);
+  }
+  for (const name of ["dbcr-test", "UPPER", Array(17).fill("a").join("-")]) {
+    assert.equal(evaluateLiteralName("aws_rds_capacity_reservation", name).validation.valid, false);
+  }
+  assert.equal(
+    evaluateLiteralName("aws_rds_capacity_reservation", "db-small-1").validation.valid,
+    true,
+  );
+});
+
+test("RDS reserves service tag prefixes and DSQL uses its own tag alphabet", () => {
+  for (const owner of ["rds:team", "aws:team"]) {
+    assert.deepEqual(failureCodes(evaluateTagged("aws_db_instance", { owner })), [
+      "tag-value-forbidden-prefix",
+    ]);
+  }
+  assert.equal(evaluateTagged("aws_db_instance", { owner: "café" }).validation.valid, true);
+  assert.deepEqual(failureCodes(evaluateTagged("aws_dsql_stream", { owner: "café" })), [
+    "tag-value-character",
+  ]);
 });

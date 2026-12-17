@@ -68,6 +68,32 @@ export const AWS_WORKLOAD_DEFAULT: ConventionPack = deepFreeze({
   },
   character_replacements: { _: "-" },
   naming_overrides: {
+    aws_dax_cluster: {
+      naming_component_order: [
+        "functional.service",
+        "deployment.environment",
+        "deployment.instance",
+      ],
+      additional_required_attributes: ["functional.service"],
+    },
+    aws_rds_custom_db_engine_version: {
+      naming_component_order: ["functional.service"],
+      additional_required_attributes: ["functional.service"],
+      character_replacements: {},
+    },
+    aws_rds_data_group: {
+      naming_component_order: ["functional.service"],
+      additional_required_attributes: ["functional.service"],
+    },
+    aws_rds_tenant_database: {
+      naming_component_order: ["functional.service"],
+      additional_required_attributes: ["functional.service"],
+    },
+    aws_api_gateway_model: { separator: "", character_replacements: { _: "", "-": "" } },
+    aws_apigatewayv2_model: { separator: "", character_replacements: { _: "", "-": "" } },
+    aws_apigatewayv2_stage: {
+      naming_component_order: ["deployment.environment", "deployment.instance"],
+    },
     aws_api_gateway_stage: {
       naming_component_order: ["deployment.environment", "deployment.instance"],
     },

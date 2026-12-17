@@ -105,6 +105,9 @@ Eight more complete the IAM resources that take a name: `aws_iam_user`,
 `aws_iam_virtual_mfa_device`; see
 [`docs/architecture/resource-definition-catalog.md#iam-resource-types`](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#iam-resource-types).
 
+For CloudFront, API Gateway and Lambda, the [service coverage table](https://github.com/lksnext/iac-resource-conventions/blob/main/docs/architecture/resource-definition-catalog.md#cloudfront-api-gateway-and-lambda)
+lists the resource types, API name fields and direct tag support.
+
 ## Intended responsibilities
 
 This package owns two separate, static, immutable artifact families:
@@ -186,3 +189,6 @@ npm run build --workspace=@lksnext/iac-conventions-catalog
 npm run typecheck --workspace=@lksnext/iac-conventions-catalog
 npm run test --workspace=@lksnext/iac-conventions-catalog
 ```
+
+For IAM Identity Center types and name field mappings, see the
+[Identity Center catalog coverage](../../docs/architecture/resource-definition-catalog.md#iam-identity-center).
