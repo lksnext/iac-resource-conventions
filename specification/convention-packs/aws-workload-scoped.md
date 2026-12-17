@@ -204,3 +204,11 @@ Identical to
   the result is invalid with a `max-length` failure.
 - **ECR repository** — an `aws_ecr_repository` is evaluated with `deployment_scope`
   resolved; the name is `<system>/<service>` and does not contain the alias.
+
+## API Gateway models and named v2 stages
+
+For `aws_api_gateway_model` and `aws_apigatewayv2_model`, the naming override uses an empty
+separator and removes `_` and `-` from components to generate an alphanumeric model name.
+The remaining characters are subject to validation. For `aws_apigatewayv2_stage`, use the
+same environment and optional instance projection as `aws_api_gateway_stage` (for example
+`prod-blue`). The caller selects the AWS-managed `$default` stage explicitly.

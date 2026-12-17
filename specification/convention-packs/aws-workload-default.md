@@ -609,3 +609,11 @@ them.
 - **Secret name** — a Naming Request for an `aws_secretsmanager_secret` whose last
   resolved component is six characters long produces a valid `/`-separated name that
   does not end with a hyphen followed by six characters.
+
+## API Gateway models and named v2 stages
+
+For `aws_api_gateway_model` and `aws_apigatewayv2_model`, the naming override uses an empty
+separator and removes `_` and `-` from components to generate an alphanumeric model name.
+The remaining characters are subject to validation. For `aws_apigatewayv2_stage`, use the
+same environment and optional instance projection as `aws_api_gateway_stage` (for example
+`prod-blue`). The caller selects the AWS-managed `$default` stage explicitly.

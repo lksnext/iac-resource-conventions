@@ -341,9 +341,9 @@ Findings:
   hyphen and six characters. It is a warning, not an enforced rule, and no constraint
   represents it. The AWS workload Convention Packs avoid it by generating a
   `/`-separated secret name through a naming override.
-- **Not added:** an HTTP API stage (the consumer names it `$default`), inline role
-  policies (fixed names, no tags), and resources with neither a name nor tags (routes,
-  integrations, Lambda permissions, and S3 bucket sub-resources).
+- This original slice left HTTP API stages, IAM inline policies and Lambda permissions
+  for subsequent releases. The catalog now covers named v2 stages and Lambda
+  permission statement IDs. Routes and integrations remain caller-defined API behavior.
 
 ### Load balancer (`aws_lb`)
 
@@ -424,7 +424,7 @@ Findings:
   (see
   [`aws-workload-default`](../../specification/convention-packs/aws-workload-default.md#api-gateway-stage-naming-override)).
   Every other attribute is still resolved and tagged. An API Gateway v2 stage, with its
-  reserved `$default` name, is a different resource type and is not modeled.
+  reserved `$default` name, has a separate definition for user-named stages.
 - **A domain prefix already has the Region in its hostname.** The three AWS workload
   packs name an `aws_cognito_user_pool_domain` as
   `<system>[-<service>][-<component>]-<environment>[-<instance>]`, `aws-workload-scoped`
@@ -798,3 +798,73 @@ Account and application assignments, group memberships, policy attachments, perm
 boundaries, inline policies, application scopes and grants, access control attributes
 and Region configuration refer to existing objects or protocol values. They have no
 independent resource name or user tags for these conventions to generate.
+
+## CloudFront, API Gateway and Lambda
+
+Additional types in the sixth alpha update are listed below. A Name tag carries the
+convention name when AWS assigns the identifier. For named types, apply the projected
+tags only when the resource supports tagging.
+
+| Resource type | Name destination | Direct tags | Compact |
+| --- | --- | --- | --- |
+| `aws_api_gateway_api_key` | `name` | Yes | `apikey` |
+| `aws_api_gateway_client_certificate` | Name tag | Yes | `clientcert` |
+| `aws_api_gateway_domain_name` | DNS host label | Yes | `domainv1` |
+| `aws_api_gateway_domain_name_access_association` | Name tag | Yes | `domainassoc` |
+| `aws_api_gateway_model` | `name` | No | `model` |
+| `aws_api_gateway_request_validator` | `name` | No | `validator` |
+| `aws_api_gateway_usage_plan` | `name` | Yes | `plan` |
+| `aws_api_gateway_vpc_link` | `name` | Yes | `vpclink` |
+| `aws_apigatewayv2_authorizer` | `name` | No | `authv2` |
+| `aws_apigatewayv2_domain_name` | DNS host label | Yes | `domainv2` |
+| `aws_apigatewayv2_model` | `name` | No | `modelv2` |
+| `aws_apigatewayv2_portal` | `portalContent.displayName` | Yes | `portal` |
+| `aws_apigatewayv2_portal_product` | `displayName` | Yes | `product` |
+| `aws_apigatewayv2_stage` | `stageName` | Yes | `stagev2` |
+| `aws_apigatewayv2_vpc_link` | `name` | Yes | `linkv2` |
+| `aws_cloudfront_anycast_ip_list` | `Name` | Yes | `anycast` |
+| `aws_cloudfront_cache_policy` | `CachePolicyConfig.Name` | No | `cache` |
+| `aws_cloudfront_connection_function` | `Name` | Yes | `connfn` |
+| `aws_cloudfront_connection_group` | `Name` | Yes | `conngrp` |
+| `aws_cloudfront_distribution_tenant` | `Name` | Yes | `tenant` |
+| `aws_cloudfront_field_level_encryption_profile` | `FieldLevelEncryptionProfileConfig.Name` | No | `fleprofile` |
+| `aws_cloudfront_function` | `Name` | Yes | `cffn` |
+| `aws_cloudfront_key_group` | `KeyGroupConfig.Name` | No | `keygrp` |
+| `aws_cloudfront_key_value_store` | `Name` | Yes | `kvs` |
+| `aws_cloudfront_multitenant_distribution` | Name tag | Yes | `mtcf` |
+| `aws_cloudfront_origin_request_policy` | `OriginRequestPolicyConfig.Name` | No | `originreq` |
+| `aws_cloudfront_public_key` | `PublicKeyConfig.Name` | No | `pubkey` |
+| `aws_cloudfront_realtime_log_config` | `Name` | No | `rtlog` |
+| `aws_cloudfront_response_headers_policy` | `ResponseHeadersPolicyConfig.Name` | No | `headers` |
+| `aws_cloudfront_trust_store` | `Name` | Yes | `trust` |
+| `aws_cloudfront_vpc_origin` | `VpcOriginEndpointConfig.Name` | Yes | `origin` |
+| `aws_lambda_alias` | `Name` | No | `alias` |
+| `aws_lambda_capacity_provider` | `CapacityProviderName` | Yes | `capacity` |
+| `aws_lambda_code_signing_config` | Name tag | Yes | `signing` |
+| `aws_lambda_event_source_mapping` | Name tag | Yes | `esm` |
+| `aws_lambda_layer` | `LayerName` | Yes | `fnlayer` |
+| `aws_lambda_layer_version_permission` | `StatementId` | No | `layersid` |
+| `aws_lambda_microvm_image` | `Name` | Yes | `vmimage` |
+| `aws_lambda_network_connector` | `Name` | Yes | `netconn` |
+| `aws_lambda_permission` | `StatementId` | No | `sid` |
+| `aws_lambda_runtime` | `Name` | Yes | `runtime` |
+| `aws_lambda_runtime_alias` | `Name` | No | `rtalias` |
+| `aws_lambda_runtime_version` | `Name` | No | `rtver` |
+| `aws_lambda_web_function` | `FunctionName` | Yes | `webfn` |
+| `aws_lambda_web_function_endpoint` | `EndpointName` | No | `webep` |
+
+For custom domains, the built-in packs generate a single lowercase DNS label. Append your
+zone and configure its certificate before using the fully qualified name. Wildcards and
+zone ownership are caller inputs. For Lambda function aliases, AWS also rejects all-digit
+names; the current model checks length and alphabet only. For API Gateway v2 stages,
+the definition covers user-named stages. Supply the literal `$default` separately.
+
+The catalog names API keys independently of their secret values. For Lambda permissions
+it names the policy statement ID. CloudFront policies refer to customer-managed policies.
+Resource types are canonical catalog keys; support for provisioning each type depends on
+the target IaC provider. For example, Lambda runtime resources are described by CloudFormation.
+
+API routes, path parts, mappings, deployment versions, portal page titles, policy
+documents and function revisions use caller-supplied protocol or content values or
+service-assigned identifiers. They have no independent infrastructure name or direct
+tags to project. Legacy RTMP streaming distributions are discontinued.

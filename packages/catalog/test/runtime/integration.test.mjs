@@ -108,6 +108,8 @@ test("integration: a catalog-looked-up ConventionPack and ResourceDefinition can
 
 /** Resource types whose limit the fixture's system and service exceed, per Convention Pack. */
 const TOO_LONG_FOR_FIXTURE = {
+  aws_cloudfront_connection_function: ["aws-workload-default"],
+
   aws_ssoadmin_permission_set: ["aws-workload-default", "aws-workload-compact"],
   aws_lb: ["aws-workload-default", "aws-workload-compact"],
   aws_cloudfront_origin_access_control: ["aws-workload-default"],
@@ -191,13 +193,60 @@ function assertEnforcesMaxLength(resourceType, limit) {
 test("integration: aws-workload-default names every AWS resource type in the catalog", () => {
   const expected = {
     aws_acm_certificate: "telemetry-platform-ingestion-prod-aws-acm-certificate",
+    aws_api_gateway_api_key: "telemetry-platform-ingestion-prod-aws-api-gateway-api-key",
     aws_api_gateway_authorizer: "telemetry-platform-ingestion-prod-aws-api-gateway-authorizer",
+    aws_api_gateway_client_certificate:
+      "telemetry-platform-ingestion-prod-aws-api-gateway-client-certificate",
+    aws_api_gateway_domain_name: "telemetry-platform-ingestion-prod-aws-api-gateway-domain-name",
+    aws_api_gateway_domain_name_access_association:
+      "telemetry-platform-ingestion-prod-aws-api-gateway-domain-name-access-association",
+    // cspell:disable-next-line -- the API model name has no separators.
+    aws_api_gateway_model: "telemetryplatformingestionprodawsapigatewaymodel",
+    aws_api_gateway_request_validator:
+      "telemetry-platform-ingestion-prod-aws-api-gateway-request-validator",
     aws_api_gateway_rest_api: "telemetry-platform-ingestion-prod-aws-api-gateway-rest-api",
     aws_api_gateway_stage: "prod",
+    aws_api_gateway_usage_plan: "telemetry-platform-ingestion-prod-aws-api-gateway-usage-plan",
+    aws_api_gateway_vpc_link: "telemetry-platform-ingestion-prod-aws-api-gateway-vpc-link",
     aws_apigatewayv2_api: "telemetry-platform-ingestion-prod-aws-apigatewayv2-api",
+    aws_apigatewayv2_authorizer: "telemetry-platform-ingestion-prod-aws-apigatewayv2-authorizer",
+    aws_apigatewayv2_domain_name: "telemetry-platform-ingestion-prod-aws-apigatewayv2-domain-name",
+    // cspell:disable-next-line -- the API model name has no separators.
+    aws_apigatewayv2_model: "telemetryplatformingestionprodawsapigatewayv2model",
+    aws_apigatewayv2_portal: "telemetry-platform-ingestion-prod-aws-apigatewayv2-portal",
+    aws_apigatewayv2_portal_product:
+      "telemetry-platform-ingestion-prod-aws-apigatewayv2-portal-product",
+    aws_apigatewayv2_stage: "prod",
+    aws_apigatewayv2_vpc_link: "telemetry-platform-ingestion-prod-aws-apigatewayv2-vpc-link",
+    aws_cloudfront_anycast_ip_list:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-anycast-ip-list",
+    aws_cloudfront_cache_policy: "telemetry-platform-ingestion-prod-aws-cloudfront-cache-policy",
+    aws_cloudfront_connection_function:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-connection-function",
+    aws_cloudfront_connection_group:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-connection-group",
     aws_cloudfront_distribution: "telemetry-platform-ingestion-prod-aws-cloudfront-distribution",
+    aws_cloudfront_distribution_tenant:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-distribution-tenant",
+    aws_cloudfront_field_level_encryption_profile:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-field-level-encryption-profile",
+    aws_cloudfront_function: "telemetry-platform-ingestion-prod-aws-cloudfront-function",
+    aws_cloudfront_key_group: "telemetry-platform-ingestion-prod-aws-cloudfront-key-group",
+    aws_cloudfront_key_value_store:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-key-value-store",
+    aws_cloudfront_multitenant_distribution:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-multitenant-distribution",
     aws_cloudfront_origin_access_control:
       "telemetry-platform-ingestion-prod-aws-cloudfront-origin-access-control",
+    aws_cloudfront_origin_request_policy:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-origin-request-policy",
+    aws_cloudfront_public_key: "telemetry-platform-ingestion-prod-aws-cloudfront-public-key",
+    aws_cloudfront_realtime_log_config:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-realtime-log-config",
+    aws_cloudfront_response_headers_policy:
+      "telemetry-platform-ingestion-prod-aws-cloudfront-response-headers-policy",
+    aws_cloudfront_trust_store: "telemetry-platform-ingestion-prod-aws-cloudfront-trust-store",
+    aws_cloudfront_vpc_origin: "telemetry-platform-ingestion-prod-aws-cloudfront-vpc-origin",
     aws_cloudwatch_log_group: "telemetry-platform-ingestion-prod-aws-cloudwatch-log-group",
     aws_cloudwatch_metric_alarm: "telemetry-platform-ingestion-prod-aws-cloudwatch-metric-alarm",
     aws_cognito_identity_pool: "telemetry-platform-ingestion-prod-aws-cognito-identity-pool",
@@ -229,8 +278,26 @@ test("integration: aws-workload-default names every AWS resource type in the cat
       "telemetry-platform-ingestion-prod-aws-kinesisanalyticsv2-application",
     aws_kms_alias: "alias/telemetry-platform-ingestion-prod",
     aws_kms_key: "telemetry-platform-ingestion-prod-aws-kms-key",
+    aws_lambda_alias: "telemetry-platform-ingestion-prod-aws-lambda-alias",
+    aws_lambda_capacity_provider: "telemetry-platform-ingestion-prod-aws-lambda-capacity-provider",
+    aws_lambda_code_signing_config:
+      "telemetry-platform-ingestion-prod-aws-lambda-code-signing-config",
+    aws_lambda_event_source_mapping:
+      "telemetry-platform-ingestion-prod-aws-lambda-event-source-mapping",
     aws_lambda_function: "telemetry-platform-ingestion-prod-aws-lambda-function",
+    aws_lambda_layer: "telemetry-platform-ingestion-prod-aws-lambda-layer",
     aws_lambda_layer_version: "telemetry-platform-ingestion-prod-aws-lambda-layer-version",
+    aws_lambda_layer_version_permission:
+      "telemetry-platform-ingestion-prod-aws-lambda-layer-version-permission",
+    aws_lambda_microvm_image: "telemetry-platform-ingestion-prod-aws-lambda-microvm-image",
+    aws_lambda_network_connector: "telemetry-platform-ingestion-prod-aws-lambda-network-connector",
+    aws_lambda_permission: "telemetry-platform-ingestion-prod-aws-lambda-permission",
+    aws_lambda_runtime: "telemetry-platform-ingestion-prod-aws-lambda-runtime",
+    aws_lambda_runtime_alias: "telemetry-platform-ingestion-prod-aws-lambda-runtime-alias",
+    aws_lambda_runtime_version: "telemetry-platform-ingestion-prod-aws-lambda-runtime-version",
+    aws_lambda_web_function: "telemetry-platform-ingestion-prod-aws-lambda-web-function",
+    aws_lambda_web_function_endpoint:
+      "telemetry-platform-ingestion-prod-aws-lambda-web-function-endpoint",
     aws_lb: "telemetry-platform-ingestion-prod-aws-lb",
     aws_s3_bucket: FIXTURE_BUCKET_NAME,
     aws_secretsmanager_secret: "telemetry-platform/prod/ingestion",
@@ -261,12 +328,45 @@ test("integration: aws-workload-default names every AWS resource type in the cat
 test("integration: aws-workload-compact abbreviates every AWS resource type in the catalog", () => {
   const expected = {
     aws_acm_certificate: "telemetry-platform-ingestion-prod-acm",
+    aws_api_gateway_api_key: "telemetry-platform-ingestion-prod-apikey",
     aws_api_gateway_authorizer: "telemetry-platform-ingestion-prod-authorizer",
+    aws_api_gateway_client_certificate: "telemetry-platform-ingestion-prod-clientcert",
+    aws_api_gateway_domain_name: "telemetry-platform-ingestion-prod-domainv1",
+    aws_api_gateway_domain_name_access_association: "telemetry-platform-ingestion-prod-domainassoc",
+    // cspell:disable-next-line -- the API model name has no separators.
+    aws_api_gateway_model: "telemetryplatformingestionprodmodel",
+    aws_api_gateway_request_validator: "telemetry-platform-ingestion-prod-validator",
     aws_api_gateway_rest_api: "telemetry-platform-ingestion-prod-api",
     aws_api_gateway_stage: "prod",
+    aws_api_gateway_usage_plan: "telemetry-platform-ingestion-prod-plan",
+    aws_api_gateway_vpc_link: "telemetry-platform-ingestion-prod-vpclink",
     aws_apigatewayv2_api: "telemetry-platform-ingestion-prod-apiv2",
+    aws_apigatewayv2_authorizer: "telemetry-platform-ingestion-prod-authv2",
+    aws_apigatewayv2_domain_name: "telemetry-platform-ingestion-prod-domainv2",
+    // cspell:disable-next-line -- the API model name has no separators.
+    aws_apigatewayv2_model: "telemetryplatformingestionprodmodelv2",
+    aws_apigatewayv2_portal: "telemetry-platform-ingestion-prod-portal",
+    aws_apigatewayv2_portal_product: "telemetry-platform-ingestion-prod-product",
+    aws_apigatewayv2_stage: "prod",
+    aws_apigatewayv2_vpc_link: "telemetry-platform-ingestion-prod-linkv2",
+    aws_cloudfront_anycast_ip_list: "telemetry-platform-ingestion-prod-anycast",
+    aws_cloudfront_cache_policy: "telemetry-platform-ingestion-prod-cache",
+    aws_cloudfront_connection_function: "telemetry-platform-ingestion-prod-connfn",
+    aws_cloudfront_connection_group: "telemetry-platform-ingestion-prod-conngrp",
     aws_cloudfront_distribution: "telemetry-platform-ingestion-prod-cf",
+    aws_cloudfront_distribution_tenant: "telemetry-platform-ingestion-prod-tenant",
+    aws_cloudfront_field_level_encryption_profile: "telemetry-platform-ingestion-prod-fleprofile",
+    aws_cloudfront_function: "telemetry-platform-ingestion-prod-cffn",
+    aws_cloudfront_key_group: "telemetry-platform-ingestion-prod-keygrp",
+    aws_cloudfront_key_value_store: "telemetry-platform-ingestion-prod-kvs",
+    aws_cloudfront_multitenant_distribution: "telemetry-platform-ingestion-prod-mtcf",
     aws_cloudfront_origin_access_control: "telemetry-platform-ingestion-prod-oac",
+    aws_cloudfront_origin_request_policy: "telemetry-platform-ingestion-prod-originreq",
+    aws_cloudfront_public_key: "telemetry-platform-ingestion-prod-pubkey",
+    aws_cloudfront_realtime_log_config: "telemetry-platform-ingestion-prod-rtlog",
+    aws_cloudfront_response_headers_policy: "telemetry-platform-ingestion-prod-headers",
+    aws_cloudfront_trust_store: "telemetry-platform-ingestion-prod-trust",
+    aws_cloudfront_vpc_origin: "telemetry-platform-ingestion-prod-origin",
     aws_cloudwatch_log_group: "telemetry-platform-ingestion-prod-log",
     aws_cloudwatch_metric_alarm: "telemetry-platform-ingestion-prod-alarm",
     aws_cognito_identity_pool: "telemetry-platform-ingestion-prod-identitypool",
@@ -295,8 +395,22 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_kinesisanalyticsv2_application: "telemetry-platform-ingestion-prod-flink",
     aws_kms_alias: "alias/telemetry-platform-ingestion-prod",
     aws_kms_key: "telemetry-platform-ingestion-prod-kms",
+    aws_lambda_alias: "telemetry-platform-ingestion-prod-alias",
+    aws_lambda_capacity_provider: "telemetry-platform-ingestion-prod-capacity",
+    aws_lambda_code_signing_config: "telemetry-platform-ingestion-prod-signing",
+    aws_lambda_event_source_mapping: "telemetry-platform-ingestion-prod-esm",
     aws_lambda_function: "telemetry-platform-ingestion-prod-lambda",
+    aws_lambda_layer: "telemetry-platform-ingestion-prod-fnlayer",
     aws_lambda_layer_version: "telemetry-platform-ingestion-prod-layer",
+    aws_lambda_layer_version_permission: "telemetry-platform-ingestion-prod-layersid",
+    aws_lambda_microvm_image: "telemetry-platform-ingestion-prod-vmimage",
+    aws_lambda_network_connector: "telemetry-platform-ingestion-prod-netconn",
+    aws_lambda_permission: "telemetry-platform-ingestion-prod-sid",
+    aws_lambda_runtime: "telemetry-platform-ingestion-prod-runtime",
+    aws_lambda_runtime_alias: "telemetry-platform-ingestion-prod-rtalias",
+    aws_lambda_runtime_version: "telemetry-platform-ingestion-prod-rtver",
+    aws_lambda_web_function: "telemetry-platform-ingestion-prod-webfn",
+    aws_lambda_web_function_endpoint: "telemetry-platform-ingestion-prod-webep",
     aws_lb: "telemetry-platform-ingestion-prod-lb",
     aws_s3_bucket: FIXTURE_BUCKET_NAME,
     aws_secretsmanager_secret: "telemetry-platform/prod/ingestion",
@@ -1933,4 +2047,51 @@ test("IAM Identity Center distinguishes application names from restricted admini
   assert.deepEqual(failureCodes(evaluateTagged("aws_ssoadmin_application", { owner: "team#1" })), [
     "tag-value-character",
   ]);
+});
+
+test("resources identified by AWS carry the generated name in a direct Name tag", () => {
+  for (const resourceType of [
+    "aws_cloudfront_multitenant_distribution",
+    "aws_api_gateway_client_certificate",
+    "aws_api_gateway_domain_name_access_association",
+    "aws_lambda_code_signing_config",
+    "aws_lambda_event_source_mapping",
+  ]) {
+    const { outputs, validation } = evaluateCompact(resourceType);
+    assert.equal(validation.valid, true);
+    assert.equal(outputs.metadata.tags.Name, outputs.name);
+  }
+});
+
+test("CloudFront validates tenant boundaries and the function name limit", () => {
+  assertEnforcesLiteralMaxLength("aws_cloudfront_function", 64);
+  for (const name of ["ab", "-ab", "ab.", "a_b"]) {
+    assert.equal(
+      evaluateLiteralName("aws_cloudfront_distribution_tenant", name).validation.valid,
+      false,
+    );
+  }
+  assert.equal(
+    evaluateLiteralName("aws_cloudfront_distribution_tenant", "a.b").validation.valid,
+    true,
+  );
+});
+
+test("API Gateway models use only alphanumerics and domains produce one DNS label", () => {
+  for (const type of ["aws_api_gateway_model", "aws_apigatewayv2_model"]) {
+    assert.match(evaluateCompact(type, "data_api-v2").outputs.name, /^[a-z0-9]+$/);
+    assert.equal(evaluateLiteralName(type, "payload-v2").validation.valid, false);
+  }
+  for (const type of ["aws_api_gateway_domain_name", "aws_apigatewayv2_domain_name"]) {
+    assertEnforcesLiteralMaxLength(type, 63);
+    assert.equal(evaluateLiteralName(type, "-api").validation.valid, false);
+  }
+});
+
+test("Lambda statement IDs and runtime names enforce different alphabets", () => {
+  assertEnforcesLiteralMaxLength("aws_lambda_permission", 100);
+  assert.equal(evaluateLiteralName("aws_lambda_permission", "Allow_1").validation.valid, true);
+  assert.equal(evaluateLiteralName("aws_lambda_runtime", "Allow_1").validation.valid, false);
+  assert.equal(evaluateLiteralName("aws_lambda_runtime", "app.v2").validation.valid, true);
+  assert.equal(evaluateLiteralName("aws_lambda_runtime", "app.").validation.valid, false);
 });

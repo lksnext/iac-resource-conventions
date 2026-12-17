@@ -423,6 +423,24 @@ test("malformed tag_constraints are reported", () => {
 
 test("every taggable AWS Resource Definition declares the AWS tag constraints", () => {
   const withoutTags = [
+    "aws_cloudfront_cache_policy",
+    "aws_cloudfront_field_level_encryption_profile",
+    "aws_cloudfront_key_group",
+    "aws_cloudfront_origin_request_policy",
+    "aws_cloudfront_public_key",
+    "aws_cloudfront_realtime_log_config",
+    "aws_cloudfront_response_headers_policy",
+    "aws_api_gateway_model",
+    "aws_api_gateway_request_validator",
+    "aws_apigatewayv2_authorizer",
+    "aws_apigatewayv2_model",
+    "aws_lambda_alias",
+    "aws_lambda_layer_version_permission",
+    "aws_lambda_permission",
+    "aws_lambda_runtime_alias",
+    "aws_lambda_runtime_version",
+    "aws_lambda_web_function_endpoint",
+
     "aws_api_gateway_authorizer",
     "aws_cloudfront_origin_access_control",
     "aws_cognito_user_group",

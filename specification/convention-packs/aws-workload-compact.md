@@ -95,12 +95,43 @@ abbreviations:
     us-west-2: usw2
   functional.resource_type:
     aws_acm_certificate: acm
+    aws_api_gateway_api_key: apikey
     aws_api_gateway_authorizer: authorizer
+    aws_api_gateway_client_certificate: clientcert
+    aws_api_gateway_domain_name: domainv1
+    aws_api_gateway_domain_name_access_association: domainassoc
+    aws_api_gateway_model: model
+    aws_api_gateway_request_validator: validator
     aws_api_gateway_rest_api: api
     aws_api_gateway_stage: stage
+    aws_api_gateway_usage_plan: plan
+    aws_api_gateway_vpc_link: vpclink
     aws_apigatewayv2_api: apiv2
+    aws_apigatewayv2_authorizer: authv2
+    aws_apigatewayv2_domain_name: domainv2
+    aws_apigatewayv2_model: modelv2
+    aws_apigatewayv2_portal: portal
+    aws_apigatewayv2_portal_product: product
+    aws_apigatewayv2_stage: stagev2
+    aws_apigatewayv2_vpc_link: linkv2
+    aws_cloudfront_anycast_ip_list: anycast
+    aws_cloudfront_cache_policy: cache
+    aws_cloudfront_connection_function: connfn
+    aws_cloudfront_connection_group: conngrp
     aws_cloudfront_distribution: cf
+    aws_cloudfront_distribution_tenant: tenant
+    aws_cloudfront_field_level_encryption_profile: fleprofile
+    aws_cloudfront_function: cffn
+    aws_cloudfront_key_group: keygrp
+    aws_cloudfront_key_value_store: kvs
+    aws_cloudfront_multitenant_distribution: mtcf
     aws_cloudfront_origin_access_control: oac
+    aws_cloudfront_origin_request_policy: originreq
+    aws_cloudfront_public_key: pubkey
+    aws_cloudfront_realtime_log_config: rtlog
+    aws_cloudfront_response_headers_policy: headers
+    aws_cloudfront_trust_store: trust
+    aws_cloudfront_vpc_origin: origin
     aws_cloudwatch_log_group: log
     aws_cloudwatch_metric_alarm: alarm
     aws_cognito_identity_pool: identitypool
@@ -128,8 +159,22 @@ abbreviations:
     aws_kinesisanalyticsv2_application: flink
     aws_kms_alias: alias
     aws_kms_key: kms
+    aws_lambda_alias: alias
+    aws_lambda_capacity_provider: capacity
+    aws_lambda_code_signing_config: signing
+    aws_lambda_event_source_mapping: esm
     aws_lambda_function: lambda
+    aws_lambda_layer: fnlayer
     aws_lambda_layer_version: layer
+    aws_lambda_layer_version_permission: layersid
+    aws_lambda_microvm_image: vmimage
+    aws_lambda_network_connector: netconn
+    aws_lambda_permission: sid
+    aws_lambda_runtime: runtime
+    aws_lambda_runtime_alias: rtalias
+    aws_lambda_runtime_version: rtver
+    aws_lambda_web_function: webfn
+    aws_lambda_web_function_endpoint: webep
     aws_lb: lb
     aws_s3_bucket: s3
     aws_secretsmanager_secret: secret
@@ -270,3 +315,11 @@ Identical to
 - **Unabbreviated resource type** — a Naming Request selects `aws-workload-compact` for
   a resource type with no abbreviation entry; the name contains the full resource type,
   exactly as under `aws-workload-default`.
+
+## API Gateway models and named v2 stages
+
+For `aws_api_gateway_model` and `aws_apigatewayv2_model`, the naming override uses an empty
+separator and removes `_` and `-` from components to generate an alphanumeric model name.
+The remaining characters are subject to validation. For `aws_apigatewayv2_stage`, use the
+same environment and optional instance projection as `aws_api_gateway_stage` (for example
+`prod-blue`). The caller selects the AWS-managed `$default` stage explicitly.

@@ -68,6 +68,11 @@ export const AWS_WORKLOAD_DEFAULT: ConventionPack = deepFreeze({
   },
   character_replacements: { _: "-" },
   naming_overrides: {
+    aws_api_gateway_model: { separator: "", character_replacements: { _: "", "-": "" } },
+    aws_apigatewayv2_model: { separator: "", character_replacements: { _: "", "-": "" } },
+    aws_apigatewayv2_stage: {
+      naming_component_order: ["deployment.environment", "deployment.instance"],
+    },
     aws_api_gateway_stage: {
       naming_component_order: ["deployment.environment", "deployment.instance"],
     },

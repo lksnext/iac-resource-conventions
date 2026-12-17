@@ -30,7 +30,7 @@ import { AWS_API_GATEWAY_TAG_CONSTRAINTS } from "./tag-constraints.js";
  *   `global: false`. Evidence: Explicit.
  * - **Tags** — {@link AWS_API_GATEWAY_TAG_CONSTRAINTS} (see `./tag-constraints.ts`);
  *   `CreateStage` accepts tags, at most 50. Evidence: Explicit.
- * - **API Gateway v2 (not modeled)** — an HTTP or WebSocket API stage
+ * - **API Gateway v2 (separate definition)** — an HTTP or WebSocket API stage
  *   (`aws_apigatewayv2_stage`) has its own rules, including the reserved `$default`
  *   stage, and is a separate resource type.
  */
