@@ -184,9 +184,9 @@ See [`packages/cli/README.md`](packages/cli/README.md) for the full command refe
 [`docs/integrations/terraform.md`](docs/integrations/terraform.md) for consuming these
 conventions from Terraform via `terraform-external`. The current alpha line is published to
 GitHub Packages. For detailed current scope and limitations, see
-[`docs/release-notes/v0.1.0-alpha.5.md`](docs/release-notes/v0.1.0-alpha.5.md)
-(the latest published alpha) and
 [`docs/release-notes/v0.1.0-alpha.6.md`](docs/release-notes/v0.1.0-alpha.6.md)
+(the latest published alpha) and
+[`docs/release-notes/v0.1.0-alpha.7.md`](docs/release-notes/v0.1.0-alpha.7.md)
 (the next release candidate, pending publication).
 
 ### From a clone (for contributors)
@@ -282,9 +282,9 @@ for the full API contract, design rationale, and current capability scope.
   for the fourth alpha prerelease (published).
 - [`docs/release-notes/v0.1.0-alpha.4.md`](docs/release-notes/v0.1.0-alpha.4.md) — release notes
   for the fifth alpha prerelease (published).
-- [`docs/release-notes/v0.1.0-alpha.5.md`](docs/release-notes/v0.1.0-alpha.5.md) — release notes
-  for the latest published alpha.
 - [`docs/release-notes/v0.1.0-alpha.6.md`](docs/release-notes/v0.1.0-alpha.6.md) — release notes
+  for the latest published alpha.
+- [`docs/release-notes/v0.1.0-alpha.7.md`](docs/release-notes/v0.1.0-alpha.7.md) — release notes
   for the next alpha (pending publication).
 - [`docs/`](docs/) — further reference documentation (planned).
 - Reference Documentation — planned.

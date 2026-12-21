@@ -201,6 +201,9 @@ function assertEnforcesMaxLength(resourceType, limit) {
 test("integration: aws-workload-default names every AWS resource type in the catalog", () => {
   const expected = {
     aws_acm_certificate: "telemetry-platform-ingestion-prod-aws-acm-certificate",
+    aws_ami: "telemetry-platform-ingestion-prod-aws-ami",
+    aws_ami_copy: "telemetry-platform-ingestion-prod-aws-ami-copy",
+    aws_ami_from_instance: "telemetry-platform-ingestion-prod-aws-ami-from-instance",
     aws_api_gateway_api_key: "telemetry-platform-ingestion-prod-aws-api-gateway-api-key",
     aws_api_gateway_authorizer: "telemetry-platform-ingestion-prod-aws-api-gateway-authorizer",
     aws_api_gateway_client_certificate:
@@ -262,6 +265,7 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_cognito_user_pool: "telemetry-platform-ingestion-prod-aws-cognito-user-pool",
     aws_cognito_user_pool_client: "telemetry-platform-ingestion-prod-aws-cognito-user-pool-client",
     aws_cognito_user_pool_domain: "telemetry-platform-ingestion-prod",
+    aws_customer_gateway: "telemetry-platform-ingestion-prod-aws-customer-gateway",
     aws_dax_cluster: "ingestion-prod",
     aws_dax_parameter_group: "telemetry-platform-ingestion-prod-aws-dax-parameter-group",
     aws_dax_subnet_group: "telemetry-platform-ingestion-prod-aws-dax-subnet-group",
@@ -282,6 +286,12 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_db_snapshot_tenant_database:
       "telemetry-platform-ingestion-prod-aws-db-snapshot-tenant-database",
     aws_db_subnet_group: "telemetry-platform-ingestion-prod-aws-db-subnet-group",
+    aws_default_network_acl: "telemetry-platform-ingestion-prod-aws-default-network-acl",
+    aws_default_route_table: "telemetry-platform-ingestion-prod-aws-default-route-table",
+    aws_default_security_group: "telemetry-platform-ingestion-prod-aws-default-security-group",
+    aws_default_subnet: "telemetry-platform-ingestion-prod-aws-default-subnet",
+    aws_default_vpc: "telemetry-platform-ingestion-prod-aws-default-vpc",
+    aws_default_vpc_dhcp_options: "telemetry-platform-ingestion-prod-aws-default-vpc-dhcp-options",
     aws_dsql_cluster: "telemetry-platform-ingestion-prod-aws-dsql-cluster",
     aws_dsql_stream: "telemetry-platform-ingestion-prod-aws-dsql-stream",
     aws_dynamodb_backup: "telemetry-platform-ingestion-prod-aws-dynamodb-backup",
@@ -292,7 +302,93 @@ test("integration: aws-workload-default names every AWS resource type in the cat
       "telemetry-platform-ingestion-prod-aws-dynamodb-local-secondary-index",
     aws_dynamodb_table: "telemetry-platform-ingestion-prod-aws-dynamodb-table",
     aws_dynamodb_table_replica: "telemetry-platform-ingestion-prod-aws-dynamodb-table-replica",
+    aws_ebs_snapshot: "telemetry-platform-ingestion-prod-aws-ebs-snapshot",
+    aws_ebs_snapshot_copy: "telemetry-platform-ingestion-prod-aws-ebs-snapshot-copy",
+    aws_ebs_snapshot_import: "telemetry-platform-ingestion-prod-aws-ebs-snapshot-import",
+    aws_ebs_volume: "telemetry-platform-ingestion-prod-aws-ebs-volume",
+    aws_ebs_volume_copy: "telemetry-platform-ingestion-prod-aws-ebs-volume-copy",
+    aws_ec2_application_status_check:
+      "telemetry-platform-ingestion-prod-aws-ec2-application-status-check",
+    aws_ec2_capacity_block_reservation:
+      "telemetry-platform-ingestion-prod-aws-ec2-capacity-block-reservation",
+    aws_ec2_capacity_manager_data_export:
+      "telemetry-platform-ingestion-prod-aws-ec2-capacity-manager-data-export",
+    aws_ec2_capacity_reservation: "telemetry-platform-ingestion-prod-aws-ec2-capacity-reservation",
+    aws_ec2_capacity_reservation_fleet:
+      "telemetry-platform-ingestion-prod-aws-ec2-capacity-reservation-fleet",
+    aws_ec2_carrier_gateway: "telemetry-platform-ingestion-prod-aws-ec2-carrier-gateway",
+    aws_ec2_client_vpn_endpoint: "telemetry-platform-ingestion-prod-aws-ec2-client-vpn-endpoint",
+    aws_ec2_fleet: "telemetry-platform-ingestion-prod-aws-ec2-fleet",
+    aws_ec2_fpga_image: "telemetry-platform-ingestion-prod-aws-ec2-fpga-image",
+    aws_ec2_host: "telemetry-platform-ingestion-prod-aws-ec2-host",
+    aws_ec2_instance_connect_endpoint:
+      "telemetry-platform-ingestion-prod-aws-ec2-instance-connect-endpoint",
+    aws_ec2_instance_event_window:
+      "telemetry-platform-ingestion-prod-aws-ec2-instance-event-window",
+    aws_ec2_local_gateway_route_table:
+      "telemetry-platform-ingestion-prod-aws-ec2-local-gateway-route-table",
+    aws_ec2_local_gateway_route_table_virtual_interface_group_association:
+      "telemetry-platform-ingestion-prod-aws-ec2-local-gateway-route-table-virtual-interface-group-association",
+    aws_ec2_local_gateway_route_table_vpc_association:
+      "telemetry-platform-ingestion-prod-aws-ec2-local-gateway-route-table-vpc-association",
+    aws_ec2_local_gateway_virtual_interface:
+      "telemetry-platform-ingestion-prod-aws-ec2-local-gateway-virtual-interface",
+    aws_ec2_local_gateway_virtual_interface_group:
+      "telemetry-platform-ingestion-prod-aws-ec2-local-gateway-virtual-interface-group",
+    aws_ec2_managed_prefix_list: "telemetry-platform-ingestion-prod-aws-ec2-managed-prefix-list",
+    aws_ec2_network_insights_access_scope:
+      "telemetry-platform-ingestion-prod-aws-ec2-network-insights-access-scope",
+    aws_ec2_network_insights_access_scope_analysis:
+      "telemetry-platform-ingestion-prod-aws-ec2-network-insights-access-scope-analysis",
+    aws_ec2_network_insights_analysis:
+      "telemetry-platform-ingestion-prod-aws-ec2-network-insights-analysis",
+    aws_ec2_network_insights_path:
+      "telemetry-platform-ingestion-prod-aws-ec2-network-insights-path",
+    aws_ec2_networking_flex_cost_allocation_policy:
+      "telemetry-platform-ingestion-prod-aws-ec2-networking-flex-cost-allocation-policy",
+    aws_ec2_public_ipv4_pool: "telemetry-platform-ingestion-prod-aws-ec2-public-ipv4-pool",
+    aws_ec2_secondary_network: "telemetry-platform-ingestion-prod-aws-ec2-secondary-network",
+    aws_ec2_secondary_subnet: "telemetry-platform-ingestion-prod-aws-ec2-secondary-subnet",
+    aws_ec2_subnet_cidr_reservation:
+      "telemetry-platform-ingestion-prod-aws-ec2-subnet-cidr-reservation",
+    aws_ec2_traffic_mirror_filter:
+      "telemetry-platform-ingestion-prod-aws-ec2-traffic-mirror-filter",
+    aws_ec2_traffic_mirror_filter_rule:
+      "telemetry-platform-ingestion-prod-aws-ec2-traffic-mirror-filter-rule",
+    aws_ec2_traffic_mirror_session:
+      "telemetry-platform-ingestion-prod-aws-ec2-traffic-mirror-session",
+    aws_ec2_traffic_mirror_target:
+      "telemetry-platform-ingestion-prod-aws-ec2-traffic-mirror-target",
+    aws_ec2_transit_gateway: "telemetry-platform-ingestion-prod-aws-ec2-transit-gateway",
+    aws_ec2_transit_gateway_attachment:
+      "telemetry-platform-ingestion-prod-aws-ec2-transit-gateway-attachment",
+    aws_ec2_transit_gateway_connect:
+      "telemetry-platform-ingestion-prod-aws-ec2-transit-gateway-connect",
+    aws_ec2_transit_gateway_connect_peer:
+      "telemetry-platform-ingestion-prod-aws-ec2-transit-gateway-connect-peer",
+    aws_ec2_transit_gateway_metering_policy:
+      "telemetry-platform-ingestion-prod-aws-ec2-transit-gateway-metering-policy",
+    aws_ec2_transit_gateway_multicast_domain:
+      "telemetry-platform-ingestion-prod-aws-ec2-transit-gateway-multicast-domain",
+    aws_ec2_transit_gateway_network_function_attachment:
+      "telemetry-platform-ingestion-prod-aws-ec2-transit-gateway-network-function-attachment",
+    aws_ec2_transit_gateway_peering_attachment:
+      "telemetry-platform-ingestion-prod-aws-ec2-transit-gateway-peering-attachment",
+    aws_ec2_transit_gateway_peering_attachment_accepter:
+      "telemetry-platform-ingestion-prod-aws-ec2-transit-gateway-peering-attachment-accepter",
+    aws_ec2_transit_gateway_policy_table:
+      "telemetry-platform-ingestion-prod-aws-ec2-transit-gateway-policy-table",
+    aws_ec2_transit_gateway_route_table:
+      "telemetry-platform-ingestion-prod-aws-ec2-transit-gateway-route-table",
+    aws_ec2_transit_gateway_vpc_attachment:
+      "telemetry-platform-ingestion-prod-aws-ec2-transit-gateway-vpc-attachment",
+    aws_ec2_transit_gateway_vpc_attachment_accepter:
+      "telemetry-platform-ingestion-prod-aws-ec2-transit-gateway-vpc-attachment-accepter",
     aws_ecr_repository: "telemetry-platform/ingestion",
+    aws_egress_only_internet_gateway:
+      "telemetry-platform-ingestion-prod-aws-egress-only-internet-gateway",
+    aws_eip: "telemetry-platform-ingestion-prod-aws-eip",
+    aws_flow_log: "telemetry-platform-ingestion-prod-aws-flow-log",
     aws_iam_group: "telemetry-platform-ingestion-prod-aws-iam-group",
     aws_iam_group_policy: "telemetry-platform-ingestion-prod-aws-iam-group-policy",
     aws_iam_instance_profile: "telemetry-platform-ingestion-prod-aws-iam-instance-profile",
@@ -308,6 +404,9 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_iam_virtual_mfa_device: "telemetry-platform-ingestion-prod-aws-iam-virtual-mfa-device",
     aws_identitystore_group: "telemetry-platform-ingestion-prod-aws-identitystore-group",
     aws_identitystore_user: "telemetry-platform-ingestion-prod-aws-identitystore-user",
+    aws_instance: "telemetry-platform-ingestion-prod-aws-instance",
+    aws_internet_gateway: "telemetry-platform-ingestion-prod-aws-internet-gateway",
+    aws_key_pair: "telemetry-platform-ingestion-prod-aws-key-pair",
     aws_kinesis_firehose_delivery_stream:
       "telemetry-platform-ingestion-prod-aws-kinesis-firehose-delivery-stream",
     aws_kinesis_stream: "telemetry-platform-ingestion-prod-aws-kinesis-stream",
@@ -335,7 +434,12 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_lambda_web_function: "telemetry-platform-ingestion-prod-aws-lambda-web-function",
     aws_lambda_web_function_endpoint:
       "telemetry-platform-ingestion-prod-aws-lambda-web-function-endpoint",
+    aws_launch_template: "telemetry-platform-ingestion-prod-aws-launch-template",
     aws_lb: "telemetry-platform-ingestion-prod-aws-lb",
+    aws_nat_gateway: "telemetry-platform-ingestion-prod-aws-nat-gateway",
+    aws_network_acl: "telemetry-platform-ingestion-prod-aws-network-acl",
+    aws_network_interface: "telemetry-platform-ingestion-prod-aws-network-interface",
+    aws_placement_group: "telemetry-platform-ingestion-prod-aws-placement-group",
     aws_rds_blue_green_deployment:
       "telemetry-platform-ingestion-prod-aws-rds-blue-green-deployment",
     aws_rds_branch: "telemetry-platform-ingestion-prod-aws-rds-branch",
@@ -364,9 +468,13 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_rds_reserved_instance: "telemetry-platform-ingestion-prod-aws-rds-reserved-instance",
     aws_rds_shard_group: "telemetry-platform-ingestion-prod-aws-rds-shard-group",
     aws_rds_tenant_database: "sales",
+    aws_route_table: "telemetry-platform-ingestion-prod-aws-route-table",
     aws_s3_bucket: FIXTURE_BUCKET_NAME,
     aws_secretsmanager_secret: "telemetry-platform/prod/ingestion",
+    aws_security_group: "telemetry-platform-ingestion-prod-aws-security-group",
     aws_sns_topic: "telemetry-platform-ingestion-prod-aws-sns-topic",
+    aws_spot_fleet_request: "telemetry-platform-ingestion-prod-aws-spot-fleet-request",
+    aws_spot_instance_request: "telemetry-platform-ingestion-prod-aws-spot-instance-request",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-aws-sqs-queue",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
     aws_sso_instance: "telemetry-platform-ingestion-prod-aws-sso-instance",
@@ -374,6 +482,50 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_ssoadmin_permission_set: "telemetry-platform-ingestion-prod-aws-ssoadmin-permission-set",
     aws_ssoadmin_trusted_token_issuer:
       "telemetry-platform-ingestion-prod-aws-ssoadmin-trusted-token-issuer",
+    aws_subnet: "telemetry-platform-ingestion-prod-aws-subnet",
+    aws_verifiedaccess_endpoint: "telemetry-platform-ingestion-prod-aws-verifiedaccess-endpoint",
+    aws_verifiedaccess_group: "telemetry-platform-ingestion-prod-aws-verifiedaccess-group",
+    aws_verifiedaccess_instance: "telemetry-platform-ingestion-prod-aws-verifiedaccess-instance",
+    aws_verifiedaccess_trust_provider:
+      "telemetry-platform-ingestion-prod-aws-verifiedaccess-trust-provider",
+    aws_vpc: "telemetry-platform-ingestion-prod-aws-vpc",
+    aws_vpc_block_public_access_exclusion:
+      "telemetry-platform-ingestion-prod-aws-vpc-block-public-access-exclusion",
+    aws_vpc_dhcp_options: "telemetry-platform-ingestion-prod-aws-vpc-dhcp-options",
+    aws_vpc_encryption_control: "telemetry-platform-ingestion-prod-aws-vpc-encryption-control",
+    aws_vpc_endpoint: "telemetry-platform-ingestion-prod-aws-vpc-endpoint",
+    aws_vpc_endpoint_service: "telemetry-platform-ingestion-prod-aws-vpc-endpoint-service",
+    aws_vpc_ipam: "telemetry-platform-ingestion-prod-aws-vpc-ipam",
+    aws_vpc_ipam_external_resource_verification_token:
+      "telemetry-platform-ingestion-prod-aws-vpc-ipam-external-resource-verification-token",
+    aws_vpc_ipam_internet_registry_association:
+      "telemetry-platform-ingestion-prod-aws-vpc-ipam-internet-registry-association",
+    aws_vpc_ipam_pool: "telemetry-platform-ingestion-prod-aws-vpc-ipam-pool",
+    aws_vpc_ipam_pool_cidr_allocation:
+      "telemetry-platform-ingestion-prod-aws-vpc-ipam-pool-cidr-allocation",
+    aws_vpc_ipam_prefix_list_resolver:
+      "telemetry-platform-ingestion-prod-aws-vpc-ipam-prefix-list-resolver",
+    aws_vpc_ipam_prefix_list_resolver_target:
+      "telemetry-platform-ingestion-prod-aws-vpc-ipam-prefix-list-resolver-target",
+    aws_vpc_ipam_resource_discovery:
+      "telemetry-platform-ingestion-prod-aws-vpc-ipam-resource-discovery",
+    aws_vpc_ipam_resource_discovery_association:
+      "telemetry-platform-ingestion-prod-aws-vpc-ipam-resource-discovery-association",
+    aws_vpc_ipam_scope: "telemetry-platform-ingestion-prod-aws-vpc-ipam-scope",
+    aws_vpc_peering_connection: "telemetry-platform-ingestion-prod-aws-vpc-peering-connection",
+    aws_vpc_peering_connection_accepter:
+      "telemetry-platform-ingestion-prod-aws-vpc-peering-connection-accepter",
+    aws_vpc_route_server: "telemetry-platform-ingestion-prod-aws-vpc-route-server",
+    aws_vpc_route_server_endpoint:
+      "telemetry-platform-ingestion-prod-aws-vpc-route-server-endpoint",
+    aws_vpc_route_server_peer: "telemetry-platform-ingestion-prod-aws-vpc-route-server-peer",
+    aws_vpc_security_group_egress_rule:
+      "telemetry-platform-ingestion-prod-aws-vpc-security-group-egress-rule",
+    aws_vpc_security_group_ingress_rule:
+      "telemetry-platform-ingestion-prod-aws-vpc-security-group-ingress-rule",
+    aws_vpn_concentrator: "telemetry-platform-ingestion-prod-aws-vpn-concentrator",
+    aws_vpn_connection: "telemetry-platform-ingestion-prod-aws-vpn-connection",
+    aws_vpn_gateway: "telemetry-platform-ingestion-prod-aws-vpn-gateway",
   };
   const awsTypes = listResourceTypes().filter((type) => type.startsWith("aws_"));
   assert.deepEqual(awsTypes, Object.keys(expected), "update this table for new AWS types");
@@ -393,6 +545,9 @@ test("integration: aws-workload-default names every AWS resource type in the cat
 test("integration: aws-workload-compact abbreviates every AWS resource type in the catalog", () => {
   const expected = {
     aws_acm_certificate: "telemetry-platform-ingestion-prod-acm",
+    aws_ami: "telemetry-platform-ingestion-prod-ami",
+    aws_ami_copy: "telemetry-platform-ingestion-prod-amicopy",
+    aws_ami_from_instance: "telemetry-platform-ingestion-prod-amiinst",
     aws_api_gateway_api_key: "telemetry-platform-ingestion-prod-apikey",
     aws_api_gateway_authorizer: "telemetry-platform-ingestion-prod-authorizer",
     aws_api_gateway_client_certificate: "telemetry-platform-ingestion-prod-clientcert",
@@ -439,6 +594,7 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_cognito_user_pool: "telemetry-platform-ingestion-prod-userpool",
     aws_cognito_user_pool_client: "telemetry-platform-ingestion-prod-client",
     aws_cognito_user_pool_domain: "telemetry-platform-ingestion-prod",
+    aws_customer_gateway: "telemetry-platform-ingestion-prod-cgw",
     aws_dax_cluster: "ingestion-prod",
     aws_dax_parameter_group: "telemetry-platform-ingestion-prod-daxparam",
     aws_dax_subnet_group: "telemetry-platform-ingestion-prod-daxsubnet",
@@ -456,6 +612,12 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_db_snapshot_copy: "telemetry-platform-ingestion-prod-snapcopy",
     aws_db_snapshot_tenant_database: "telemetry-platform-ingestion-prod-tenantsnap",
     aws_db_subnet_group: "telemetry-platform-ingestion-prod-dbsubnet",
+    aws_default_network_acl: "telemetry-platform-ingestion-prod-defaultacl",
+    aws_default_route_table: "telemetry-platform-ingestion-prod-defaultrtb",
+    aws_default_security_group: "telemetry-platform-ingestion-prod-defaultsg",
+    aws_default_subnet: "telemetry-platform-ingestion-prod-defaultsubnet",
+    aws_default_vpc: "telemetry-platform-ingestion-prod-defaultvpc",
+    aws_default_vpc_dhcp_options: "telemetry-platform-ingestion-prod-defaultdhcp",
     aws_dsql_cluster: "telemetry-platform-ingestion-prod-dsql",
     aws_dsql_stream: "telemetry-platform-ingestion-prod-dsqlstream",
     aws_dynamodb_backup: "telemetry-platform-ingestion-prod-ddbbackup",
@@ -464,7 +626,64 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_dynamodb_local_secondary_index: "telemetry-platform-ingestion-prod-lsi",
     aws_dynamodb_table: "telemetry-platform-ingestion-prod-ddb",
     aws_dynamodb_table_replica: "telemetry-platform-ingestion-prod-replica",
+    aws_ebs_snapshot: "telemetry-platform-ingestion-prod-ebssnap",
+    aws_ebs_snapshot_copy: "telemetry-platform-ingestion-prod-ebssnapcopy",
+    aws_ebs_snapshot_import: "telemetry-platform-ingestion-prod-ebssnapimport",
+    aws_ebs_volume: "telemetry-platform-ingestion-prod-ebs",
+    aws_ebs_volume_copy: "telemetry-platform-ingestion-prod-ebscopy",
+    aws_ec2_application_status_check: "telemetry-platform-ingestion-prod-appcheck",
+    aws_ec2_capacity_block_reservation: "telemetry-platform-ingestion-prod-capblock",
+    aws_ec2_capacity_manager_data_export: "telemetry-platform-ingestion-prod-capexport",
+    aws_ec2_capacity_reservation: "telemetry-platform-ingestion-prod-capres",
+    aws_ec2_capacity_reservation_fleet: "telemetry-platform-ingestion-prod-capfleet",
+    aws_ec2_carrier_gateway: "telemetry-platform-ingestion-prod-cagw",
+    aws_ec2_client_vpn_endpoint: "telemetry-platform-ingestion-prod-cvpn",
+    aws_ec2_fleet: "telemetry-platform-ingestion-prod-fleet",
+    aws_ec2_fpga_image: "telemetry-platform-ingestion-prod-afi",
+    aws_ec2_host: "telemetry-platform-ingestion-prod-host",
+    aws_ec2_instance_connect_endpoint: "telemetry-platform-ingestion-prod-eice",
+    aws_ec2_instance_event_window: "telemetry-platform-ingestion-prod-eventwindow",
+    aws_ec2_local_gateway_route_table: "telemetry-platform-ingestion-prod-lgwrtb",
+    aws_ec2_local_gateway_route_table_virtual_interface_group_association:
+      "telemetry-platform-ingestion-prod-lgwvifgrpassoc",
+    aws_ec2_local_gateway_route_table_vpc_association:
+      "telemetry-platform-ingestion-prod-lgwvpcassoc",
+    aws_ec2_local_gateway_virtual_interface: "telemetry-platform-ingestion-prod-lgwvif",
+    aws_ec2_local_gateway_virtual_interface_group: "telemetry-platform-ingestion-prod-lgwvifgrp",
+    aws_ec2_managed_prefix_list: "telemetry-platform-ingestion-prod-pl",
+    aws_ec2_network_insights_access_scope: "telemetry-platform-ingestion-prod-niscope",
+    aws_ec2_network_insights_access_scope_analysis:
+      "telemetry-platform-ingestion-prod-niscopeanalysis",
+    aws_ec2_network_insights_analysis: "telemetry-platform-ingestion-prod-nianalysis",
+    aws_ec2_network_insights_path: "telemetry-platform-ingestion-prod-nipath",
+    aws_ec2_networking_flex_cost_allocation_policy: "telemetry-platform-ingestion-prod-fcapolicy",
+    aws_ec2_public_ipv4_pool: "telemetry-platform-ingestion-prod-ipv4pool",
+    aws_ec2_secondary_network: "telemetry-platform-ingestion-prod-secnet",
+    aws_ec2_secondary_subnet: "telemetry-platform-ingestion-prod-secsubnet",
+    aws_ec2_subnet_cidr_reservation: "telemetry-platform-ingestion-prod-cidrres",
+    aws_ec2_traffic_mirror_filter: "telemetry-platform-ingestion-prod-tmfilter",
+    aws_ec2_traffic_mirror_filter_rule: "telemetry-platform-ingestion-prod-tmrule",
+    aws_ec2_traffic_mirror_session: "telemetry-platform-ingestion-prod-tmsession",
+    aws_ec2_traffic_mirror_target: "telemetry-platform-ingestion-prod-tmtarget",
+    aws_ec2_transit_gateway: "telemetry-platform-ingestion-prod-tgw",
+    aws_ec2_transit_gateway_attachment: "telemetry-platform-ingestion-prod-tgwattach",
+    aws_ec2_transit_gateway_connect: "telemetry-platform-ingestion-prod-tgwconnect",
+    aws_ec2_transit_gateway_connect_peer: "telemetry-platform-ingestion-prod-tgwpeer",
+    aws_ec2_transit_gateway_metering_policy: "telemetry-platform-ingestion-prod-tgwmetering",
+    aws_ec2_transit_gateway_multicast_domain: "telemetry-platform-ingestion-prod-tgwmcast",
+    aws_ec2_transit_gateway_network_function_attachment: "telemetry-platform-ingestion-prod-tgwnfa",
+    aws_ec2_transit_gateway_peering_attachment: "telemetry-platform-ingestion-prod-tgwpeering",
+    aws_ec2_transit_gateway_peering_attachment_accepter:
+      "telemetry-platform-ingestion-prod-tgwpeeringaccept",
+    aws_ec2_transit_gateway_policy_table: "telemetry-platform-ingestion-prod-tgwpolicy",
+    aws_ec2_transit_gateway_route_table: "telemetry-platform-ingestion-prod-tgwrtb",
+    aws_ec2_transit_gateway_vpc_attachment: "telemetry-platform-ingestion-prod-tgwvpc",
+    aws_ec2_transit_gateway_vpc_attachment_accepter:
+      "telemetry-platform-ingestion-prod-tgwvpcaccept",
     aws_ecr_repository: "telemetry-platform/ingestion",
+    aws_egress_only_internet_gateway: "telemetry-platform-ingestion-prod-eigw",
+    aws_eip: "telemetry-platform-ingestion-prod-eip",
+    aws_flow_log: "telemetry-platform-ingestion-prod-flowlog",
     aws_iam_group: "telemetry-platform-ingestion-prod-iamgroup",
     aws_iam_group_policy: "telemetry-platform-ingestion-prod-grouppolicy",
     aws_iam_instance_profile: "telemetry-platform-ingestion-prod-profile",
@@ -479,6 +698,9 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_iam_virtual_mfa_device: "telemetry-platform-ingestion-prod-mfa",
     aws_identitystore_group: "telemetry-platform-ingestion-prod-idgroup",
     aws_identitystore_user: "telemetry-platform-ingestion-prod-iduser",
+    aws_instance: "telemetry-platform-ingestion-prod-ec2",
+    aws_internet_gateway: "telemetry-platform-ingestion-prod-igw",
+    aws_key_pair: "telemetry-platform-ingestion-prod-keypair",
     aws_kinesis_firehose_delivery_stream: "telemetry-platform-ingestion-prod-firehose",
     aws_kinesis_stream: "telemetry-platform-ingestion-prod-kinesis",
     aws_kinesisanalyticsv2_application: "telemetry-platform-ingestion-prod-flink",
@@ -500,7 +722,12 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_lambda_runtime_version: "telemetry-platform-ingestion-prod-rtver",
     aws_lambda_web_function: "telemetry-platform-ingestion-prod-webfn",
     aws_lambda_web_function_endpoint: "telemetry-platform-ingestion-prod-webep",
+    aws_launch_template: "telemetry-platform-ingestion-prod-lt",
     aws_lb: "telemetry-platform-ingestion-prod-lb",
+    aws_nat_gateway: "telemetry-platform-ingestion-prod-nat",
+    aws_network_acl: "telemetry-platform-ingestion-prod-nacl",
+    aws_network_interface: "telemetry-platform-ingestion-prod-eni",
+    aws_placement_group: "telemetry-platform-ingestion-prod-pg",
     aws_rds_blue_green_deployment: "telemetry-platform-ingestion-prod-bluegreen",
     aws_rds_branch: "telemetry-platform-ingestion-prod-dbbranch",
     aws_rds_capacity_reservation: "telemetry-platform-ingestion-prod-dbcapacity",
@@ -523,15 +750,51 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_rds_reserved_instance: "telemetry-platform-ingestion-prod-reserveddb",
     aws_rds_shard_group: "telemetry-platform-ingestion-prod-shard",
     aws_rds_tenant_database: "sales",
+    aws_route_table: "telemetry-platform-ingestion-prod-rtb",
     aws_s3_bucket: FIXTURE_BUCKET_NAME,
     aws_secretsmanager_secret: "telemetry-platform/prod/ingestion",
+    aws_security_group: "telemetry-platform-ingestion-prod-sg",
     aws_sns_topic: "telemetry-platform-ingestion-prod-sns",
+    aws_spot_fleet_request: "telemetry-platform-ingestion-prod-spotfleet",
+    aws_spot_instance_request: "telemetry-platform-ingestion-prod-spot",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-sqs",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
     aws_sso_instance: "telemetry-platform-ingestion-prod-sso",
     aws_ssoadmin_application: "telemetry-platform-ingestion-prod-ssoapp",
     aws_ssoadmin_permission_set: "telemetry-platform-ingestion-prod-pset",
     aws_ssoadmin_trusted_token_issuer: "telemetry-platform-ingestion-prod-issuer",
+    aws_subnet: "telemetry-platform-ingestion-prod-subnet",
+    aws_verifiedaccess_endpoint: "telemetry-platform-ingestion-prod-vaendpoint",
+    aws_verifiedaccess_group: "telemetry-platform-ingestion-prod-vagroup",
+    aws_verifiedaccess_instance: "telemetry-platform-ingestion-prod-vainstance",
+    aws_verifiedaccess_trust_provider: "telemetry-platform-ingestion-prod-vatrust",
+    aws_vpc: "telemetry-platform-ingestion-prod-vpc",
+    aws_vpc_block_public_access_exclusion: "telemetry-platform-ingestion-prod-vpcbpa",
+    aws_vpc_dhcp_options: "telemetry-platform-ingestion-prod-dhcp",
+    aws_vpc_encryption_control: "telemetry-platform-ingestion-prod-vpcenc",
+    aws_vpc_endpoint: "telemetry-platform-ingestion-prod-vpce",
+    aws_vpc_endpoint_service: "telemetry-platform-ingestion-prod-vpces",
+    aws_vpc_ipam: "telemetry-platform-ingestion-prod-ipam",
+    aws_vpc_ipam_external_resource_verification_token:
+      "telemetry-platform-ingestion-prod-ipamtoken",
+    aws_vpc_ipam_internet_registry_association: "telemetry-platform-ingestion-prod-ipamirr",
+    aws_vpc_ipam_pool: "telemetry-platform-ingestion-prod-ipampool",
+    aws_vpc_ipam_pool_cidr_allocation: "telemetry-platform-ingestion-prod-ipamalloc",
+    aws_vpc_ipam_prefix_list_resolver: "telemetry-platform-ingestion-prod-ipamplr",
+    aws_vpc_ipam_prefix_list_resolver_target: "telemetry-platform-ingestion-prod-ipamplrtarget",
+    aws_vpc_ipam_resource_discovery: "telemetry-platform-ingestion-prod-ipamrd",
+    aws_vpc_ipam_resource_discovery_association: "telemetry-platform-ingestion-prod-ipamrdassoc",
+    aws_vpc_ipam_scope: "telemetry-platform-ingestion-prod-ipamscope",
+    aws_vpc_peering_connection: "telemetry-platform-ingestion-prod-pcx",
+    aws_vpc_peering_connection_accepter: "telemetry-platform-ingestion-prod-pcxaccept",
+    aws_vpc_route_server: "telemetry-platform-ingestion-prod-routeserver",
+    aws_vpc_route_server_endpoint: "telemetry-platform-ingestion-prod-rsendpoint",
+    aws_vpc_route_server_peer: "telemetry-platform-ingestion-prod-rspeer",
+    aws_vpc_security_group_egress_rule: "telemetry-platform-ingestion-prod-sgegress",
+    aws_vpc_security_group_ingress_rule: "telemetry-platform-ingestion-prod-sgingress",
+    aws_vpn_concentrator: "telemetry-platform-ingestion-prod-vpnconc",
+    aws_vpn_connection: "telemetry-platform-ingestion-prod-vpn",
+    aws_vpn_gateway: "telemetry-platform-ingestion-prod-vgw",
   };
   const awsTypes = listResourceTypes().filter((type) => type.startsWith("aws_"));
   assert.deepEqual(awsTypes, Object.keys(expected), "update this table for new AWS types");
@@ -2270,4 +2533,50 @@ test("RDS reserves service tag prefixes and DSQL uses its own tag alphabet", () 
   assert.deepEqual(failureCodes(evaluateTagged("aws_dsql_stream", { owner: "café" })), [
     "tag-value-character",
   ]);
+});
+
+test("AMI registration, copy and instance images share the EC2 image name contract", () => {
+  for (const type of ["aws_ami", "aws_ami_copy", "aws_ami_from_instance"]) {
+    assertEnforcesLiteralMaxLength(type, 128);
+    assert.equal(evaluateLiteralName(type, "os [x86]/v2.1@prod").validation.valid, true);
+    for (const name of ["ab", "image:2", "image*"]) {
+      assert.equal(evaluateLiteralName(type, name).validation.valid, false);
+    }
+    assert.deepEqual(getResourceDefinition(type).tag_constraints.key.forbidden_prefixes, ["aws:"]);
+  }
+});
+
+test("EC2 enforces resource-specific native name alphabets and reserved prefixes", () => {
+  for (const [type, name] of [
+    ["aws_security_group", "sg-generated"],
+    ["aws_launch_template", "template with spaces"],
+    ["aws_ec2_managed_prefix_list", "com.amazonaws.service"],
+    ["aws_key_pair", "café"],
+    ["aws_placement_group", "café"],
+  ])
+    assert.equal(evaluateLiteralName(type, name).validation.valid, false, type);
+  assert.equal(evaluateLiteralName("aws_security_group", "app (port 443)").validation.valid, true);
+  assertEnforcesLiteralMaxLength("aws_launch_template", 128);
+});
+
+test("workload packs label VPC, EC2 and EBS resources with service-assigned IDs", () => {
+  for (const type of [
+    "aws_vpc",
+    "aws_subnet",
+    "aws_instance",
+    "aws_default_security_group",
+    "aws_ebs_volume",
+    "aws_ebs_snapshot",
+    "aws_vpc_peering_connection_accepter",
+    "aws_ec2_transit_gateway_vpc_attachment_accepter",
+  ]) {
+    assert.equal(getResourceDefinition(type).accepts_name, false);
+    const result = evaluateTagged(type, { owner: "ops#1" });
+    assert.equal(result.validation.valid, true, type);
+    assert.equal(result.outputs.metadata.tags.Name, result.outputs.name);
+    assert.deepEqual(getResourceDefinition(type).tag_constraints.key.forbidden_prefixes, [
+      "aws:",
+      "ec2:SharedTag/",
+    ]);
+  }
 });

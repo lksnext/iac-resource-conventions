@@ -231,3 +231,38 @@ export const AWS_DSQL_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
   key: { ...TAG_KEY, character_constraints: ASCII_TAG_CHARACTERS },
   value: { ...TAG_VALUE, character_constraints: ASCII_TAG_CHARACTERS },
 });
+
+/**
+ * Amazon EC2 tag limits for AMIs (EC2 `image` resources).
+ *
+ * Source (retrieved 2026-12):
+ * {@link https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Using_Tags.html#tag-restrictions}
+ * ("Tag restrictions") — "Maximum number of tags per resource – 50", "Maximum key
+ * length – 128 Unicode characters in UTF-8", "Maximum value length – 256 Unicode
+ * characters in UTF-8", "Although EC2 allows for any character in its tags, other AWS
+ * services are more restrictive", and "The `aws:` prefix is reserved for AWS use".
+ * Evidence: Explicit; no `character_constraints`, because EC2 allows any character.
+ * The 1-character key minimum comes from the general AWS tag requirements.
+ */
+export const AWS_EC2_IMAGE_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
+  max_count: 50,
+  key: { min_length: 1, max_length: 128, length_unit: "code_points", forbidden_prefixes: ["aws:"] },
+  value: { max_length: 256, length_unit: "code_points" },
+});
+
+/**
+ * {@link AWS_EC2_IMAGE_TAG_CONSTRAINTS}, plus the `ec2:SharedTag/` key prefix that the
+ * same page ("Sharing tags") reserves for images: "Amazon EC2 supports shared tags
+ * only for image resources. You cannot use the `ec2:SharedTag/` prefix on other EC2
+ * resource types." Used by every EC2, VPC, and EBS Resource Definition other than AMIs.
+ */
+export const AWS_EC2_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
+  max_count: 50,
+  key: {
+    min_length: 1,
+    max_length: 128,
+    length_unit: "code_points",
+    forbidden_prefixes: ["aws:", "ec2:SharedTag/"],
+  },
+  value: { max_length: 256, length_unit: "code_points" },
+});
