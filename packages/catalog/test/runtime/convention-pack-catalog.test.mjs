@@ -229,6 +229,25 @@ test("aws-workload-default: KMS alias override matches the artifact's resource-t
   });
 });
 
+test("aws-workload-default: FIFO queue and topic overrides match the artifact's resource-type naming policy", () => {
+  const pack = getConventionPack("aws-workload-default");
+  const environment = { production: "prod", staging: "stg", development: "dev" };
+  assert.deepEqual(pack.naming_overrides.aws_sqs_queue_fifo, {
+    suffix: ".fifo",
+    abbreviations: {
+      "deployment.environment": environment,
+      "functional.resource_type": { aws_sqs_queue_fifo: "aws-sqs-queue" },
+    },
+  });
+  assert.deepEqual(pack.naming_overrides.aws_sns_topic_fifo, {
+    suffix: ".fifo",
+    abbreviations: {
+      "deployment.environment": environment,
+      "functional.resource_type": { aws_sns_topic_fifo: "aws-sns-topic" },
+    },
+  });
+});
+
 test("aws-workload-default: Secrets Manager secret override matches the artifact's resource-type naming policy", () => {
   const pack = getConventionPack("aws-workload-default");
   assert.deepEqual(pack.naming_overrides.aws_secretsmanager_secret, {
@@ -272,6 +291,8 @@ test("aws-workload-default: SSM parameter override matches the artifact's resour
     "aws_ecr_repository",
     "aws_kms_alias",
     "aws_s3_bucket",
+    "aws_sns_topic_fifo",
+    "aws_sqs_queue_fifo",
     "aws_secretsmanager_secret",
     "aws_ssm_parameter",
   ]);
@@ -547,8 +568,22 @@ test("aws-workload-compact: abbreviations match the artifact's Naming projection
       aws_ec2_transit_gateway_route_table: "tgwrtb",
       aws_ec2_transit_gateway_vpc_attachment: "tgwvpc",
       aws_ec2_transit_gateway_vpc_attachment_accepter: "tgwvpcaccept",
+      aws_ecs_capacity_provider: "ecscp",
+      aws_ecs_cluster: "ecs",
+      aws_ecs_express_gateway_service: "ecsexpress",
+      aws_ecs_service: "ecssvc",
+      aws_ecs_task_definition: "task",
+      aws_ecs_task_set: "taskset",
       aws_egress_only_internet_gateway: "eigw",
       aws_eip: "eip",
+      aws_eks_access_entry: "eksaccess",
+      aws_eks_addon: "addon",
+      aws_eks_capability: "ekscap",
+      aws_eks_cluster: "eks",
+      aws_eks_fargate_profile: "fargate",
+      aws_eks_identity_provider_config: "eksidp",
+      aws_eks_node_group: "nodegroup",
+      aws_eks_pod_identity_association: "podidentity",
       aws_flow_log: "flowlog",
       aws_iam_group: "iamgroup",
       aws_iam_group_policy: "grouppolicy",
@@ -620,10 +655,13 @@ test("aws-workload-compact: abbreviations match the artifact's Naming projection
       aws_s3_bucket: "s3",
       aws_secretsmanager_secret: "secret",
       aws_security_group: "sg",
+      aws_sns_platform_application: "snsapp",
       aws_sns_topic: "sns",
+      aws_sns_topic_fifo: "sns",
       aws_spot_fleet_request: "spotfleet",
       aws_spot_instance_request: "spot",
       aws_sqs_queue: "sqs",
+      aws_sqs_queue_fifo: "sqs",
       aws_ssm_parameter: "param",
       aws_sso_instance: "sso",
       aws_ssoadmin_application: "ssoapp",
@@ -691,14 +729,30 @@ test("aws-workload-compact: every Region abbreviation follows the artifact's rul
   assert.equal(new Set(Object.values(locations)).size, Object.keys(locations).length);
 });
 
-test("aws-workload-compact: every field except id and abbreviations is identical to aws-workload-default", () => {
-  const { id, abbreviations, ...pack } = getConventionPack("aws-workload-compact");
+test("aws-workload-compact: every field except id, abbreviations, and the FIFO overrides' abbreviations is identical to aws-workload-default", () => {
+  const { id, abbreviations, naming_overrides, ...pack } =
+    getConventionPack("aws-workload-compact");
   const {
     id: baseId,
     abbreviations: baseAbbreviations,
+    naming_overrides: baseOverrides,
     ...base
   } = getConventionPack("aws-workload-default");
   assert.deepEqual(pack, base);
+
+  const { aws_sns_topic_fifo, aws_sqs_queue_fifo, ...overrides } = naming_overrides;
+  const {
+    aws_sns_topic_fifo: baseTopicFifo,
+    aws_sqs_queue_fifo: baseQueueFifo,
+    ...baseRest
+  } = baseOverrides;
+  assert.deepEqual(overrides, baseRest);
+  assert.deepEqual(Object.keys(naming_overrides), Object.keys(baseOverrides));
+  // The compact pack abbreviates the FIFO resource types in its own table, so its overrides keep only the suffix.
+  assert.deepEqual(aws_sns_topic_fifo, { suffix: ".fifo" });
+  assert.deepEqual(aws_sqs_queue_fifo, { suffix: ".fifo" });
+  assert.equal(baseTopicFifo.suffix, ".fifo");
+  assert.equal(baseQueueFifo.suffix, ".fifo");
 });
 
 // --- Fidelity: aws-workload-scoped matches

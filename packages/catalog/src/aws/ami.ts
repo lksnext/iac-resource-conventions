@@ -2,8 +2,9 @@ import type {
   ResourceDefinition,
   ResourceRenderingConstraints,
 } from "@lksnext/iac-conventions-core";
+import { byResourceType } from "../internal/by-resource-type.js";
 import { deepFreeze } from "../internal/deep-freeze.js";
-import { byResourceType, ec2Named } from "./ec2-definitions.js";
+import { ec2Named } from "./ec2-definitions.js";
 import { AWS_EC2_IMAGE_TAG_CONSTRAINTS } from "./tag-constraints.js";
 
 /**

@@ -339,3 +339,14 @@ vpcbpa
 vpcenc
 vpces
 vpnconc
+ecscp
+ecsexpress
+ecssvc
+eksaccess
+ekscap
+eksidp
+nodegroup
+podidentity
+redrive
+snsapp
+taskset

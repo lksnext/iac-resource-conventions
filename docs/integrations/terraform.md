@@ -237,6 +237,17 @@ type or Region level, and keeps `_` in the values. See
 The `aws-ssm-parameter-path` pack generates the same path and is deprecated; replace
 it with the pack the rest of the configuration uses.
 
+### FIFO queues and topics
+
+Terraform creates a FIFO queue or topic with the standard resource (`aws_sqs_queue`
+with `fifo_queue = true`, `aws_sns_topic` with `fifo_topic = true`), but AWS requires
+its name to end with `.fifo`. Request the catalog resource types `aws_sqs_queue_fifo`
+and `aws_sns_topic_fifo` instead of the standard ones: `aws-workload-default` and
+`aws-workload-compact` append the suffix, for example
+`telemetry-platform-ingestion-prod-sqs.fifo`. Use `result.name` as the `name`
+unchanged; do not append `.fifo` again. The deprecated `aws-workload-scoped` pack does
+not append it.
+
 ### KMS aliases and Secrets Manager secrets
 
 `aws-workload-default` and `aws-workload-compact` generate an `aws_kms_alias` name
@@ -432,16 +443,21 @@ name as a path, start an `aws_kms_alias` name with `alias/`, and render an
 
 - **Resources that take a name** — for these AWS resources the provider treats a name
   change as a replacement: `aws_s3_bucket`, `aws_dynamodb_table`, `aws_sqs_queue`,
-  `aws_sns_topic`, `aws_kinesis_stream`, `aws_kinesis_firehose_delivery_stream`,
+  `aws_sns_topic`, `aws_sns_platform_application`, `aws_kinesis_stream`,
+  `aws_kinesis_firehose_delivery_stream`,
   `aws_kinesisanalyticsv2_application`, `aws_lambda_function`,
   `aws_lambda_layer_version`, `aws_iam_role`, `aws_iam_policy`, `aws_iam_role_policy`,
   `aws_iam_user_policy`, `aws_iam_group_policy`, `aws_iam_instance_profile`,
   `aws_iam_saml_provider`, `aws_iam_virtual_mfa_device`,
   `aws_cloudwatch_log_group`, `aws_cloudwatch_metric_alarm`, `aws_kms_alias`,
   `aws_secretsmanager_secret`, `aws_ssm_parameter`, `aws_lb`, `aws_ecr_repository`,
-  `aws_api_gateway_stage`, `aws_cognito_user_pool_domain`, and `aws_cognito_user_group`.
+  `aws_ecs_cluster`, `aws_ecs_service`, `aws_ecs_task_definition`,
+  `aws_ecs_capacity_provider`, `aws_eks_cluster`, `aws_eks_node_group`,
+  `aws_eks_fargate_profile`, `aws_api_gateway_stage`, `aws_cognito_user_pool_domain`,
+  and `aws_cognito_user_group`.
   Replacing a bucket, table, queue, or stream destroys its data unless it is migrated
-  first.
+  first. Replacing an ECS or EKS cluster replaces every service, task set, node group,
+  and Fargate profile in it.
   Replacing an API Gateway stage changes its invoke URL
   (`https://<api-id>.execute-api.<region>.amazonaws.com/<stage>`), and replacing a
   Cognito domain changes the sign-in URL every app client uses.

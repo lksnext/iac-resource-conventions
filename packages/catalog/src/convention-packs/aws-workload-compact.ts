@@ -10,9 +10,12 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  * Artifact at `specification/convention-packs/aws-workload-compact.md`.
  *
  * Field-by-field mapping to the artifact:
- * - every field except `id` and `abbreviations` — identical to `aws-workload-default`.
+ * - every field except `id`, `abbreviations`, and the `aws_sqs_queue_fifo` and
+ *   `aws_sns_topic_fifo` naming overrides — identical to `aws-workload-default`.
  * - `abbreviations` — "Naming projection", reproduced verbatim from the artifact's own
  *   YAML example.
+ * - the two FIFO naming overrides declare only `suffix: ".fifo"`, because this pack's
+ *   abbreviation table already maps both resource types to `sqs` and `sns`.
  */
 export const AWS_WORKLOAD_COMPACT: ConventionPack = deepFreeze({
   id: "aws-workload-compact",
@@ -211,8 +214,22 @@ export const AWS_WORKLOAD_COMPACT: ConventionPack = deepFreeze({
       aws_ec2_transit_gateway_route_table: "tgwrtb",
       aws_ec2_transit_gateway_vpc_attachment: "tgwvpc",
       aws_ec2_transit_gateway_vpc_attachment_accepter: "tgwvpcaccept",
+      aws_ecs_capacity_provider: "ecscp",
+      aws_ecs_cluster: "ecs",
+      aws_ecs_express_gateway_service: "ecsexpress",
+      aws_ecs_service: "ecssvc",
+      aws_ecs_task_definition: "task",
+      aws_ecs_task_set: "taskset",
       aws_egress_only_internet_gateway: "eigw",
       aws_eip: "eip",
+      aws_eks_access_entry: "eksaccess",
+      aws_eks_addon: "addon",
+      aws_eks_capability: "ekscap",
+      aws_eks_cluster: "eks",
+      aws_eks_fargate_profile: "fargate",
+      aws_eks_identity_provider_config: "eksidp",
+      aws_eks_node_group: "nodegroup",
+      aws_eks_pod_identity_association: "podidentity",
       aws_flow_log: "flowlog",
       aws_iam_group: "iamgroup",
       aws_iam_group_policy: "grouppolicy",
@@ -284,10 +301,13 @@ export const AWS_WORKLOAD_COMPACT: ConventionPack = deepFreeze({
       aws_s3_bucket: "s3",
       aws_secretsmanager_secret: "secret",
       aws_security_group: "sg",
+      aws_sns_platform_application: "snsapp",
       aws_sns_topic: "sns",
+      aws_sns_topic_fifo: "sns",
       aws_spot_fleet_request: "spotfleet",
       aws_spot_instance_request: "spot",
       aws_sqs_queue: "sqs",
+      aws_sqs_queue_fifo: "sqs",
       aws_ssm_parameter: "param",
       aws_sso_instance: "sso",
       aws_ssoadmin_application: "ssoapp",
@@ -406,6 +426,8 @@ export const AWS_WORKLOAD_COMPACT: ConventionPack = deepFreeze({
       },
       additional_required_attributes: ["runtime.provider_scope_id", "deployment.location"],
     },
+    aws_sns_topic_fifo: { suffix: ".fifo" },
+    aws_sqs_queue_fifo: { suffix: ".fifo" },
     aws_secretsmanager_secret: {
       naming_component_order: [
         "organizational.system",

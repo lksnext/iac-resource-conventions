@@ -385,9 +385,26 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_ec2_transit_gateway_vpc_attachment_accepter:
       "telemetry-platform-ingestion-prod-aws-ec2-transit-gateway-vpc-attachment-accepter",
     aws_ecr_repository: "telemetry-platform/ingestion",
+    aws_ecs_capacity_provider: "telemetry-platform-ingestion-prod-aws-ecs-capacity-provider",
+    aws_ecs_cluster: "telemetry-platform-ingestion-prod-aws-ecs-cluster",
+    aws_ecs_express_gateway_service:
+      "telemetry-platform-ingestion-prod-aws-ecs-express-gateway-service",
+    aws_ecs_service: "telemetry-platform-ingestion-prod-aws-ecs-service",
+    aws_ecs_task_definition: "telemetry-platform-ingestion-prod-aws-ecs-task-definition",
+    aws_ecs_task_set: "telemetry-platform-ingestion-prod-aws-ecs-task-set",
     aws_egress_only_internet_gateway:
       "telemetry-platform-ingestion-prod-aws-egress-only-internet-gateway",
     aws_eip: "telemetry-platform-ingestion-prod-aws-eip",
+    aws_eks_access_entry: "telemetry-platform-ingestion-prod-aws-eks-access-entry",
+    aws_eks_addon: "telemetry-platform-ingestion-prod-aws-eks-addon",
+    aws_eks_capability: "telemetry-platform-ingestion-prod-aws-eks-capability",
+    aws_eks_cluster: "telemetry-platform-ingestion-prod-aws-eks-cluster",
+    aws_eks_fargate_profile: "telemetry-platform-ingestion-prod-aws-eks-fargate-profile",
+    aws_eks_identity_provider_config:
+      "telemetry-platform-ingestion-prod-aws-eks-identity-provider-config",
+    aws_eks_node_group: "telemetry-platform-ingestion-prod-aws-eks-node-group",
+    aws_eks_pod_identity_association:
+      "telemetry-platform-ingestion-prod-aws-eks-pod-identity-association",
     aws_flow_log: "telemetry-platform-ingestion-prod-aws-flow-log",
     aws_iam_group: "telemetry-platform-ingestion-prod-aws-iam-group",
     aws_iam_group_policy: "telemetry-platform-ingestion-prod-aws-iam-group-policy",
@@ -472,10 +489,13 @@ test("integration: aws-workload-default names every AWS resource type in the cat
     aws_s3_bucket: FIXTURE_BUCKET_NAME,
     aws_secretsmanager_secret: "telemetry-platform/prod/ingestion",
     aws_security_group: "telemetry-platform-ingestion-prod-aws-security-group",
+    aws_sns_platform_application: "telemetry-platform-ingestion-prod-aws-sns-platform-application",
     aws_sns_topic: "telemetry-platform-ingestion-prod-aws-sns-topic",
+    aws_sns_topic_fifo: "telemetry-platform-ingestion-prod-aws-sns-topic.fifo",
     aws_spot_fleet_request: "telemetry-platform-ingestion-prod-aws-spot-fleet-request",
     aws_spot_instance_request: "telemetry-platform-ingestion-prod-aws-spot-instance-request",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-aws-sqs-queue",
+    aws_sqs_queue_fifo: "telemetry-platform-ingestion-prod-aws-sqs-queue.fifo",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
     aws_sso_instance: "telemetry-platform-ingestion-prod-aws-sso-instance",
     aws_ssoadmin_application: "telemetry-platform-ingestion-prod-aws-ssoadmin-application",
@@ -681,8 +701,22 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_ec2_transit_gateway_vpc_attachment_accepter:
       "telemetry-platform-ingestion-prod-tgwvpcaccept",
     aws_ecr_repository: "telemetry-platform/ingestion",
+    aws_ecs_capacity_provider: "telemetry-platform-ingestion-prod-ecscp",
+    aws_ecs_cluster: "telemetry-platform-ingestion-prod-ecs",
+    aws_ecs_express_gateway_service: "telemetry-platform-ingestion-prod-ecsexpress",
+    aws_ecs_service: "telemetry-platform-ingestion-prod-ecssvc",
+    aws_ecs_task_definition: "telemetry-platform-ingestion-prod-task",
+    aws_ecs_task_set: "telemetry-platform-ingestion-prod-taskset",
     aws_egress_only_internet_gateway: "telemetry-platform-ingestion-prod-eigw",
     aws_eip: "telemetry-platform-ingestion-prod-eip",
+    aws_eks_access_entry: "telemetry-platform-ingestion-prod-eksaccess",
+    aws_eks_addon: "telemetry-platform-ingestion-prod-addon",
+    aws_eks_capability: "telemetry-platform-ingestion-prod-ekscap",
+    aws_eks_cluster: "telemetry-platform-ingestion-prod-eks",
+    aws_eks_fargate_profile: "telemetry-platform-ingestion-prod-fargate",
+    aws_eks_identity_provider_config: "telemetry-platform-ingestion-prod-eksidp",
+    aws_eks_node_group: "telemetry-platform-ingestion-prod-nodegroup",
+    aws_eks_pod_identity_association: "telemetry-platform-ingestion-prod-podidentity",
     aws_flow_log: "telemetry-platform-ingestion-prod-flowlog",
     aws_iam_group: "telemetry-platform-ingestion-prod-iamgroup",
     aws_iam_group_policy: "telemetry-platform-ingestion-prod-grouppolicy",
@@ -754,10 +788,13 @@ test("integration: aws-workload-compact abbreviates every AWS resource type in t
     aws_s3_bucket: FIXTURE_BUCKET_NAME,
     aws_secretsmanager_secret: "telemetry-platform/prod/ingestion",
     aws_security_group: "telemetry-platform-ingestion-prod-sg",
+    aws_sns_platform_application: "telemetry-platform-ingestion-prod-snsapp",
     aws_sns_topic: "telemetry-platform-ingestion-prod-sns",
+    aws_sns_topic_fifo: "telemetry-platform-ingestion-prod-sns.fifo",
     aws_spot_fleet_request: "telemetry-platform-ingestion-prod-spotfleet",
     aws_spot_instance_request: "telemetry-platform-ingestion-prod-spot",
     aws_sqs_queue: "telemetry-platform-ingestion-prod-sqs",
+    aws_sqs_queue_fifo: "telemetry-platform-ingestion-prod-sqs.fifo",
     aws_ssm_parameter: "/telemetry-platform/prod/ingestion",
     aws_sso_instance: "telemetry-platform-ingestion-prod-sso",
     aws_ssoadmin_application: "telemetry-platform-ingestion-prod-ssoapp",
@@ -1947,6 +1984,196 @@ test("integration: a dead-letter queue is an aws_sqs_queue with its own function
     assert.equal(dlq.resource_identity.functional.resource_type, "aws_sqs_queue", convention);
     assert.equal(dlq.outputs.metadata.tags.Component, "dlq", convention);
     assert.equal(dlq.outputs.metadata.tags.Service, source.outputs.metadata.tags.Service);
+  }
+});
+
+// --- FIFO queues and topics --------------------------------------------------------------
+
+test("integration: the AWS workload packs end a FIFO queue or topic name with .fifo", () => {
+  const expected = {
+    aws_sqs_queue_fifo: {
+      default: "telemetry-platform-ingestion-prod-aws-sqs-queue.fifo",
+      compact: "telemetry-platform-ingestion-prod-sqs.fifo",
+      standard: "aws_sqs_queue",
+    },
+    aws_sns_topic_fifo: {
+      default: "telemetry-platform-ingestion-prod-aws-sns-topic.fifo",
+      compact: "telemetry-platform-ingestion-prod-sns.fifo",
+      standard: "aws_sns_topic",
+    },
+  };
+  for (const [resourceType, names] of Object.entries(expected)) {
+    const defaultResult = evaluateDefault(resourceType);
+    const compact = evaluateCompact(resourceType);
+
+    assert.equal(defaultResult.outputs.name, names.default, resourceType);
+    assert.equal(compact.outputs.name, names.compact, resourceType);
+    assert.equal(defaultResult.validation.valid, true, resourceType);
+    assert.equal(compact.validation.valid, true, resourceType);
+    // The FIFO name is its standard counterpart's name plus the suffix.
+    assert.equal(
+      defaultResult.outputs.name,
+      `${evaluateDefault(names.standard).outputs.name}.fifo`,
+    );
+    assert.equal(compact.outputs.name, `${evaluateCompact(names.standard).outputs.name}.fifo`);
+    assert.equal(defaultResult.resource_identity.functional.resource_type, resourceType);
+  }
+});
+
+test("integration: a FIFO queue or topic name counts its .fifo suffix toward the maximum length", () => {
+  assertEnforcesMaxLength("aws_sqs_queue_fifo", 80);
+  assertEnforcesMaxLength("aws_sns_topic_fifo", 256);
+});
+
+test("integration: the FIFO definitions accept a period but do not require the suffix", () => {
+  for (const resourceType of ["aws_sqs_queue_fifo", "aws_sns_topic_fifo"]) {
+    assert.equal(evaluateLiteralName(resourceType, "orders.fifo").validation.valid, true);
+    // Gap: no constraint represents a required suffix (see the definition's source comment).
+    assert.equal(evaluateLiteralName(resourceType, "orders").validation.valid, true);
+    assert.deepEqual(failureCodes(evaluateLiteralName(resourceType, "orders/fifo")), [
+      "character-constraint",
+    ]);
+  }
+});
+
+test("integration: aws-workload-scoped names a FIFO queue without the .fifo suffix", () => {
+  const result = evaluateScoped("acme-data", "aws_sqs_queue_fifo");
+  assert.equal(result.outputs.name, "acme-data-telemetry-platform-ingestion-prod-euw1-sqs");
+});
+
+// --- Amazon SNS platform application -----------------------------------------------------
+
+test("integration: aws_sns_platform_application accepts periods, enforces 256 characters, and declares no tag constraints", () => {
+  assertEnforcesMaxLength("aws_sns_platform_application", 256);
+  assert.equal(
+    evaluateLiteralName("aws_sns_platform_application", "com.example.app-1_2").validation.valid,
+    true,
+  );
+  assert.deepEqual(failureCodes(evaluateLiteralName("aws_sns_platform_application", "app/1")), [
+    "character-constraint",
+  ]);
+  assert.equal(getResourceDefinition("aws_sns_platform_application").tag_constraints, undefined);
+});
+
+// --- Amazon ECS and Amazon EKS -----------------------------------------------------------
+
+test("integration: the named ECS resource types share one 255-character alphabet", () => {
+  for (const resourceType of [
+    "aws_ecs_capacity_provider",
+    "aws_ecs_cluster",
+    "aws_ecs_express_gateway_service",
+    "aws_ecs_service",
+    "aws_ecs_task_definition",
+  ]) {
+    assertEnforcesMaxLength(resourceType, 255);
+    assert.equal(evaluateLiteralName(resourceType, "Orders_api-v2").validation.valid, true);
+    assert.deepEqual(
+      failureCodes(evaluateLiteralName(resourceType, "orders.api")),
+      ["character-constraint"],
+      resourceType,
+    );
+  }
+});
+
+test("integration: aws_ecs_capacity_provider rejects the aws, ecs, and fargate prefixes", () => {
+  for (const name of ["aws-cp", "ecs-cp", "fargate-cp", "ecs1"]) {
+    assert.deepEqual(failureCodes(evaluateLiteralName("aws_ecs_capacity_provider", name)), [
+      "forbidden-prefix",
+    ]);
+  }
+  assert.equal(evaluateLiteralName("aws_ecs_capacity_provider", "cp-ecs").validation.valid, true);
+  // A system named like a forbidden prefix is reported, not silently renamed.
+  const result = evaluate({
+    naming_request: {
+      convention: "aws-workload-compact",
+      resource_type: "aws_ecs_capacity_provider",
+      functional: { service: "ingestion" },
+    },
+    convention_pack: getConventionPack("aws-workload-compact"),
+    evaluation_context: {
+      shared_organizational_context: { system: "ecs-platform" },
+      shared_deployment_context: { environment: "production" },
+    },
+    resource_definition: getResourceDefinition("aws_ecs_capacity_provider"),
+  });
+  assert.equal(result.outputs.name, "ecs-platform-ingestion-prod-ecscp");
+  assert.deepEqual(failureCodes(result), ["forbidden-prefix"]);
+});
+
+test("integration: aws_eks_cluster and aws_eks_node_group enforce their lengths and first character", () => {
+  assertEnforcesMaxLength("aws_eks_cluster", 100);
+  assertEnforcesMaxLength("aws_eks_node_group", 63);
+  for (const resourceType of ["aws_eks_cluster", "aws_eks_node_group"]) {
+    assert.equal(evaluateLiteralName(resourceType, "9Prod_cluster-1").validation.valid, true);
+    assert.deepEqual(
+      failureCodes(evaluateLiteralName(resourceType, "-prod")),
+      ["starts-with"],
+      resourceType,
+    );
+    assert.deepEqual(
+      failureCodes(evaluateLiteralName(resourceType, "prod.1")),
+      ["character-constraint"],
+      resourceType,
+    );
+  }
+  assert.ok(failureCodes(evaluateLiteralName("aws_eks_cluster", "")).includes("min-length"));
+});
+
+test("integration: aws_eks_capability validates its alphabet and publishes no maximum length", () => {
+  const { rendering_constraints } = getResourceDefinition("aws_eks_capability");
+  assert.equal(rendering_constraints.max_length, undefined);
+  assert.equal(evaluateDefault("aws_eks_capability", "x".repeat(200)).validation.valid, true);
+  assert.deepEqual(failureCodes(evaluateLiteralName("aws_eks_capability", "argo.cd")), [
+    "character-constraint",
+  ]);
+});
+
+test("integration: the EKS Fargate profile and identity provider config names have no documented limit", () => {
+  for (const resourceType of ["aws_eks_fargate_profile", "aws_eks_identity_provider_config"]) {
+    assert.equal(getResourceDefinition(resourceType).rendering_constraints, undefined);
+    assert.equal(
+      getResourceDefinition(resourceType).identity_constraints.uniqueness_scope,
+      "cluster",
+    );
+    assert.equal(evaluateDefault(resourceType, "x".repeat(200)).validation.valid, true);
+  }
+});
+
+test("integration: the workload packs label ECS task sets and EKS add-ons, Pod Identity associations, and access entries with the Name tag", () => {
+  for (const resourceType of [
+    "aws_ecs_task_set",
+    "aws_eks_access_entry",
+    "aws_eks_addon",
+    "aws_eks_pod_identity_association",
+  ]) {
+    assert.equal(getResourceDefinition(resourceType).accepts_name, false, resourceType);
+    const result = evaluateTagged(resourceType, { owner: "ops" });
+    assert.equal(result.validation.valid, true, resourceType);
+    assert.equal(result.outputs.metadata.tags.Name, result.outputs.name, resourceType);
+  }
+  assert.equal(
+    evaluateTagged("aws_ecs_cluster", { owner: "ops" }).outputs.metadata.tags.Name,
+    undefined,
+  );
+});
+
+test("integration: ECS and EKS reserve the aws: prefix for tag keys and values", () => {
+  for (const resourceType of [
+    "aws_ecs_cluster",
+    "aws_ecs_task_set",
+    "aws_eks_cluster",
+    "aws_eks_addon",
+  ]) {
+    assert.deepEqual(
+      failureCodes(evaluateTagged(resourceType, { managed_by: "aws:cloudformation" })),
+      ["tag-value-forbidden-prefix"],
+      resourceType,
+    );
+    assert.deepEqual(
+      getResourceDefinition(resourceType).tag_constraints.key.forbidden_prefixes,
+      ["aws:"],
+      resourceType,
+    );
   }
 });
 

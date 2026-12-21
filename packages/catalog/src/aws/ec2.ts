@@ -1,6 +1,7 @@
 import type { ResourceDefinition } from "@lksnext/iac-conventions-core";
+import { byResourceType } from "../internal/by-resource-type.js";
 import { deepFreeze } from "../internal/deep-freeze.js";
-import { byResourceType, EC2_ASCII_NAME_MAX_255, ec2Named, ec2Tagged } from "./ec2-definitions.js";
+import { EC2_ASCII_NAME_MAX_255, ec2Named, ec2Tagged } from "./ec2-definitions.js";
 
 /**
  * Amazon EC2 compute resources: instances, capacity, fleets, hosts, launch templates,
