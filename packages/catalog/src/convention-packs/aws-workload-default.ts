@@ -23,10 +23,10 @@ import { deepFreeze } from "../internal/deep-freeze.js";
  *   artifact's own YAML example (`character_replacements`: Specification v1.6).
  * - `naming_overrides` — "API Gateway stage naming override", "Cognito user pool
  *   domain naming override", "ECR repository naming override", "KMS alias naming
- *   override", "S3 bucket naming override", "Secrets Manager secret naming override",
- *   and "SSM parameter naming override", reproduced verbatim from the artifact's own
- *   YAML examples (Specification v1.7; the S3 bucket override also uses
- *   Specification v1.8).
+ *   override", "S3 bucket naming override", "FIFO queue and topic naming override",
+ *   "Secrets Manager secret naming override", and "SSM parameter naming override",
+ *   reproduced verbatim from the artifact's own YAML examples (Specification v1.7; the
+ *   S3 bucket and FIFO overrides also use Specification v1.8).
  * - `override_policy.protected_attributes` — "Override policy": `organization` and
  *   `deployment_scope` must not normally be overridden.
  * - `override_policy.overridable_attributes` — "Override policy": `location` may be
@@ -145,6 +145,28 @@ export const AWS_WORKLOAD_DEFAULT: ConventionPack = deepFreeze({
         },
       },
       additional_required_attributes: ["runtime.provider_scope_id", "deployment.location"],
+    },
+    aws_sns_topic_fifo: {
+      suffix: ".fifo",
+      abbreviations: {
+        "deployment.environment": {
+          production: "prod",
+          staging: "stg",
+          development: "dev",
+        },
+        "functional.resource_type": { aws_sns_topic_fifo: "aws-sns-topic" },
+      },
+    },
+    aws_sqs_queue_fifo: {
+      suffix: ".fifo",
+      abbreviations: {
+        "deployment.environment": {
+          production: "prod",
+          staging: "stg",
+          development: "dev",
+        },
+        "functional.resource_type": { aws_sqs_queue_fifo: "aws-sqs-queue" },
+      },
     },
     aws_secretsmanager_secret: {
       naming_component_order: [

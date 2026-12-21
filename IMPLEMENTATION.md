@@ -105,7 +105,8 @@ This is the **implementation foundation** only. As of this writing:
   resource type) is applied in the same directory; `aws-workload-default` and
   `aws-workload-compact` declare one each for `aws_api_gateway_stage`,
   `aws_cognito_user_pool_domain`, `aws_ecr_repository`, `aws_kms_alias`,
-  `aws_s3_bucket`, `aws_secretsmanager_secret`, and `aws_ssm_parameter`.
+  `aws_s3_bucket`, `aws_secretsmanager_secret`, `aws_ssm_parameter`,
+  `aws_sqs_queue_fifo`, and `aws_sns_topic_fifo`.
   Specification v1.8's `suffix`, `runtime.provider_scope_id` naming component, and
   override-level `abbreviations` are implemented there and in
   [`packages/core/src/evaluator/resource-projection/`](packages/core/src/evaluator/resource-projection/);
@@ -1561,14 +1562,14 @@ implemented.
   itself is reserved for a possible future convenience package and is not created yet.
 - `core`, `catalog`, and `cli` are publishable (no `"private"` field) as of Milestone 4.5, each
   at the synchronized prerelease version declared in each package's `package.json` (currently
-  `0.1.0-alpha.7`), with `publishConfig.registry` pointed at GitHub Packages (see [Release
+  `0.1.0-alpha.8`), with `publishConfig.registry` pointed at GitHub Packages (see [Release
   Readiness](#release-readiness) below). The monorepo root itself remains `"private": true` and
-  is never published. `0.1.0-alpha.0` through `0.1.0-alpha.6` have been published to GitHub
+  is never published. `0.1.0-alpha.0` through `0.1.0-alpha.7` have been published to GitHub
   Packages via [`publish-alpha.yml`](.github/workflows/publish-alpha.yml); the latest,
-  `0.1.0-alpha.6`, is described in
-  [`docs/release-notes/v0.1.0-alpha.6.md`](docs/release-notes/v0.1.0-alpha.6.md).
-- The next release candidate is `0.1.0-alpha.7`; see
-  [`docs/release-notes/v0.1.0-alpha.7.md`](docs/release-notes/v0.1.0-alpha.7.md)
+  `0.1.0-alpha.7`, is described in
+  [`docs/release-notes/v0.1.0-alpha.7.md`](docs/release-notes/v0.1.0-alpha.7.md).
+- The next release candidate is `0.1.0-alpha.8`; see
+  [`docs/release-notes/v0.1.0-alpha.8.md`](docs/release-notes/v0.1.0-alpha.8.md)
   for its scope and compatibility changes. Publication is pending.
 - During this initial implementation phase, package versions are kept synchronized
   (single repository version) rather than independently versioned; independent
@@ -1760,7 +1761,7 @@ and no product behavior changed.
   build kept as an alternative.
 - **Publication order:** `core`, then `catalog`, then `cli` — required by the exact-pinned
   internal dependency versions (`catalog` depends on `core` at the synchronized version; `cli`
-  depends on both `catalog` and `core` at that same version — currently `0.1.0-alpha.7`);
+  depends on both `catalog` and `core` at that same version — currently `0.1.0-alpha.8`);
   publishing a dependent before its dependency exists on the registry would fail the dependent's
   own install.
 - **Registry target: GitHub Packages only (decided during first-alpha release-readiness

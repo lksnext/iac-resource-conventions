@@ -1,6 +1,7 @@
 import type { ResourceDefinition } from "@lksnext/iac-conventions-core";
+import { byResourceType } from "../internal/by-resource-type.js";
 import { deepFreeze } from "../internal/deep-freeze.js";
-import { byResourceType, ec2Tagged } from "./ec2-definitions.js";
+import { ec2Tagged } from "./ec2-definitions.js";
 
 /**
  * Amazon EBS volumes and snapshots. EC2 assigns `vol-` and `snap-` identifiers and

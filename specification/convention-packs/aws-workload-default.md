@@ -361,6 +361,49 @@ account `123456789012` and Region `eu-west-1`, generates the valid name
 Every other resource type is unique within one account, or one account and Region, so
 its name includes neither the account ID nor the account alias.
 
+### FIFO queue and topic naming override
+
+Amazon SQS and Amazon SNS require a FIFO queue or topic name to end with `.fifo`, and
+the period is not otherwise an allowed character, so the catalog models FIFO queues and
+topics as their own resource types, `aws_sqs_queue_fifo` and `aws_sns_topic_fifo`. For
+both, the pack appends the suffix with the Specification v1.8 `suffix` (see
+[`convention-pack.md#suffix-specification-v18`](../convention-pack.md#suffix-specification-v18))
+and names the resource type as its standard counterpart, so that a FIFO queue is named
+exactly like a standard queue plus `.fifo`:
+
+```yaml
+naming_overrides:
+  aws_sns_topic_fifo:
+    suffix: ".fifo"
+    abbreviations:
+      deployment.environment:
+        production: prod
+        staging: stg
+        development: dev
+      functional.resource_type:
+        aws_sns_topic_fifo: aws-sns-topic
+  aws_sqs_queue_fifo:
+    suffix: ".fifo"
+    abbreviations:
+      deployment.environment:
+        production: prod
+        staging: stg
+        development: dev
+      functional.resource_type:
+        aws_sqs_queue_fifo: aws-sqs-queue
+```
+
+The override inherits the pack's component order, separator, casing, and character
+replacement. It declares its own `abbreviations` because an override's `abbreviations`
+replace the pack's: the environment is abbreviated as everywhere else, and the
+resource type is rendered as `aws-sqs-queue` or `aws-sns-topic` rather than
+`aws-sqs-queue-fifo` or `aws-sns-topic-fifo`, since the suffix already says the queue
+or topic is FIFO. For example, a `production` `aws_sqs_queue_fifo` for the `ingestion`
+service of the `telemetry-platform` system generates the valid name
+`telemetry-platform-ingestion-prod-aws-sqs-queue.fifo`. The suffix counts toward the
+80 characters a queue name allows and the 256 a topic name allows. A consumer must not
+append `.fifo` again.
+
 ### Secrets Manager secret naming override
 
 Secrets Manager appends a hyphen and six random characters to a secret name to form
@@ -606,6 +649,8 @@ them.
   valid path starting with `/`.
 - **Alias prefix** — a Naming Request for an `aws_kms_alias` produces a valid name
   that starts with `alias/` and does not include the resource type.
+- **FIFO suffix** — a Naming Request for an `aws_sqs_queue_fifo` produces a valid name
+  that is the same request's `aws_sqs_queue` name followed by `.fifo`.
 - **Secret name** — a Naming Request for an `aws_secretsmanager_secret` whose last
   resolved component is six characters long produces a valid `/`-separated name that
   does not end with a hyphen followed by six characters.

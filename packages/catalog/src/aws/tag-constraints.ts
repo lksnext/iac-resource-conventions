@@ -64,8 +64,9 @@ export const AWS_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
 /**
  * {@link AWS_TAG_CONSTRAINTS}, plus the reserved `aws:` prefix for tag values. Used by
  * IAM, by SQS, whose queue quotas state "The tag Key or Value must not include the
- * reserved prefix aws:" (see `./sqs-queue.ts`), and by Elastic Load Balancing (see
- * `./lb.ts`).
+ * reserved prefix aws:" (see `./sqs-queue.ts`), by Elastic Load Balancing (see
+ * `./lb.ts`), and by Amazon ECS and Amazon EKS, which reserve the prefix for keys and
+ * values alike (see `./ecs.ts` and `./eks.ts`).
  */
 export const AWS_IAM_TAG_CONSTRAINTS: ResourceTagConstraints = deepFreeze({
   max_count: 50,

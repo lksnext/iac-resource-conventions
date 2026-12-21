@@ -117,12 +117,14 @@ not needed. `deployment.deployment_scope` is still required for it: an override 
 a required attribute but cannot remove one.
 
 It does not take the other naming overrides of `aws-workload-compact`, for
-`aws_kms_alias`, `aws_s3_bucket`, `aws_secretsmanager_secret`, and
-`aws_ssm_parameter`. Its own naming projection already includes the alias in a bucket
-name, and the other three keep the `-`-separated names this pack has always
-generated, for example `acme-data-telemetry-platform-ingestion-prod-euw1-param`. A
-KMS alias name it generates therefore has no `alias/` prefix, and a secret name ends
-in `-secret`, a hyphen followed by six characters, which AWS warns against.
+`aws_kms_alias`, `aws_s3_bucket`, `aws_secretsmanager_secret`, `aws_ssm_parameter`,
+`aws_sqs_queue_fifo`, and `aws_sns_topic_fifo`. Its own naming projection already
+includes the alias in a bucket name, and the others keep the `-`-separated names this
+pack has always generated, for example
+`acme-data-telemetry-platform-ingestion-prod-euw1-param`. A KMS alias name it
+generates therefore has no `alias/` prefix, a secret name ends in `-secret`, a hyphen
+followed by six characters, which AWS warns against, and a FIFO queue or topic name
+has no `.fifo` suffix, which AWS requires; a consumer of this pack must append it.
 
 ### API Gateway stage and Cognito user pool domain naming overrides
 

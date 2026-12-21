@@ -61,11 +61,3 @@ export function ec2Tagged(category: Ec2Category, types: readonly string[]): Reso
     tag_constraints: AWS_EC2_TAG_CONSTRAINTS,
   }));
 }
-
-export function byResourceType(
-  definitions: readonly ResourceDefinition[],
-): Record<string, ResourceDefinition> {
-  return Object.fromEntries(
-    definitions.map((definition) => [definition.resource_type, definition]),
-  );
-}

@@ -244,7 +244,7 @@ differ.
 A Specification v1.7 naming override gives one resource type its own naming projection
 inside a pack, so a caller selects one Convention Pack for a whole deployment instead
 of one per resource. `aws-workload-default` and `aws-workload-compact` declare the same
-seven:
+nine:
 
 | Resource type | Name | Reason |
 | --- | --- | --- |
@@ -254,12 +254,17 @@ seven:
 | `aws_kms_alias` | `alias/<system>[-<service>]-<environment>[-<region>][-<component>][-<instance>]`; the resource type is omitted | AWS KMS requires an alias name to begin with `alias/`. |
 | `aws_s3_bucket` | `<system>[-<service>]-<environment>[-<component>][-<instance>]-<account ID>-<region>-an`; `runtime.provider_scope_id` (the AWS Account ID) and `deployment.location` are required, the Region is not abbreviated, and the resource type is omitted | The only entry with `uniqueness_scope: "partition"`. This is the name structure AWS fixes for the account regional namespace, where only the owning account can create a name. |
 | `aws_secretsmanager_secret` | `<system>/<environment>[/<service>][/<component>][/<instance>]`; `_` is kept | AWS warns against a secret name ending with a hyphen and six characters, which a `-`-separated name does whenever its last component is six characters long. |
+| `aws_sqs_queue_fifo`, `aws_sns_topic_fifo` | The standard queue or topic name followed by `.fifo`: `<system>[-<service>]-<environment>[-<region>][-<component>]-<resource type>[-<instance>].fifo` | SQS and SNS require a FIFO name to end with `.fifo`, and the period is not otherwise an allowed character, so FIFO queues and topics are their own catalog resource types. |
 | `aws_ssm_parameter` | `/<system>/<environment>[/<service>][/<component>][/<instance>]`; `_` is kept | A hierarchical parameter name is a path that must start with `/`. |
 
 The `aws_s3_bucket` override uses the three Specification v1.8 additions: the
 `runtime.provider_scope_id` naming component, `suffix: "-an"`, and its own
 `abbreviations`, which keeps the full Region code in `aws-workload-compact`. The
-override is identical in both packs, so both generate the same bucket name. The
+override is identical in both packs, so both generate the same bucket name. The FIFO
+overrides use `suffix: ".fifo"`; in `aws-workload-default` they also declare their own
+`abbreviations`, which render the resource type as `aws-sqs-queue` or `aws-sns-topic`,
+while `aws-workload-compact`'s abbreviation table already maps both types to `sqs` and
+`sns`, so its overrides carry the suffix alone. The
 deprecated `aws-workload-scoped` also declares the `aws_api_gateway_stage` and
 `aws_cognito_user_pool_domain` overrides, the latter with the account alias first; both
 resource types postdate its deprecation, so no name it generated before changes.
@@ -267,7 +272,9 @@ resource types postdate its deprecation, so no name it generated before changes.
 Integration tests assert the `aws_s3_bucket` name both AWS workload packs generate,
 that it needs the account ID and a Region, that both generate the same
 `aws_ssm_parameter` path as `aws-ssm-parameter-path`, that an `aws_kms_alias` name
-starts with `alias/`, that an `aws_secretsmanager_secret` name whose last
+starts with `alias/`, that an `aws_sqs_queue_fifo` or `aws_sns_topic_fifo` name is its
+standard counterpart's name followed by `.fifo` in both packs, that an
+`aws_secretsmanager_secret` name whose last
 component is six characters long does not end with a hyphen and six characters, that
 an `aws_api_gateway_stage` is named `prod` or `prod-v2` in all three AWS workload packs
 while its tags and Resource Identity are unchanged, and that an

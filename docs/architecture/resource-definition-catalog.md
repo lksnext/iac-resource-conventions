@@ -583,8 +583,8 @@ constraints with a Derived character set.
 uses the shared constraints. `aws_cognito_user_pool_client`, `aws_cognito_user_group`,
 `aws_cognito_user_pool_domain`, `aws_api_gateway_authorizer`,
 `aws_cloudfront_origin_access_control`, `aws_iam_group`, `aws_iam_role_policy`,
-`aws_iam_user_policy`, `aws_iam_group_policy`, and `aws_kms_alias` cannot be tagged and
-declare no `tag_constraints`.
+`aws_iam_user_policy`, `aws_iam_group_policy`, `aws_kms_alias`, and
+`aws_sns_platform_application` cannot be tagged and declare no `tag_constraints`.
 
 ## Azure portability slice
 
@@ -1078,6 +1078,65 @@ and values, so the EC2 tag constraints declare lengths, the 50-tag count, and th
 reserved `aws:` prefix only; every type except AMIs also rejects the `ec2:SharedTag/`
 key prefix, which EC2 supports only for images. Instance tags exposed through instance
 metadata have narrower key rules that the model does not express.
+
+## Amazon ECS, Amazon EKS, Amazon SQS and Amazon SNS
+
+The catalog covers the 14 ECS and EKS resource types that Terraform can create and that
+accept a name or tags, and completes SQS and SNS with FIFO queues and topics and the SNS
+platform application. For entries marked `Name tag`, the resource accepts no name
+(`accepts_name: false`) and the workload packs project the generated name as the `Name`
+tag on the service-assigned ID. `aws_sqs_queue_fifo` and `aws_sns_topic_fifo` are
+catalog resource types rather than Terraform ones: Terraform creates a FIFO queue or
+topic with the standard resource and `fifo_queue` or `fifo_topic` set, but AWS requires
+the name to end with `.fifo`, which the standard definitions reject (see
+[FIFO queue and topic naming override](../../specification/convention-packs/aws-workload-default.md#fifo-queue-and-topic-naming-override)).
+
+| Catalog key | Name destination | Constraint | Compact |
+| --- | --- | --- | --- |
+| `aws_ecs_capacity_provider` | `name` | Up to 255 letters, digits, `_ -`; must not start with `aws`, `ecs`, or `fargate`; unique per account and Region | `ecscp` |
+| `aws_ecs_cluster` | `clusterName` | Up to 255 letters, digits, `_ -`; unique per account and Region | `ecs` |
+| `aws_ecs_express_gateway_service` | `serviceName` | Up to 255 letters, digits, `_ -`; unique per cluster | `ecsexpress` |
+| `aws_ecs_service` | `serviceName` | Up to 255 letters, digits, `_ -`; unique per cluster | `ecssvc` |
+| `aws_ecs_task_definition` | `family` | Up to 255 letters, digits, `_ -`; unique per account and Region | `task` |
+| `aws_ecs_task_set` | Name tag | — | `taskset` |
+| `aws_eks_access_entry` | Name tag | — | `eksaccess` |
+| `aws_eks_addon` | Name tag | `addonName` is an EKS catalog value, not a generated name | `addon` |
+| `aws_eks_capability` | `capabilityName` | Letters, digits, `_ -`; no documented limit; unique per cluster | `ekscap` |
+| `aws_eks_cluster` | `name` | 1–100 letters, digits, `_ -`, starting with a letter or digit; unique per account and Region | `eks` |
+| `aws_eks_fargate_profile` | `fargateProfileName` | No documented limit; unique per cluster | `fargate` |
+| `aws_eks_identity_provider_config` | `identityProviderConfigName` | No documented limit; unique per cluster | `eksidp` |
+| `aws_eks_node_group` | `nodegroupName` | Up to 63 letters, digits, `_ -`, starting with a letter or digit; unique per cluster | `nodegroup` |
+| `aws_eks_pod_identity_association` | Name tag | — | `podidentity` |
+| `aws_sns_platform_application` | `Name` | 1–256 letters, digits, `_ - .`; untaggable | `snsapp` |
+| `aws_sns_topic_fifo` | `Name` | 1–256 letters, digits, `_ -`, ending with `.fifo`; unique per account and Region | `sns` + `.fifo` |
+| `aws_sqs_queue_fifo` | `QueueName` | Up to 80 letters, digits, `_ -`, ending with `.fifo`; unique per account and Region | `sqs` + `.fifo` |
+
+The five named ECS types share one documented alphabet and limit. The capacity provider
+prefixes are compared case-sensitively against the lowercase names the workload packs
+generate, so a system such as `ecs-platform` produces a name the definition reports as
+`forbidden-prefix` rather than silently renaming it. The EKS node group limit comes from
+the EKS user guide, since the API reference documents none; the Fargate profile and
+identity provider configuration names have no documented alphabet or limit, so those
+two definitions declare no `rendering_constraints`. The FIFO definitions allow a period
+anywhere, because no constraint represents a required suffix: a FIFO name without
+`.fifo` is still reported valid, and the `.fifo` suffix counts toward the 80 and 256
+character limits. ECS and EKS reserve the `aws:` prefix for tag keys and values, so
+both use the IAM tag constraints; ECS publishes the shared tag pattern, EKS none, so
+the EKS character set is Derived.
+
+Deliberately not added: `aws_ecs_cluster_capacity_providers`,
+`aws_ecs_account_setting_default`, `aws_ecs_tag`, `aws_eks_access_policy_association`,
+`aws_sqs_queue_policy`, `aws_sqs_queue_redrive_policy`,
+`aws_sqs_queue_redrive_allow_policy`, `aws_sns_topic_subscription`,
+`aws_sns_topic_policy`, `aws_sns_topic_data_protection_policy`, and
+`aws_sns_sms_preferences`, which are associations, policies, or account settings with
+no name or tags of their own.
+
+See the [ECS API reference](https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_CreateService.html),
+[EKS API reference](https://docs.aws.amazon.com/eks/latest/APIReference/API_CreateCluster.html),
+[EKS managed node group guide](https://docs.aws.amazon.com/eks/latest/userguide/create-managed-node-group.html),
+[SQS FIFO queue guide](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/creating-sqs-fifo-queues.html),
+and [SNS `CreatePlatformApplication`](https://docs.aws.amazon.com/sns/latest/api/API_CreatePlatformApplication.html).
 
 Outside this coverage, by design:
 

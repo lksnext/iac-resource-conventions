@@ -462,6 +462,7 @@ test("every taggable AWS Resource Definition declares the AWS tag constraints", 
     "aws_identitystore_user",
     "aws_identitystore_group",
     "aws_kms_alias",
+    "aws_sns_platform_application",
   ];
   for (const resourceType of withoutTags) {
     assert.equal(getResourceDefinition(resourceType).tag_constraints, undefined, resourceType);

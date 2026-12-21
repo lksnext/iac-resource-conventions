@@ -93,6 +93,8 @@ import { AWS_DYNAMODB_TABLE_REPLICA } from "./aws/dynamodb-table-replica.js";
 import { AWS_EBS_RESOURCES } from "./aws/ebs.js";
 import { AWS_EC2_RESOURCES } from "./aws/ec2.js";
 import { AWS_ECR_REPOSITORY } from "./aws/ecr-repository.js";
+import { AWS_ECS_RESOURCES } from "./aws/ecs.js";
+import { AWS_EKS_RESOURCES } from "./aws/eks.js";
 import { AWS_IAM_GROUP } from "./aws/iam-group.js";
 import { AWS_IAM_GROUP_POLICY } from "./aws/iam-group-policy.js";
 import { AWS_IAM_INSTANCE_PROFILE } from "./aws/iam-instance-profile.js";
@@ -153,8 +155,11 @@ import { AWS_RDS_SHARD_GROUP } from "./aws/rds-shard-group.js";
 import { AWS_RDS_TENANT_DATABASE } from "./aws/rds-tenant-database.js";
 import { AWS_S3_BUCKET } from "./aws/s3-bucket.js";
 import { AWS_SECRETSMANAGER_SECRET } from "./aws/secretsmanager-secret.js";
+import { AWS_SNS_PLATFORM_APPLICATION } from "./aws/sns-platform-application.js";
 import { AWS_SNS_TOPIC } from "./aws/sns-topic.js";
+import { AWS_SNS_TOPIC_FIFO } from "./aws/sns-topic-fifo.js";
 import { AWS_SQS_QUEUE } from "./aws/sqs-queue.js";
+import { AWS_SQS_QUEUE_FIFO } from "./aws/sqs-queue-fifo.js";
 import { AWS_SSM_PARAMETER } from "./aws/ssm-parameter.js";
 import { AWS_SSO_INSTANCE } from "./aws/sso-instance.js";
 import { AWS_SSOADMIN_APPLICATION } from "./aws/ssoadmin-application.js";
@@ -196,6 +201,8 @@ const resourceDefinitions: Readonly<Record<ResourceType, ResourceDefinition>> = 
   ...AWS_AMI_RESOURCES,
   ...AWS_EBS_RESOURCES,
   ...AWS_EC2_RESOURCES,
+  ...AWS_ECS_RESOURCES,
+  ...AWS_EKS_RESOURCES,
   ...AWS_VPC_RESOURCES,
   [AWS_ACM_CERTIFICATE.resource_type]: AWS_ACM_CERTIFICATE,
   [AWS_API_GATEWAY_API_KEY.resource_type]: AWS_API_GATEWAY_API_KEY,
@@ -330,8 +337,11 @@ const resourceDefinitions: Readonly<Record<ResourceType, ResourceDefinition>> = 
   [AWS_RDS_TENANT_DATABASE.resource_type]: AWS_RDS_TENANT_DATABASE,
   [AWS_S3_BUCKET.resource_type]: AWS_S3_BUCKET,
   [AWS_SECRETSMANAGER_SECRET.resource_type]: AWS_SECRETSMANAGER_SECRET,
+  [AWS_SNS_PLATFORM_APPLICATION.resource_type]: AWS_SNS_PLATFORM_APPLICATION,
   [AWS_SNS_TOPIC.resource_type]: AWS_SNS_TOPIC,
+  [AWS_SNS_TOPIC_FIFO.resource_type]: AWS_SNS_TOPIC_FIFO,
   [AWS_SQS_QUEUE.resource_type]: AWS_SQS_QUEUE,
+  [AWS_SQS_QUEUE_FIFO.resource_type]: AWS_SQS_QUEUE_FIFO,
   [AWS_SSM_PARAMETER.resource_type]: AWS_SSM_PARAMETER,
   [AWS_SSO_INSTANCE.resource_type]: AWS_SSO_INSTANCE,
   [AWS_SSOADMIN_APPLICATION.resource_type]: AWS_SSOADMIN_APPLICATION,

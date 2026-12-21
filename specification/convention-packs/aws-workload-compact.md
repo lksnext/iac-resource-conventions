@@ -223,8 +223,22 @@ abbreviations:
     aws_ec2_transit_gateway_route_table: tgwrtb
     aws_ec2_transit_gateway_vpc_attachment: tgwvpc
     aws_ec2_transit_gateway_vpc_attachment_accepter: tgwvpcaccept
+    aws_ecs_capacity_provider: ecscp
+    aws_ecs_cluster: ecs
+    aws_ecs_express_gateway_service: ecsexpress
+    aws_ecs_service: ecssvc
+    aws_ecs_task_definition: task
+    aws_ecs_task_set: taskset
     aws_egress_only_internet_gateway: eigw
     aws_eip: eip
+    aws_eks_access_entry: eksaccess
+    aws_eks_addon: addon
+    aws_eks_capability: ekscap
+    aws_eks_cluster: eks
+    aws_eks_fargate_profile: fargate
+    aws_eks_identity_provider_config: eksidp
+    aws_eks_node_group: nodegroup
+    aws_eks_pod_identity_association: podidentity
     aws_flow_log: flowlog
     aws_iam_group: iamgroup
     aws_iam_group_policy: grouppolicy
@@ -296,10 +310,13 @@ abbreviations:
     aws_s3_bucket: s3
     aws_secretsmanager_secret: secret
     aws_security_group: sg
+    aws_sns_platform_application: snsapp
     aws_sns_topic: sns
+    aws_sns_topic_fifo: sns
     aws_spot_fleet_request: spotfleet
     aws_spot_instance_request: spot
     aws_sqs_queue: sqs
+    aws_sqs_queue_fifo: sqs
     aws_ssm_parameter: param
     aws_sso_instance: sso
     aws_ssoadmin_application: ssoapp
@@ -361,7 +378,7 @@ For example, a `production` `aws_sqs_queue` resource for the `ingestion` service
 generates the valid name `telemetry-platform-ingestion-prod-sqs`. Deployed to
 `eu-west-1`, it generates `telemetry-platform-ingestion-prod-euw1-sqs`.
 
-This pack declares the same seven resource-type naming overrides as
+This pack declares the same nine resource-type naming overrides as
 `aws-workload-default`:
 
 - **`aws_api_gateway_stage`** (see
@@ -393,6 +410,14 @@ This pack declares the same seven resource-type naming overrides as
   `eu-west-1` in account `123456789012`, generates
   `telemetry-platform-ingestion-prod-123456789012-eu-west-1-an` in both AWS workload
   packs.
+- **`aws_sqs_queue_fifo`** and **`aws_sns_topic_fifo`** (see
+  [FIFO queue and topic naming override](./aws-workload-default.md#fifo-queue-and-topic-naming-override))
+  — the `.fifo` suffix AWS requires, after the name of the standard counterpart:
+  `telemetry-platform-ingestion-prod-sqs.fifo` and
+  `telemetry-platform-ingestion-prod-sns.fifo`. This pack's overrides declare only the
+  `suffix`, because its abbreviation table already maps the two FIFO resource types to
+  `sqs` and `sns`; `aws-workload-default` has no such table and abbreviates them in the
+  override instead.
 - **`aws_secretsmanager_secret`** (see
   [Secrets Manager secret naming override](./aws-workload-default.md#secrets-manager-secret-naming-override))
   — a `/`-separated name, for example `telemetry-platform/prod/ingestion/worker`, so
