@@ -20,6 +20,7 @@ import type {
   ResourceType,
 } from "@lksnext/iac-conventions-core";
 import { AWS_ACM_CERTIFICATE } from "./aws/acm-certificate.js";
+import { AWS_AMI_RESOURCES } from "./aws/ami.js";
 import { AWS_API_GATEWAY_API_KEY } from "./aws/api-gateway-api-key.js";
 import { AWS_API_GATEWAY_AUTHORIZER } from "./aws/api-gateway-authorizer.js";
 import { AWS_API_GATEWAY_CLIENT_CERTIFICATE } from "./aws/api-gateway-client-certificate.js";
@@ -89,6 +90,8 @@ import { AWS_DYNAMODB_GLOBAL_TABLE } from "./aws/dynamodb-global-table.js";
 import { AWS_DYNAMODB_LOCAL_SECONDARY_INDEX } from "./aws/dynamodb-local-secondary-index.js";
 import { AWS_DYNAMODB_TABLE } from "./aws/dynamodb-table.js";
 import { AWS_DYNAMODB_TABLE_REPLICA } from "./aws/dynamodb-table-replica.js";
+import { AWS_EBS_RESOURCES } from "./aws/ebs.js";
+import { AWS_EC2_RESOURCES } from "./aws/ec2.js";
 import { AWS_ECR_REPOSITORY } from "./aws/ecr-repository.js";
 import { AWS_IAM_GROUP } from "./aws/iam-group.js";
 import { AWS_IAM_GROUP_POLICY } from "./aws/iam-group-policy.js";
@@ -157,6 +160,7 @@ import { AWS_SSO_INSTANCE } from "./aws/sso-instance.js";
 import { AWS_SSOADMIN_APPLICATION } from "./aws/ssoadmin-application.js";
 import { AWS_SSOADMIN_PERMISSION_SET } from "./aws/ssoadmin-permission-set.js";
 import { AWS_SSOADMIN_TRUSTED_TOKEN_ISSUER } from "./aws/ssoadmin-trusted-token-issuer.js";
+import { AWS_VPC_RESOURCES } from "./aws/vpc.js";
 import { AZURE_COMPUTE_GALLERY } from "./azure/compute-gallery.js";
 import { AZURE_KEY_VAULT } from "./azure/key-vault.js";
 import { AZURE_LINUX_VIRTUAL_MACHINE } from "./azure/linux-virtual-machine.js";
@@ -189,6 +193,10 @@ import { deepFreeze } from "./internal/deep-freeze.js";
  * right, distinct from any entry it contains.
  */
 const resourceDefinitions: Readonly<Record<ResourceType, ResourceDefinition>> = deepFreeze({
+  ...AWS_AMI_RESOURCES,
+  ...AWS_EBS_RESOURCES,
+  ...AWS_EC2_RESOURCES,
+  ...AWS_VPC_RESOURCES,
   [AWS_ACM_CERTIFICATE.resource_type]: AWS_ACM_CERTIFICATE,
   [AWS_API_GATEWAY_API_KEY.resource_type]: AWS_API_GATEWAY_API_KEY,
   [AWS_API_GATEWAY_AUTHORIZER.resource_type]: AWS_API_GATEWAY_AUTHORIZER,

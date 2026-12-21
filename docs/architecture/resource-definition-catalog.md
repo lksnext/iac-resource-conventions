@@ -946,3 +946,164 @@ See the [DynamoDB naming rules](https://docs.aws.amazon.com/amazondynamodb/lates
 [RDS cluster API](https://docs.aws.amazon.com/AmazonRDS/latest/APIReference/API_CreateDBCluster.html),
 [RDS tag rules](https://docs.aws.amazon.com/AmazonRDS/latest/APIReference/API_Tag.html)
 and [Aurora DSQL tagging guide](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/CHAP_tagging.html).
+
+## Amazon EC2, Amazon VPC and AMIs
+
+The catalog covers the 105 EC2, VPC, EBS, and AMI resource types that Terraform or
+CloudFormation can create and that accept a name or tags. Select the catalog key in a
+naming request. The EC2 resource type below identifies the object in the AWS API; the
+[`TagSpecification`](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_TagSpecification.html)
+enumeration lists every taggable type. For entries marked `Name tag`, the resource
+accepts no name (`accepts_name: false`) and the workload packs project the generated
+name as the `Name` tag on the EC2-assigned ID. Several provisioning operations create
+the same kind of object: registering an AMI, copying one and creating one from an
+instance all produce an `image`, and the `*_accepter` entries tag a Transit Gateway
+attachment or VPC peering connection from the accepting account. When tagging an AMI's
+EBS snapshots, evaluate the snapshot definition separately.
+
+| Catalog key | EC2 resource type | Name destination | Compact |
+| --- | --- | --- | --- |
+| `aws_ami` | `image` | `Name` | `ami` |
+| `aws_ami_copy` | `image` | `Name` | `amicopy` |
+| `aws_ami_from_instance` | `image` | `Name` | `amiinst` |
+| `aws_customer_gateway` | `customer-gateway` | `DeviceName` | `cgw` |
+| `aws_default_network_acl` | `network-acl` | Name tag | `defaultacl` |
+| `aws_default_route_table` | `route-table` | Name tag | `defaultrtb` |
+| `aws_default_security_group` | `security-group` | Name tag | `defaultsg` |
+| `aws_default_subnet` | `subnet` | Name tag | `defaultsubnet` |
+| `aws_default_vpc` | `vpc` | Name tag | `defaultvpc` |
+| `aws_default_vpc_dhcp_options` | `dhcp-options` | Name tag | `defaultdhcp` |
+| `aws_ebs_snapshot` | `snapshot` | Name tag | `ebssnap` |
+| `aws_ebs_snapshot_copy` | `snapshot` | Name tag | `ebssnapcopy` |
+| `aws_ebs_snapshot_import` | `snapshot` | Name tag | `ebssnapimport` |
+| `aws_ebs_volume` | `volume` | Name tag | `ebs` |
+| `aws_ebs_volume_copy` | `volume` | Name tag | `ebscopy` |
+| `aws_ec2_application_status_check` | `application-status-check` | Name tag | `appcheck` |
+| `aws_ec2_capacity_block_reservation` | `capacity-block` | Name tag | `capblock` |
+| `aws_ec2_capacity_manager_data_export` | `capacity-manager-data-export` | Name tag | `capexport` |
+| `aws_ec2_capacity_reservation` | `capacity-reservation` | Name tag | `capres` |
+| `aws_ec2_capacity_reservation_fleet` | `capacity-reservation-fleet` | Name tag | `capfleet` |
+| `aws_ec2_carrier_gateway` | `carrier-gateway` | Name tag | `cagw` |
+| `aws_ec2_client_vpn_endpoint` | `client-vpn-endpoint` | Name tag | `cvpn` |
+| `aws_ec2_fleet` | `fleet` | Name tag | `fleet` |
+| `aws_ec2_fpga_image` | `fpga-image` | `Name` | `afi` |
+| `aws_ec2_host` | `dedicated-host` | Name tag | `host` |
+| `aws_ec2_instance_connect_endpoint` | `instance-connect-endpoint` | Name tag | `eice` |
+| `aws_ec2_instance_event_window` | `instance-event-window` | `Name` | `eventwindow` |
+| `aws_ec2_local_gateway_route_table` | `local-gateway-route-table` | Name tag | `lgwrtb` |
+| `aws_ec2_local_gateway_route_table_virtual_interface_group_association` | `local-gateway-route-table-virtual-interface-group-association` | Name tag | `lgwvifgrpassoc` |
+| `aws_ec2_local_gateway_route_table_vpc_association` | `local-gateway-route-table-vpc-association` | Name tag | `lgwvpcassoc` |
+| `aws_ec2_local_gateway_virtual_interface` | `local-gateway-virtual-interface` | Name tag | `lgwvif` |
+| `aws_ec2_local_gateway_virtual_interface_group` | `local-gateway-virtual-interface-group` | Name tag | `lgwvifgrp` |
+| `aws_ec2_managed_prefix_list` | `prefix-list` | `PrefixListName` | `pl` |
+| `aws_ec2_network_insights_access_scope` | `network-insights-access-scope` | Name tag | `niscope` |
+| `aws_ec2_network_insights_access_scope_analysis` | `network-insights-access-scope-analysis` | Name tag | `niscopeanalysis` |
+| `aws_ec2_network_insights_analysis` | `network-insights-analysis` | Name tag | `nianalysis` |
+| `aws_ec2_network_insights_path` | `network-insights-path` | Name tag | `nipath` |
+| `aws_ec2_networking_flex_cost_allocation_policy` | `fca-policy` | Name tag | `fcapolicy` |
+| `aws_ec2_public_ipv4_pool` | `ipv4pool-ec2` | Name tag | `ipv4pool` |
+| `aws_ec2_secondary_network` | `secondary-network` | Name tag | `secnet` |
+| `aws_ec2_secondary_subnet` | `secondary-subnet` | Name tag | `secsubnet` |
+| `aws_ec2_subnet_cidr_reservation` | `subnet-cidr-reservation` | Name tag | `cidrres` |
+| `aws_ec2_traffic_mirror_filter` | `traffic-mirror-filter` | Name tag | `tmfilter` |
+| `aws_ec2_traffic_mirror_filter_rule` | `traffic-mirror-filter-rule` | Name tag | `tmrule` |
+| `aws_ec2_traffic_mirror_session` | `traffic-mirror-session` | Name tag | `tmsession` |
+| `aws_ec2_traffic_mirror_target` | `traffic-mirror-target` | Name tag | `tmtarget` |
+| `aws_ec2_transit_gateway` | `transit-gateway` | Name tag | `tgw` |
+| `aws_ec2_transit_gateway_attachment` | `transit-gateway-attachment` | Name tag | `tgwattach` |
+| `aws_ec2_transit_gateway_connect` | `transit-gateway-attachment` | Name tag | `tgwconnect` |
+| `aws_ec2_transit_gateway_connect_peer` | `transit-gateway-connect-peer` | Name tag | `tgwpeer` |
+| `aws_ec2_transit_gateway_metering_policy` | `transit-gateway-metering-policy` | Name tag | `tgwmetering` |
+| `aws_ec2_transit_gateway_multicast_domain` | `transit-gateway-multicast-domain` | Name tag | `tgwmcast` |
+| `aws_ec2_transit_gateway_network_function_attachment` | `transit-gateway-attachment` | Name tag | `tgwnfa` |
+| `aws_ec2_transit_gateway_peering_attachment` | `transit-gateway-attachment` | Name tag | `tgwpeering` |
+| `aws_ec2_transit_gateway_peering_attachment_accepter` | `transit-gateway-attachment` | Name tag | `tgwpeeringaccept` |
+| `aws_ec2_transit_gateway_policy_table` | `transit-gateway-policy-table` | Name tag | `tgwpolicy` |
+| `aws_ec2_transit_gateway_route_table` | `transit-gateway-route-table` | Name tag | `tgwrtb` |
+| `aws_ec2_transit_gateway_vpc_attachment` | `transit-gateway-attachment` | Name tag | `tgwvpc` |
+| `aws_ec2_transit_gateway_vpc_attachment_accepter` | `transit-gateway-attachment` | Name tag | `tgwvpcaccept` |
+| `aws_egress_only_internet_gateway` | `egress-only-internet-gateway` | Name tag | `eigw` |
+| `aws_eip` | `elastic-ip` | Name tag | `eip` |
+| `aws_flow_log` | `vpc-flow-log` | Name tag | `flowlog` |
+| `aws_instance` | `instance` | Name tag | `ec2` |
+| `aws_internet_gateway` | `internet-gateway` | Name tag | `igw` |
+| `aws_key_pair` | `key-pair` | `KeyName` | `keypair` |
+| `aws_launch_template` | `launch-template` | `LaunchTemplateName` | `lt` |
+| `aws_nat_gateway` | `natgateway` | Name tag | `nat` |
+| `aws_network_acl` | `network-acl` | Name tag | `nacl` |
+| `aws_network_interface` | `network-interface` | Name tag | `eni` |
+| `aws_placement_group` | `placement-group` | `GroupName` | `pg` |
+| `aws_route_table` | `route-table` | Name tag | `rtb` |
+| `aws_security_group` | `security-group` | `GroupName` | `sg` |
+| `aws_spot_fleet_request` | `spot-fleet-request` | Name tag | `spotfleet` |
+| `aws_spot_instance_request` | `spot-instances-request` | Name tag | `spot` |
+| `aws_subnet` | `subnet` | Name tag | `subnet` |
+| `aws_verifiedaccess_endpoint` | `verified-access-endpoint` | Name tag | `vaendpoint` |
+| `aws_verifiedaccess_group` | `verified-access-group` | Name tag | `vagroup` |
+| `aws_verifiedaccess_instance` | `verified-access-instance` | Name tag | `vainstance` |
+| `aws_verifiedaccess_trust_provider` | `verified-access-trust-provider` | Name tag | `vatrust` |
+| `aws_vpc` | `vpc` | Name tag | `vpc` |
+| `aws_vpc_block_public_access_exclusion` | `vpc-block-public-access-exclusion` | Name tag | `vpcbpa` |
+| `aws_vpc_dhcp_options` | `dhcp-options` | Name tag | `dhcp` |
+| `aws_vpc_encryption_control` | `vpc-encryption-control` | Name tag | `vpcenc` |
+| `aws_vpc_endpoint` | `vpc-endpoint` | Name tag | `vpce` |
+| `aws_vpc_endpoint_service` | `vpc-endpoint-service` | Name tag | `vpces` |
+| `aws_vpc_ipam` | `ipam` | Name tag | `ipam` |
+| `aws_vpc_ipam_external_resource_verification_token` | `ipam-external-resource-verification-token` | Name tag | `ipamtoken` |
+| `aws_vpc_ipam_internet_registry_association` | `ipam-internet-registry-association` | Name tag | `ipamirr` |
+| `aws_vpc_ipam_pool` | `ipam-pool` | Name tag | `ipampool` |
+| `aws_vpc_ipam_pool_cidr_allocation` | `ipam-pool-allocation` | Name tag | `ipamalloc` |
+| `aws_vpc_ipam_prefix_list_resolver` | `ipam-prefix-list-resolver` | Name tag | `ipamplr` |
+| `aws_vpc_ipam_prefix_list_resolver_target` | `ipam-prefix-list-resolver-target` | Name tag | `ipamplrtarget` |
+| `aws_vpc_ipam_resource_discovery` | `ipam-resource-discovery` | Name tag | `ipamrd` |
+| `aws_vpc_ipam_resource_discovery_association` | `ipam-resource-discovery-association` | Name tag | `ipamrdassoc` |
+| `aws_vpc_ipam_scope` | `ipam-scope` | Name tag | `ipamscope` |
+| `aws_vpc_peering_connection` | `vpc-peering-connection` | Name tag | `pcx` |
+| `aws_vpc_peering_connection_accepter` | `vpc-peering-connection` | Name tag | `pcxaccept` |
+| `aws_vpc_route_server` | `route-server` | Name tag | `routeserver` |
+| `aws_vpc_route_server_endpoint` | `route-server-endpoint` | Name tag | `rsendpoint` |
+| `aws_vpc_route_server_peer` | `route-server-peer` | Name tag | `rspeer` |
+| `aws_vpc_security_group_egress_rule` | `security-group-rule` | Name tag | `sgegress` |
+| `aws_vpc_security_group_ingress_rule` | `security-group-rule` | Name tag | `sgingress` |
+| `aws_vpn_concentrator` | `vpn-concentrator` | Name tag | `vpnconc` |
+| `aws_vpn_connection` | `vpn-connection` | Name tag | `vpn` |
+| `aws_vpn_gateway` | `vpn-gateway` | Name tag | `vgw` |
+
+AMI, key pair, and placement group names must be unique in the account and Region;
+security group names must be unique in the VPC. Key pair and placement group names
+accept any ASCII character, and the `aws_ec2_fpga_image` and
+`aws_ec2_instance_event_window` names have no documented limit, so those two
+definitions declare no `rendering_constraints`. EC2 accepts any character in tag keys
+and values, so the EC2 tag constraints declare lengths, the 50-tag count, and the
+reserved `aws:` prefix only; every type except AMIs also rejects the `ec2:SharedTag/`
+key prefix, which EC2 supports only for images. Instance tags exposed through instance
+metadata have narrower key rules that the model does not express.
+
+Outside this coverage, by design:
+
+- **Taggable only through the EC2 API** — resource types in the `TagSpecification`
+  enumeration that neither Terraform nor CloudFormation creates, such as import and
+  export tasks, reports, quotes, `metric-category`, `reserved-instances`,
+  `host-reservation`, `local-gateway`, `coip-pool`, `ipv6pool-ec2`, `outpost-lag`,
+  `service-link-virtual-interface`, the `secondary-interface` and
+  `secondary-network-acl` types, `vpc-endpoint-connection`, `ipam-policy`,
+  `transit-gateway-route-table-announcement`, `verified-access-policy`,
+  `verified-access-endpoint-target`, and the `virtual-edge-network-*` types.
+- **Untaggable in Terraform and CloudFormation** — the legacy `aws_security_group_rule`
+  and `aws_vpc_endpoint_service_allowed_principal` resources; use
+  `aws_vpc_security_group_ingress_rule` and `aws_vpc_security_group_egress_rule` for
+  tagged rules.
+- **Not resources of their own** — routes, network ACL entries, route table and
+  gateway associations, AMI launch permissions, CIDR block associations, and volume
+  attachments. Use the owning resource for its name and tags.
+- **Other services** — Auto Scaling (`aws_launch_configuration`, `aws_autoscaling_group`),
+  EC2 Image Builder, and VPC Lattice are separate AWS services.
+
+`aws_default_security_group` keeps the `default` group name AWS assigns; only its `Name`
+tag is generated. The retired Elastic Graphics accelerator (`elastic-gpu`) and the
+AWS-maintained device-type catalogs are not modeled.
+
+Sources: the [EC2 `TagSpecification` reference](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_TagSpecification.html),
+the [EC2 tagging guide](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Using_Tags.html),
+and the `Create*` operations cited in `packages/catalog/src/aws/ami.ts`, `ec2.ts`, and
+`vpc.ts`.
